@@ -240,6 +240,7 @@ public static class ScriptUtils
             config
                 .GetAllValues(classe)
                 .Select(value => $"{config.FormatValue(classe.EnumKey!, value.Value[classe.EnumKey!], tag)}")
+                .Order()
         );
 
         writer.Write($"create type {config.GetSqlName(classe, tag)} as enum ({values}); ");
