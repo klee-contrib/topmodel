@@ -261,6 +261,9 @@
   <data name="TMD3026" xml:space="preserve">
     <value>Class '{0}' cannot define values since its type is not `regular`.</value>
   </data>
+  <data name="TMD3027" xml:space="preserve">
+    <value>Properties '{1}' and '{2}' in persisted class '{0}' have the same SQL name '{3}'.</value>
+  </data>
   <data name="TMD4001" xml:space="preserve">
     <value>Data flow '{0}' is defined multiple times in the file or one of its dependencies.</value>
   </data>

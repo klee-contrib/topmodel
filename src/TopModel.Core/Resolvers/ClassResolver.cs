@@ -67,6 +67,37 @@ internal class ClassResolver(
                         );
                     }
 
+                    foreach (
+                        var group in GetSqlProperties(classe)
+                            .Where(p =>
+                                p switch
+                                {
+                                    AssociationProperty ap => ap.Property != null,
+                                    AliasProperty { Property: AssociationProperty ap } => ap.Property != null,
+                                    _ => true,
+                                }
+                            )
+                            .GroupBy(p => p.SqlName, StringComparer.OrdinalIgnoreCase)
+                            .Where(g => g.Count() > 1)
+                    )
+                    {
+                        foreach (var property in group.Skip(1))
+                        {
+                            var owner = property.Class;
+                            yield return ModelError.Error(
+                                ErrorType.TMD3027,
+                                [classe.Name, group.First().Name, property.Name, group.Key],
+                                owner,
+                                property.SourceContainer is { } sourceContainer
+                                    ? owner
+                                        .DecoratorReferences.Cast<Reference>()
+                                        .Concat(owner.ImplementReferences)
+                                        .FirstOrDefault(r => r.Value == sourceContainer.Name)
+                                    : property.Declaration
+                            );
+                        }
+                    }
+
                     // Doublons d'associations.
                     foreach (
                         var property in classe
@@ -693,6 +724,40 @@ internal class ClassResolver(
                     );
                 }
             }
+        }
+    }
+
+    private static IEnumerable<IProperty> GetSqlProperties(Class classe)
+    {
+        if (classe.Type == ClassType.Interface)
+        {
+            yield break;
+        }
+
+        if (classe.Extends != null && classe.Extends.InheritanceStrategy != InheritanceStrategy.JoinedTables)
+        {
+            foreach (var property in GetSqlProperties(classe.Extends))
+            {
+                yield return property;
+            }
+        }
+        else if (classe.ParentAssociationProperty is { } parentProperty)
+        {
+            yield return parentProperty;
+        }
+
+        foreach (
+            var property in classe.Properties.Where(p =>
+                !p.AssociationMultiple && (!p.IsReverseProperty || p.ReverseProperty!.AssociationMultiple)
+            )
+        )
+        {
+            yield return property;
+        }
+
+        if (classe.DiscriminatorProperty != null && !classe.Properties.Contains(classe.DiscriminatorProperty))
+        {
+            yield return classe.DiscriminatorProperty;
         }
     }
 }
