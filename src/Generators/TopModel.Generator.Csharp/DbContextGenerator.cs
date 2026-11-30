@@ -515,27 +515,26 @@ public class DbContextGenerator(
             {
                 if (Config.UseClassForAssociation(classe.DiscriminatorProperty))
                 {
-                    w.WriteLine(
+                    w.Write(
                         3,
                         $".HasDiscriminator<{Config.GetType(classe.DiscriminatorProperty, tag, forceAssociationPropertyType: true, nonNullable: Config.RequiredNonNullable(tag))}>(\"{classe.DiscriminatorProperty.PropertyNamePascal}\")"
                     );
                 }
                 else
                 {
-                    w.WriteLine(3, $".HasDiscriminator(p => p.{classe.DiscriminatorProperty.NamePascal})");
+                    w.Write(3, $".HasDiscriminator(p => p.{classe.DiscriminatorProperty.NamePascal})");
                 }
             }
             else
             {
-                w.WriteLine(
-                    3,
-                    $".HasDiscriminator<string>(\"{Config.GetSqlName(classe.DiscriminatorProperty, tag)}\")"
-                );
+                w.Write(3, $".HasDiscriminator<string>(\"{Config.GetSqlName(classe.DiscriminatorProperty, tag)}\")");
             }
 
             var subClasses = (classe.Type == ClassType.Regular ? new[] { classe } : [])
                 .Concat(classes.Where(c => c.Extends == classe))
                 .ToList();
+
+            w.WriteLine(subClasses.Count > 0 ? string.Empty : ";");
 
             foreach (var subClasse in subClasses)
             {
