@@ -15,10 +15,10 @@
         "prixMoyen": "Prix moyen de la catégorie, à titre indicatif.",
         "values": {
             "Autre": "Autre",
-            "Entree": "Entrée",
-            "Principal": "Plat principal",
+            "Boisson": "Boisson",
             "Dessert": "Dessert",
-            "Boisson": "Boisson"
+            "Entree": "Entrée",
+            "Principal": "Plat principal"
         }
     },
     "categoriePlatRegion": {
@@ -65,10 +65,10 @@
         "libelle": "Libellé du département.",
         "regionCode": "Région associée.",
         "values": {
-            "Paris": "Paris",
             "HautsDeSeine": "Hauts de Seine",
-            "SeineSaintDenis": "Seine Saint Denis",
-            "SeineEtMarne": "Seine et Marne"
+            "Paris": "Paris",
+            "SeineEtMarne": "Seine et Marne",
+            "SeineSaintDenis": "Seine Saint Denis"
         }
     },
     "employe": {
@@ -206,12 +206,13 @@
     "statutCommande": {
         "code": "Code du statut",
         "libelle": "Libellé du statut",
+        "ordre": "Ordre d'affichage du statut.",
         "values": {
+            "Annulee": "Annulée",
             "EnAttente": "En attente",
             "EnPreparation": "En préparation",
             "Prete": "Prête",
-            "Servie": "Servie",
-            "Annulee": "Annulée"
+            "Servie": "Servie"
         }
     },
     "table": {

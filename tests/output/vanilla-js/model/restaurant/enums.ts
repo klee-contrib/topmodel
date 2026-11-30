@@ -98,27 +98,33 @@ export type StatutCommande = "ANNULE" | "EN_ATT" | "EN_PREP" | "PRETE" | "SERVIE
 export interface StatutCommandeObject {
     code: StatutCommande;
     libelle: string;
+    ordre: number;
 }
 export const statutCommandeList: StatutCommandeObject[] = [
     {
-        code: "ANNULE",
-        libelle: "Annulée"
-    },
-    {
         code: "EN_ATT",
-        libelle: "En attente"
+        libelle: "En attente",
+        ordre: 1
     },
     {
         code: "EN_PREP",
-        libelle: "En préparation"
+        libelle: "En préparation",
+        ordre: 2
     },
     {
         code: "PRETE",
-        libelle: "Prête"
+        libelle: "Prête",
+        ordre: 3
     },
     {
         code: "SERVIE",
-        libelle: "Servie"
+        libelle: "Servie",
+        ordre: 4
+    },
+    {
+        code: "ANNULE",
+        libelle: "Annulée",
+        ordre: 5
     },
 ];
 export const statutCommande = {list: statutCommandeList, valueKey: "code", labelKey: "libelle"} as const;

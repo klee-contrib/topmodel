@@ -19,10 +19,10 @@ export const restaurant = {
         prixMoyen: "PrixMoyen",
         values: {
             Autre: "Autre",
-            Entree: "Starter",
-            Principal: "Plat principal",
+            Boisson: "Drink",
             Dessert: "Dessert",
-            Boisson: "Drink"
+            Entree: "Starter",
+            Principal: "Plat principal"
         }
     },
     categoriePlatRegion: {
@@ -57,10 +57,10 @@ export const restaurant = {
         libelle: "Libelle",
         regionCode: "RegionCode",
         values: {
-            Paris: "Paris",
             HautsDeSeine: "Hauts de Seine",
-            SeineSaintDenis: "Seine Saint Denis",
-            SeineEtMarne: "Seine et Marne"
+            Paris: "Paris",
+            SeineEtMarne: "Seine et Marne",
+            SeineSaintDenis: "Seine Saint Denis"
         }
     },
     employe: {
@@ -188,12 +188,13 @@ export const restaurant = {
     statutCommande: {
         code: "Code",
         libelle: "Libelle",
+        ordre: "Ordre",
         values: {
+            Annulee: "Cancelled",
             EnAttente: "Pending",
             EnPreparation: "In preparation",
             Prete: "Ready",
-            Servie: "Served",
-            Annulee: "Cancelled"
+            Servie: "Served"
         }
     },
     table: {

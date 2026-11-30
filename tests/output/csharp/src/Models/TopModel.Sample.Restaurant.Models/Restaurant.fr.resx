@@ -486,6 +486,9 @@
   <data name="restaurant.statutCommande.libelle" xml:space="preserve">
     <value>Libelle</value>
   </data>
+  <data name="restaurant.statutCommande.ordre" xml:space="preserve">
+    <value>Ordre</value>
+  </data>
   <data name="restaurant.table.capacite" xml:space="preserve">
     <value>Capacite</value>
   </data>

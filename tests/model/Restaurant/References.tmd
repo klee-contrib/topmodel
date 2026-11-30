@@ -23,12 +23,17 @@ class:
       required: true
       comment: Libellé du statut
 
+    - name: Ordre
+      domain: DO_QUANTITE
+      required: true
+      comment: Ordre d'affichage du statut.
+
   values:
-    EnAttente: { Code: EN_ATT, Libelle: En attente }
-    EnPreparation: { Code: EN_PREP, Libelle: En préparation }
-    Prete: { Code: PRETE, Libelle: Prête }
-    Servie: { Code: SERVIE, Libelle: Servie }
-    Annulee: { Code: ANNULE, Libelle: Annulée }
+    Annulee: { Code: ANNULE, Libelle: Annulée, Ordre: 5 }
+    EnAttente: { Code: EN_ATT, Libelle: En attente, Ordre: 1 }
+    EnPreparation: { Code: EN_PREP, Libelle: En préparation, Ordre: 2 }
+    Prete: { Code: PRETE, Libelle: Prête, Ordre: 3 }
+    Servie: { Code: SERVIE, Libelle: Servie, Ordre: 4 }
 ---
 class:
   name: CategoriePlat

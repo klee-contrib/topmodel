@@ -71,7 +71,7 @@ create table client (
 /**
   * Création de la table statut_commande
  **/
-create type statut_commande as enum ('EN_ATT', 'EN_PREP', 'PRETE', 'SERVIE', 'ANNULE'); 
+create type statut_commande as enum ('ANNULE', 'EN_ATT', 'EN_PREP', 'PRETE', 'SERVIE'); 
 
 /**
   * Création de la table commande
@@ -357,7 +357,7 @@ create table translation (
 /**
   * Création de la table type_terrasse
  **/
-create type type_terrasse as enum ('INT', 'EXT'); 
+create type type_terrasse as enum ('EXT', 'INT'); 
 
 /**
   * Création de la table verre

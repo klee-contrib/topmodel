@@ -76,7 +76,7 @@ public class CSharpClassGenerator(ILogger<CSharpClassGenerator> logger, IFileWri
 
         if (item.Enum == EnumMode.Enum)
         {
-            WriteEnum(w, item.EnumKey!, GetRefs(item), indent: 0);
+            WriteEnum(w, tag, item.EnumKey!, GetRefs(item), item);
             return;
         }
 
@@ -101,7 +101,7 @@ public class CSharpClassGenerator(ILogger<CSharpClassGenerator> logger, IFileWri
                 GenerateEnumCols(w, item);
             }
 
-            GenerateEnumValues(w, item);
+            GenerateEnumValues(w, item, tag);
 
             GenerateFlags(w, item);
         }
@@ -222,7 +222,7 @@ public class CSharpClassGenerator(ILogger<CSharpClassGenerator> logger, IFileWri
     /// </summary>
     /// <param name="w">Writer.</param>
     /// <param name="item">La classe générée.</param>
-    protected virtual void GenerateEnumValues(CSharpWriter w, Class item)
+    protected virtual void GenerateEnumValues(CSharpWriter w, Class item, string tag)
     {
         if (item.Extends?.Enum != null || !Config.UniqueValueGeneration.CanEnum)
         {
@@ -236,7 +236,7 @@ public class CSharpClassGenerator(ILogger<CSharpClassGenerator> logger, IFileWri
         {
             hasLine = true;
             w.WriteSummary(1, Config.GetMessage(CsharpMessage.ClassReferenceValues, prop.Class));
-            WriteEnum(w, prop, refs);
+            WriteEnum(w, tag, prop, refs);
         }
 
         if (hasLine)
@@ -619,14 +619,51 @@ public class CSharpClassGenerator(ILogger<CSharpClassGenerator> logger, IFileWri
         GenerateClassDeclaration(w, classe, tag);
     }
 
-    protected virtual void WriteEnum(CSharpWriter w, IProperty prop, IList<ClassValue> refs, int indent = 1)
+    protected virtual void WriteEnum(
+        CSharpWriter w,
+        string tag,
+        IProperty prop,
+        IList<ClassValue> refs,
+        Class? enumClass = null
+    )
     {
+        var indent = enumClass != null ? 0 : 1;
+
         w.WriteLine(indent, $"public enum {Config.GetEnumType(prop, internalReference: true)}");
         w.WriteLine(indent, "{");
 
         foreach (var refValue in refs)
         {
             w.WriteSummary(indent + 1, refValue.GetLabel(prop.Class));
+
+            var displayParams = new List<string>();
+
+            if (enumClass?.DefaultProperty != null)
+            {
+                var name =
+                    Config.TranslateReferences == true
+                        ? $"\"{refValue.ResourceKey}\""
+                        : Config.GetValue(enumClass.DefaultProperty, tag, refValue.Value[enumClass.DefaultProperty]);
+
+                displayParams.Add($@"Name = {name}");
+            }
+
+            if (
+                enumClass?.OrderProperty != null
+                && Config.GetType(enumClass.OrderProperty, tag, nonNullable: true) == "int"
+            )
+            {
+                displayParams.Add(
+                    $@"Order = {Config.GetValue(enumClass.OrderProperty, tag, refValue.Value[enumClass.OrderProperty])}"
+                );
+            }
+
+            if (displayParams.Count > 0)
+            {
+                w.AddUsing("System.ComponentModel.DataAnnotations");
+                w.WriteAttribute(indent + 1, "Display", displayParams.ToArray());
+            }
+
             w.Write(indent + 1, refValue.Value[prop]);
 
             if (refs.IndexOf(refValue) != refs.Count - 1)

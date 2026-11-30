@@ -98,27 +98,33 @@ export type StatutCommande = "ANNULE" | "EN_ATT" | "EN_PREP" | "PRETE" | "SERVIE
 export interface StatutCommandeObject {
     code: StatutCommande;
     libelle: string;
+    ordre: number;
 }
 export const statutCommandeList: StatutCommandeObject[] = [
     {
-        code: "ANNULE",
-        libelle: "restaurant.statutCommande.values.Annulee"
-    },
-    {
         code: "EN_ATT",
-        libelle: "restaurant.statutCommande.values.EnAttente"
+        libelle: "restaurant.statutCommande.values.EnAttente",
+        ordre: 1
     },
     {
         code: "EN_PREP",
-        libelle: "restaurant.statutCommande.values.EnPreparation"
+        libelle: "restaurant.statutCommande.values.EnPreparation",
+        ordre: 2
     },
     {
         code: "PRETE",
-        libelle: "restaurant.statutCommande.values.Prete"
+        libelle: "restaurant.statutCommande.values.Prete",
+        ordre: 3
     },
     {
         code: "SERVIE",
-        libelle: "restaurant.statutCommande.values.Servie"
+        libelle: "restaurant.statutCommande.values.Servie",
+        ordre: 4
+    },
+    {
+        code: "ANNULE",
+        libelle: "restaurant.statutCommande.values.Annulee",
+        ordre: 5
     },
 ];
 export const statutCommande = {list: statutCommandeList, valueKey: "code", labelKey: "libelle"} as const;

@@ -14,27 +14,27 @@ public enum StatutCommande {
 	/**
 	 * Annulée.
 	 */
-	ANNULE("restaurant.statutCommande.values.Annulee"),
+	ANNULE("restaurant.statutCommande.values.Annulee", 5),
 
 	/**
 	 * En attente.
 	 */
-	EN_ATT("restaurant.statutCommande.values.EnAttente"),
+	EN_ATT("restaurant.statutCommande.values.EnAttente", 1),
 
 	/**
 	 * En préparation.
 	 */
-	EN_PREP("restaurant.statutCommande.values.EnPreparation"),
+	EN_PREP("restaurant.statutCommande.values.EnPreparation", 2),
 
 	/**
 	 * Prête.
 	 */
-	PRETE("restaurant.statutCommande.values.Prete"),
+	PRETE("restaurant.statutCommande.values.Prete", 3),
 
 	/**
 	 * Servie.
 	 */
-	SERVIE("restaurant.statutCommande.values.Servie");
+	SERVIE("restaurant.statutCommande.values.Servie", 4);
 
 	/**
 	 * Libellé du statut.
@@ -42,11 +42,18 @@ public enum StatutCommande {
 	private String libelle;
 
 	/**
+	 * Ordre d'affichage du statut.
+	 */
+	private Integer ordre;
+
+	/**
 	 * Constructeur tout arguments pour 'StatutCommande'.
 	 * @param libelle Libellé du statut.
+	 * @param ordre Ordre d'affichage du statut.
 	 */
-	private StatutCommande(String libelle) {
+	private StatutCommande(String libelle, Integer ordre) {
 		this.libelle = libelle;
+		this.ordre = ordre;
 	}
 
 	/**
@@ -56,5 +63,14 @@ public enum StatutCommande {
 	 */
 	public String getLibelle() {
 		return this.libelle;
+	}
+
+	/**
+	 * Accesseur de 'ordre'.
+	 *
+	 * @return Valeur de {@link #ordre ordre}.
+	 */
+	public Integer getOrdre() {
+		return this.ordre;
 	}
 }
