@@ -256,7 +256,7 @@ public class JavascriptResourceGenerator(
         {
             var rvi = 1;
             fw.WriteLine(indentLevel + 1, @$"{Quote("values")}: {{");
-            foreach (var refValue in classe.Values)
+            foreach (var refValue in classe.Values.OrderBy(v => v.ResourceKey, StringComparer.Ordinal))
             {
                 fw.Write(indentLevel + 2, $@"{Quote(refValue.Name)}: ");
                 fw.Write($@"""{_translationStore.GetTranslation(refValue, lang)}""");
