@@ -1,5 +1,9 @@
 # Changelog Javascript
 
+## 5.0.1
+
+- [`c430250`](https://github.com/klee-contrib/topmodel/commit/c430250033ef6c63e747c527765ecc09a1299bb3) - [JS] Fix tri traductions références
+
 ## 5.0.0
 
 Compatibilité avec TopModel 5.0

@@ -1,5 +1,9 @@
 # Changelog C#
 
+## 5.0.2
+
+- [`8b37491`](https://github.com/klee-contrib/topmodel/commit/8b3749178fd0860c0f64b903a5a2aefac8c309dd) - [C#] Ajout annotation [Display] sur les classes enum: true générées
+
 ## 5.0.1
 
 - [`85a8a92`](https://github.com/klee-contrib/topmodel/commit/85a8a92d64eaf362dd5778d856737fe6782cf2fc) - [C#] Unification de la résolution des usings + fix de qualification manquante sur le HasData statique du DbContext

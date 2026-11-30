@@ -1,5 +1,9 @@
 # Changelog SQL
 
+## 5.0.1
+
+- [`4ba6827`](https://github.com/klee-contrib/topmodel/commit/4ba6827912f7f5d6b92c4af75dac1a003c047c99) - [SQL] Fix tri déclarations enum
+
 ## 5.0.0
 
 Compatibilité avec TopModel 5.0
