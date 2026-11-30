@@ -298,6 +298,16 @@
             "type": "string",
             "description": "Localisation des classes de références, relative au répertoire de génération. Si non renseigné, ces classes seront générées comme les autres (selon si elles sont persistantes ou non).\n\n- Templating : `{module}`.\n- Variables par tag : **oui**.\n- Valeur par défaut : `persistentModelPath` ou `nonPersistentModelPath`, selon que la classe est persistée ou non."
           },
+          "referencesInterfaceName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Nom de l'interface existante à implémenter par les classes marquées reference: true, hors enums C#. À renseigner avec referencesInterfacePath.\n\n- Templating : `{module}`.\n- Variables par tag : **oui**."
+          },
+          "referencesInterfacePath": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Chemin définissant le namespace de l'interface des classes de références. L'interface n'est pas générée. À renseigner avec referencesInterfaceName.\n\n- Templating : `{module}`.\n- Variables par tag : **oui**."
+          },
           "nonPersistentModelPath": {
             "type": "string",
             "description": "Localisation du modèle non persisté, relative au répertoire de génération.\n\n- Valeur par défaut : `{app}.{module}.Models/Dto`.\n- Templating : `{module}`.\n- Variables par tag : **oui**.",

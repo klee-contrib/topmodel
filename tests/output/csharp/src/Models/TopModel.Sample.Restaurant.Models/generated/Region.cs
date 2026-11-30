@@ -6,6 +6,7 @@ using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Kinetix.Modeling.Annotations;
+using TopModel.Sample.Restaurant.Models.Contracts;
 
 namespace TopModel.Sample.Restaurant.Models;
 
@@ -15,7 +16,7 @@ namespace TopModel.Sample.Restaurant.Models;
 [Reference]
 [DefaultProperty(nameof(Libelle))]
 [Table("region")]
-public partial record Region
+public partial record Region : IReference
 {
     /// <summary>
     /// Valeurs possibles de la liste de référence Region.

@@ -143,6 +143,16 @@
       "type": "string",
       "description": "Reference class location, relative to the generation directory. If omitted, these classes are generated like other classes, according to whether they are persistent.\n\n- Templating: `{module}`.\n- Per-tag variables: **yes**.\n- Default: `persistentModelPath` or `nonPersistentModelPath`, depending on whether the class is persistent."
     },
+    "referencesInterfaceName": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Name of the existing interface implemented by classes marked reference: true, excluding C# enums. Must be set together with referencesInterfacePath.\n\n- Templating: `{module}`.\n- Per-tag variables: **yes**."
+    },
+    "referencesInterfacePath": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Path defining the namespace of the reference-class interface. The interface is not generated. Must be set together with referencesInterfaceName.\n\n- Templating: `{module}`.\n- Per-tag variables: **yes**."
+    },
     "nonPersistentModelPath": {
       "type": "string",
       "description": "Non-persistent model location, relative to the generation directory.\n\n- Default: `{app}.{module}.Models/Dto`.\n- Templating: `{module}`.\n- Per-tag variables: **yes**.",

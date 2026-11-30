@@ -86,6 +86,13 @@ public class CSharpClassGenerator(ILogger<CSharpClassGenerator> logger, IFileWri
         }
 
         w.AddUsings(item.Implements.Select(implements => GetNamespace(implements, tag)));
+        if (item.Reference && Config.ReferencesInterfaceName != null)
+        {
+            w.AddUsing(
+                Config.ResolveVariables(Config.ReferencesInterfacePath!, tag: tag, module: item.Namespace.Module)
+                    .ToNamespace()
+            );
+        }
 
         var extends = Config.GetClassExtends(item, tag);
         var implements = Config.GetClassImplements(item, tag);

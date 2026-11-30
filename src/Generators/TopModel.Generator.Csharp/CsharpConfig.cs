@@ -43,6 +43,16 @@ public class CsharpConfig : GeneratorConfigBase
     public virtual string? ReferencesModelPath { get; set; }
 
     /// <summary>
+    /// Nom de l'interface existante à implémenter par les classes marquées comme références.
+    /// </summary>
+    public virtual string? ReferencesInterfaceName { get; set; }
+
+    /// <summary>
+    /// Chemin définissant le namespace de l'interface des classes de références. L'interface n'est pas générée.
+    /// </summary>
+    public virtual string? ReferencesInterfacePath { get; set; }
+
+    /// <summary>
     /// Localisation du modèle non persisté, relative au répertoire de génération.
     /// </summary>
     public virtual string NonPersistentModelPath { get; set; } = "{app}.{module}.Models/Dto";
@@ -221,6 +231,8 @@ public class CsharpConfig : GeneratorConfigBase
             .. base.PropertiesWithModuleVariableSupport,
             nameof(PersistentModelPath),
             nameof(ReferencesModelPath),
+            nameof(ReferencesInterfaceName),
+            nameof(ReferencesInterfacePath),
             nameof(NonPersistentModelPath),
             nameof(ApiRootPath),
             nameof(ApiFilePath),
@@ -240,6 +252,8 @@ public class CsharpConfig : GeneratorConfigBase
             .. base.PropertiesWithTagVariableSupport,
             nameof(PersistentModelPath),
             nameof(ReferencesModelPath),
+            nameof(ReferencesInterfaceName),
+            nameof(ReferencesInterfacePath),
             nameof(NonPersistentModelPath),
             nameof(NoPersistenceParam),
             nameof(RequiredNonNullableParam),
@@ -282,6 +296,16 @@ public class CsharpConfig : GeneratorConfigBase
     public virtual string GetClassFileName(Class classe, string tag)
     {
         return Path.Combine(OutputDirectory, GetModelPath(classe, tag), "generated", GetTypeName(classe) + ".cs");
+    }
+
+    public override IEnumerable<string> GetClassImplements(Class classe, string tag)
+    {
+        var implements = base.GetClassImplements(classe, tag);
+        return classe.Reference && classe.Enum != EnumMode.Enum && ReferencesInterfaceName != null
+            ? implements
+                .Append(ResolveVariables(ReferencesInterfaceName, tag: tag, module: classe.Namespace.Module))
+                .Distinct()
+            : implements;
     }
 
     public virtual string GetCollector(Domain domain, string tag)

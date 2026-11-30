@@ -6,6 +6,7 @@ using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Kinetix.Modeling.Annotations;
+using TopModel.Sample.Restaurant.Models.Contracts;
 
 namespace TopModel.Sample.Restaurant.Models;
 
@@ -15,7 +16,7 @@ namespace TopModel.Sample.Restaurant.Models;
 [Reference]
 [DefaultProperty(nameof(Libelle))]
 [Table("departement")]
-public partial record Departement
+public partial record Departement : IReference
 {
     /// <summary>
     /// Hauts de Seine.

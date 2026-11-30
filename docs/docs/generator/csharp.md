@@ -135,6 +135,25 @@ _Valeur par défaut_ : `persistentModelPath` ou `nonPersistentModelPath`, selon 
 
 Le chemin des fichiers cibles sera calculé en remplaçant les `:` par des `/` dans cette valeur, tandis que le nom du namespace des classes générées sera calculé en prenant ce qui est à droite du dernier `:` et en remplaçant tous les `/` par des `.`.
 
+### `referencesInterfaceName` et `referencesInterfacePath`
+
+Interface existante à implémenter par les classes marquées `reference: true`, persistées ou non. Les enums C# (`enum: true`) ne sont pas concernées.
+
+Les deux paramètres doivent être renseignés ensemble. `referencesInterfaceName` définit le nom de l'interface et `referencesInterfacePath` son namespace, selon les mêmes règles que `referencesModelPath` (partie après le dernier `:`, puis `/` remplacés par des `.`). Aucun fichier d'interface ni référence de projet n'est généré. Les propriétés requises par l'interface doivent être présentes dans le modèle ou dans un partial.
+
+```yaml
+referencesInterfaceName: IReference
+referencesInterfacePath: Models:{app}.{module:head}.Models/Contracts
+```
+
+Les classes de référence implémentent alors `IReference`, avec un `using` vers le namespace correspondant. Les interfaces définies dans le modèle et les décorateurs sont conservés.
+
+_Templating_ : `{module}` (pour les deux paramètres)
+
+_Variables par tag_ : **oui**
+
+Sans ces paramètres, la génération reste inchangée.
+
 ### `nonPersistentModelPath`
 
 Localisation du modèle non persisté, relative au répertoire de génération.

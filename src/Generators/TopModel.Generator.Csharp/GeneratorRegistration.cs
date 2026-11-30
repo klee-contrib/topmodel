@@ -17,7 +17,21 @@ public class GeneratorRegistration : IGeneratorRegistration<CsharpConfig>
         TrimSlashes(config, c => c.NonPersistentModelPath);
         TrimSlashes(config, c => c.PersistentModelPath);
         TrimSlashes(config, c => c.ReferencesModelPath);
+        TrimSlashes(config, c => c.ReferencesInterfacePath);
         TrimSlashes(config, c => c.ResourcesResxPath);
+
+        if (
+            (config.ReferencesInterfaceName != null || config.ReferencesInterfacePath != null)
+            && (
+                string.IsNullOrWhiteSpace(config.ReferencesInterfaceName)
+                || string.IsNullOrWhiteSpace(config.ReferencesInterfacePath)
+            )
+        )
+        {
+            throw new InvalidOperationException(
+                "referencesInterfaceName et referencesInterfacePath doivent être renseignés ensemble et non vides."
+            );
+        }
 
         config.ReferenceAccessorsImplementationPath ??= Path.Combine(config.DbContextPath ?? string.Empty, "Reference");
 
