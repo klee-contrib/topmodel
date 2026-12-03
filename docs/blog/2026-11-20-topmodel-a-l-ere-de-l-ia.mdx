@@ -1,0 +1,167 @@
+---
+title: "TopModel à l'ère de l'IA"
+description: "À l'ère de l'IA, TopModel a-t-il encore sa légitimité ? Nos benchmarks mesurent un gain de 7 à 10 % sur les coûts, et une valeur qui va au-delà de la génération : un modèle structuré qui agit comme du contexte pour les agents."
+slug: topmodel-a-l-ere-de-l-ia
+authors:
+  - name: Gildéric Deruette
+    title: Contributeur
+    url: https://github.com/gideruette
+    image_url: https://avatars.githubusercontent.com/u/15626856
+tags: [IA, benchmark, TopModel]
+date: 2026-11-20
+---
+
+import RunsChart from "@site/src/components/RunsChart";
+import { runs, runLabels, evoRunFiles } from "@site/src/data/benchmark-runs";
+
+## La question
+
+À l'ère de l'IA, nous nous posons une question : **TopModel a-t-il encore sa légitimité ?**
+
+Les agents de code sont capables d'écrire eux-mêmes des entités, des DTO, des mappers, des migrations SQL et des clients TypeScript. Un outillage standard "classique", pourrait éventuellement suffire finalement.
+
+Pour répondre, nous avons mené un benchmark sur notre starter kit (Spring Boot + Angular) : la même tâche, la même consigne, trois variantes d'outillage, trois modèles (Sonnet, Haiku, Qwen), trois runs par variante.
+
+## Méthodologie
+
+### Les deux projets de départ
+
+Le benchmark part de notre `asta-starter-kit`, une application Spring Boot + Angular complète (modules Profil et Utilisateur, base PostgreSQL, composants front réutilisables), préparée en deux variantes équivalentes :
+
+- **Avec TopModel** : le modèle `.tmd` est la source de vérité. Les générateurs JPA, Angular et SQL produisent les entités, les DTO, les mappers, les métadonnées front et les scripts SQL.
+- **Avec un outillage standard** : même application, mais sans TopModel ni `ngx-focus-entities`. Le contrat OpenAPI est produit par `springdoc-openapi`, le client front par `ng-openapi-gen`, les mappers par `MapStruct` et les migrations par `Flyway`. C'est l'outillage qu'une équipe Spring + Angular utiliserait naturellement sans générateur central.
+
+Les deux variantes compilent, passent leurs tests et se comportent de façon identique avant le run.
+
+### La consigne
+
+Chaque agent reçoit la même consigne, identique dans les deux variantes, qui ne mentionne ni TopModel ni l'outillage standard :
+
+- **Tâche 1 — CRUD complet** : ajouter une nouvelle entité `Agence` (une dizaine de champs de types variés, une liste de référence `TypeAgence`, une association facultative vers `Utilisateur`), de bout en bout : scripts SQL, API REST (recherche multicritère, détail, création, mise à jour, suppression), front Angular (menu, liste, détail, formulaire, suppression confirmée), et deux règles métier (unicité du code avec erreur fonctionnelle, agence `SIEGE` ⇒ responsable).
+- **Tâche 2 — évolution transversale** : faire évoluer le modèle Sécurité existant sur quatre points — deux nouveaux champs sur `Utilisateur`, un renommage transversal `Profil.Libelle` → `Profil.Nom`, une nouvelle liste de référence `Service`, et une nouvelle entité `Delegation` avec ses règles métier — de la base de données au front.
+
+Les critères d'acceptation sont les mêmes partout : le back compile et ses tests passent, le front compile, les scripts SQL s'exécutent sur une base vide, et le travail reste non commité pour être comparé par `git diff`.
+
+### La grille de notation
+
+La qualité est notée sur 20 par un modèle relecteur, en lisant le code et non le résumé de l'agent, chaque perte de point étant justifiée par une référence `fichier:ligne` :
+
+- **Couverture fonctionnelle (10 pts)** : une checklist de 14 points — tables et contraintes SQL, jeu de données, les 5 endpoints, recherche réellement appliquée, règles métier, menu, liste, détail, formulaire, suppression.
+- **Qualité du code (10 pts)** : architecture et conventions (2), robustesse du back-end (3), qualité du front (2), cohérence entre couches et source unique (2), tests (1).
+
+Le relecteur ne connaît pas la variante du run. Pour la tâche d'évolution, une grille dédiée note la propagation de chaque évolution à toutes les couches, et le nombre de fichiers modifiés à la main est relevé par `git diff` (fichiers régénérés exclus).
+
+## Les gains de temps sont devenus marginaux
+
+Commençons par ce que le benchmark ne montre pas.
+
+| Tâche (Sonnet)         | TopModel       | Standard       | Coût      | Durée |
+| ---------------------- | -------------- | -------------- | --------- | ----- |
+| Ajout d'un CRUD        | 1,30 $ / 532 s | 1,39 $ / 488 s | **-7 %**  | +9 %  |
+| Évolution transversale | 1,70 $ / 717 s | 1,88 $ / 771 s | **-10 %** | -7 %  |
+
+- **Coût :** TopModel est moins cher de 7 à 10 %.
+- **Durée :** les deux variantes sont au coude à coude, parfois dans le sens inverse.
+- **Qualité globale :** équivalente (15,2 contre 15,5 sur 20).
+
+L'agent écrit moins de code avec TopModel (-17 à -20 % de tokens de sortie), mais ce qui coûte dans un run, c'est surtout le contexte relu à chaque échange, pas le code écrit. Diviser la sortie par deux n'économise qu'une fraction du coût.
+
+Le détail des 18 runs (tâche CRUD, par modèle) :
+
+<RunsChart
+  title="Coût par run (tâche CRUD)"
+  xLabel="Coût ($)"
+  xMax={1.5}
+  xStep={0.25}
+  labels={runLabels}
+  series={[
+    { label: "TopModel", color: "#2a78d6", data: runs.map((r) => (r.variant === "TopModel" ? r.cout : null)) },
+    { label: "Standard", color: "#eb6834", data: runs.map((r) => (r.variant === "Standard" ? r.cout : null)) },
+  ]}
+  unit=" $"
+/>
+
+<RunsChart
+  title="Durée par run (tâche CRUD)"
+  xLabel="Durée (s)"
+  xMax={3500}
+  xStep={500}
+  labels={runLabels}
+  series={[
+    { label: "TopModel", color: "#2a78d6", data: runs.map((r) => (r.variant === "TopModel" ? r.duree : null)) },
+    { label: "Standard", color: "#eb6834", data: runs.map((r) => (r.variant === "Standard" ? r.duree : null)) },
+  ]}
+  unit=" s"
+/>
+
+<RunsChart
+  title="Note globale par run (tâche CRUD, /20)"
+  xLabel="Note (/20)"
+  xMax={20}
+  xStep={2}
+  labels={runLabels}
+  series={[
+    { label: "TopModel", color: "#2a78d6", data: runs.map((r) => (r.variant === "TopModel" ? r.noteGlobale : null)) },
+    { label: "Standard", color: "#eb6834", data: runs.map((r) => (r.variant === "Standard" ? r.noteGlobale : null)) },
+  ]}
+/>
+
+<RunsChart
+  title="Note périmètre TopModel par run (tâche CRUD, /20)"
+  xLabel="Note (/20)"
+  xMax={20}
+  xStep={2}
+  labels={runLabels}
+  series={[
+    { label: "TopModel", color: "#2a78d6", data: runs.map((r) => (r.variant === "TopModel" ? r.notePerimetre : null)) },
+    { label: "Standard", color: "#eb6834", data: runs.map((r) => (r.variant === "Standard" ? r.notePerimetre : null)) },
+  ]}
+/>
+
+Chaque point représente un run, la ligne verticale sa moyenne ; les libellés de survol indiquent le modèle et le numéro du run. Le coût des runs Qwen n'est pas disponible (modèle auto-hébergé).
+
+## Ce que le benchmark révèle
+
+### Une information implicite rendue explicite
+
+Dans la variante standard, la même information — contraintes, libellés, caractère obligatoire, longueurs — est **recopiée à la main dans quatre à cinq artefacts** : le contrat OpenAPI, la migration Flyway, l'entité JPA, la commande et le formulaire. Les relecteurs l'ont relevée dans 8 runs sur 9, et un run a même produit un contrat incohérent avec le SQL et le front.
+
+Le `.tmd` représente cette information **de manière structurée et textuelle, en un seul endroit**. Ce qui n'existait que de manière implicite — dispersé entre les couches, à re-déduire à chaque évolution — devient explicite, lisible, et vérifiable.
+
+### Le `.tmd` agit comme du contexte
+
+Pour l'agent, le `.tmd` est un **contexte compact** : quelques centaines de lignes qui décrivent le modèle entier, au lieu de relire des dizaines de fichiers générés pour le reconstituer.
+
+Et ce contexte est **maintenu dans le temps** : quand le modèle évolue, `modgen` propage le changement à toutes les couches. Sur la tâche d'évolution, TopModel a demandé **22 % de fichiers modifiés à la main en moins** (55 contre 71). Sans modèle, chaque évolution oblige l'agent à re-déduire l'information implicite, et le risque de dérive croît à chaque modification. C'est là que se joue la réduction des coûts de maintenance dans le temps.
+
+<RunsChart
+  title="Fichiers modifiés à la main par évolution et par run (Sonnet)"
+  xLabel="Fichiers"
+  xMax={30}
+  xStep={5}
+  labels={evoRunFiles.labels}
+  series={[
+    { label: "TopModel", color: "#2a78d6", data: evoRunFiles.topmodel },
+    { label: "Standard", color: "#eb6834", data: evoRunFiles.standard },
+  ]}
+/>
+
+Les trois paires de runs sont détaillées séparément ; chaque paire compare TopModel et l'outillage standard sur les quatre évolutions. Les fichiers régénérés sont exclus du décompte.
+
+### Une cohérence assurée structurellement
+
+Le générateur **assure structurellement que certaines choses sont vraies** : le schéma SQL, les entités JPA, les DTO, les mappers et les modèles TypeScript dérivent tous de la même source. Il n'y a pas de « à vérifier », c'est vrai par construction.
+
+- **Cohérence entre couches :** 1,39/2 pour TopModel contre 0,89/2 pour la variante standard, avec les trois modèles.
+- **Métadonnées front :** les modèles TypeScript de TopModel portent les libellés, le caractère obligatoire et les longueurs ; avec ng-openapi-gen, ces informations n'existent pas et sont ressaisies à la main.
+- **Sur le périmètre que TopModel génère** (SQL, entités, DTO, mappers, modèles front, cohérence), TopModel obtient 18,4/20 contre 17,5/20.
+
+## Conclusion
+
+La légitimité de TopModel à l'ère de l'IA n'est plus dans le volume de code généré — l'agent sait l'écrire, et l'outillage standard en génère déjà une partie. Elle est ailleurs :
+
+1. **Une représentation structurée et textuelle** d'informations qui n'existent que de manière implicite ;
+2. **Un contexte pour l'agent**, maintenu dans le temps, qui réduit les coûts de maintenance ;
+3. **Une garantie structurelle** que certaines choses sont vraies, de la base de données au front.
+
+Les 7 à 10 % d'économie de coût sont la partie visible. La valeur réelle est dans la maintenance : chaque évolution du modèle se propage à toutes les couches sans dérive, et l'agent travaille sur un contexte qui ne se dégrade pas.
