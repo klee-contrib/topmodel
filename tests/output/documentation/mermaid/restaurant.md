@@ -202,6 +202,7 @@ class Vaisselle{
  DO_SEQ_ID Id
  DO_LIBELLE Description
 }
+Vaisselle "0..1" --> "0..*" Restaurant
 %% Verre.
 class Verre{
  DO_BOOLEEN APied

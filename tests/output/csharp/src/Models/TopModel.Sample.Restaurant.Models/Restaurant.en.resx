@@ -519,6 +519,9 @@
   <data name="restaurant.vaisselle.id" xml:space="preserve">
     <value>Id</value>
   </data>
+  <data name="restaurant.vaisselle.restaurantId" xml:space="preserve">
+    <value>Restaurant</value>
+  </data>
   <data name="restaurant.verre.aPied" xml:space="preserve">
     <value>APied</value>
   </data>

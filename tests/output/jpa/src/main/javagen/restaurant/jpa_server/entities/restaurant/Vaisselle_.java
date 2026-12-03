@@ -16,7 +16,11 @@ public class Vaisselle_ {
 
 	public static volatile SingularAttribute<Vaisselle, String> description;
 
+	public static volatile SingularAttribute<Vaisselle, Restaurant> restaurant;
+
 	public static final String ID = "id";
 
 	public static final String DESCRIPTION = "description";
+
+	public static final String RESTAURANT = "restaurant";
 }

@@ -224,6 +224,7 @@ public partial class TopModelSampleDbContext(DbContextOptions<TopModelSampleDbCo
         modelBuilder.Entity<Reservation>().HasOne<Table>().WithMany().HasForeignKey(p => p.TableId).OnDelete(DeleteBehavior.Restrict);
         modelBuilder.Entity<Reservation>().HasOne(p => p.Restaurant).WithMany().OnDelete(DeleteBehavior.Restrict);
         modelBuilder.Entity<Table>().HasOne<Models.Restaurant.Restaurant>().WithMany().HasForeignKey(p => p.RestaurantId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<Vaisselle>().HasOne(p => p.Restaurant).WithMany().OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<CategoriePlatRegion>().HasKey("RegionCode", "CategoriePlatCode");
         modelBuilder.Entity<MenuPlat>().HasKey("MenuId", "PlatId");
@@ -291,6 +292,7 @@ public partial class TopModelSampleDbContext(DbContextOptions<TopModelSampleDbCo
         modelBuilder.Entity<Promotion>().Property("RestaurantId").HasColumnName("lie_id");
         modelBuilder.Entity<Reservation>().Property("ClientId").HasColumnName("per_id");
         modelBuilder.Entity<Reservation>().Property("RestaurantId").HasColumnName("lie_id");
+        modelBuilder.Entity<Vaisselle>().Property("RestaurantId").HasColumnName("lie_id");
 
         modelBuilder.Entity<Translation>().HasIndex(p => p.ResourceKey);
         modelBuilder.Entity<CategoriePlat>().HasIndex(p => p.Libelle);

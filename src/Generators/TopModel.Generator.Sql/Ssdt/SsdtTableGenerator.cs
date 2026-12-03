@@ -106,7 +106,13 @@ public class SsdtTableGenerator(ILogger<SsdtTableGenerator> logger, IFileWriterP
     /// <param name="writer">Writer.</param>
     /// <param name="property">Propriété portant la clé étrangère.</param>
     /// <param name="tag">Tag.</param>
-    protected virtual void WriteForeignKeyConstraint(IFileWriter writer, IProperty property, string tag)
+    /// <param name="classe">Classe portant la table (par défaut, celle de la propriété).</param>
+    protected virtual void WriteForeignKeyConstraint(
+        IFileWriter writer,
+        IProperty property,
+        string tag,
+        Class? classe = null
+    )
     {
         var referenceClass = property.Association!;
         var referencedSqlName = Config.GetSqlName(
@@ -117,7 +123,7 @@ public class SsdtTableGenerator(ILogger<SsdtTableGenerator> logger, IFileWriterP
         );
 
         writer.Write(
-            $"constraint {Config.GetSqlForeignKeyName(property, tag)} foreign key ({Config.GetSqlName(property, tag)}) references {referencedSqlName} ({Config.GetSqlName(property.AssociationProperty!, tag)})"
+            $"constraint {Config.GetSqlForeignKeyName(property, tag, classe: classe)} foreign key ({Config.GetSqlName(property, tag)}) references {referencedSqlName} ({Config.GetSqlName(property.AssociationProperty!, tag)})"
         );
     }
 
@@ -197,7 +203,7 @@ public class SsdtTableGenerator(ILogger<SsdtTableGenerator> logger, IFileWriterP
             );
             WriteIndex(
                 writer,
-                Config.GetSqlIndexForeignKeyName(property, tag)!,
+                Config.GetSqlIndexForeignKeyName(property, tag, classe: classe)!,
                 Config.GetSqlName(classe, tag),
                 Config.GetSqlName(property, tag)
             );
@@ -256,7 +262,7 @@ public class SsdtTableGenerator(ILogger<SsdtTableGenerator> logger, IFileWriterP
         {
             writer.WriteLine(",");
             writer.Write("\t");
-            WriteForeignKeyConstraint(writer, property, tag);
+            WriteForeignKeyConstraint(writer, property, tag, classe);
         }
 
         // Unique constraints (clés unique déclarées via "unique:" et index uniques via "indexes:")

@@ -10,6 +10,50 @@ uses:
   - 02_Restaurant/01_Lieu
 ---
 class:
+  name: Assiette
+  sqlName: assiette
+  comment: Assiette.
+  properties:
+    - name: VslId
+      domain: DO_ID
+      required: true
+      primaryKey: true
+      comment: Id de la vaisselle
+
+    - name: VslDescription
+      domain: DO_LIBELLE
+      required: true
+      comment: Description de la vaisselle.
+
+    - association: Lieu
+      comment: Restaurant auquel appartient la table
+
+    - name: AstTaille
+      domain: DO_ENTIER
+      required: true
+      comment: Taille de l'assiette.
+---
+class:
+  name: Couvert
+  sqlName: couvert
+  comment: Couvert.
+  trigram: VSL
+  properties:
+    - name: Id
+      domain: DO_ID
+      required: true
+      primaryKey: true
+      comment: Id de la vaisselle
+
+    - name: Description
+      domain: DO_LIBELLE
+      required: true
+      comment: Description de la vaisselle.
+
+    - association: Lieu
+      comment: Restaurant auquel appartient la table
+---
+class:
   name: LigneCommandeHistorique
   sqlName: ligne_commande_historique
   comment: Ligne de commande pour historique avec préservation des clés primaires
@@ -191,3 +235,27 @@ class:
 
   unique:
     - [LieuLieId, Numero]
+---
+class:
+  name: Verre
+  sqlName: verre
+  comment: Verre.
+  properties:
+    - name: VslId
+      domain: DO_ID
+      required: true
+      primaryKey: true
+      comment: Id de la vaisselle
+
+    - name: VslDescription
+      domain: DO_LIBELLE
+      required: true
+      comment: Description de la vaisselle.
+
+    - association: Lieu
+      comment: Restaurant auquel appartient la table
+
+    - name: VrrAPied
+      domain: DO_BOOLEAN
+      required: true
+      comment: Si le verre est à pied ou non.

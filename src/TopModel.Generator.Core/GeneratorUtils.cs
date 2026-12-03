@@ -21,10 +21,33 @@ public static class GeneratorUtils
 
     extension(IProperty prop)
     {
-        public string? ForeignKeyName => prop.Association != null ? $"FK_{prop.Class.SqlName}_{prop.SqlName}" : null;
+        public string? ForeignKeyName => prop.GetForeignKeyName();
 
-        public string? IndexForeignKeyName =>
-            prop.Association != null ? $"IDX_{prop.Class.Trigram ?? prop.Class.SqlName}_{prop.SqlName}_FK" : null;
+        public string? IndexForeignKeyName => prop.GetIndexForeignKeyName();
+
+        /// <summary>
+        /// Nom de la clé étrangère portée par la propriété, sur la table de la classe donnée
+        /// (par défaut la classe de la propriété, à préciser pour une propriété héritée d'une classe sans table).
+        /// </summary>
+        /// <param name="classe">Classe portant la table.</param>
+        /// <returns>Le nom de la clé étrangère.</returns>
+        public string? GetForeignKeyName(Class? classe = null)
+        {
+            classe ??= prop.Class;
+            return prop.Association != null ? $"FK_{classe.SqlName}_{prop.SqlName}" : null;
+        }
+
+        /// <summary>
+        /// Nom de l'index de la clé étrangère portée par la propriété, sur la table de la classe donnée
+        /// (par défaut la classe de la propriété, à préciser pour une propriété héritée d'une classe sans table).
+        /// </summary>
+        /// <param name="classe">Classe portant la table.</param>
+        /// <returns>Le nom de l'index.</returns>
+        public string? GetIndexForeignKeyName(Class? classe = null)
+        {
+            classe ??= prop.Class;
+            return prop.Association != null ? $"IDX_{classe.Trigram ?? classe.SqlName}_{prop.SqlName}_FK" : null;
+        }
     }
 
     /// <summary>

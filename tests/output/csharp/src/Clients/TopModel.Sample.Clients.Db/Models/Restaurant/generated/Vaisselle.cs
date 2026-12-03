@@ -26,4 +26,9 @@ public abstract partial record Vaisselle
     [Required]
     [StringLength(100)]
     public string? Description { get; set; }
+
+    /// <summary>
+    /// Restaurant auquel appartient la table.
+    /// </summary>
+    public Restaurant? Restaurant { get; set; }
 }

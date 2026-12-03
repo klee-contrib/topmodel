@@ -14,6 +14,7 @@
 comment on table assiette is 'Assiette.';
 comment on column assiette.vsl_id is 'Id de la vaisselle';
 comment on column assiette.vsl_description is 'Description de la vaisselle.';
+comment on column assiette.lie_id is 'Restaurant auquel appartient la table';
 comment on column assiette.ast_taille is 'Taille de l''assiette.';
 
 /**
@@ -89,6 +90,7 @@ comment on column commande_historique.com_date_creation is 'Date de création de
 comment on table couvert is 'Couvert.';
 comment on column couvert.vsl_id is 'Id de la vaisselle';
 comment on column couvert.vsl_description is 'Description de la vaisselle.';
+comment on column couvert.lie_id is 'Restaurant auquel appartient la table';
 
 /**
   * Commentaires pour la table departement
@@ -280,4 +282,5 @@ comment on column translation.tra_lang is 'Langue de traduction';
 comment on table verre is 'Verre.';
 comment on column verre.vsl_id is 'Id de la vaisselle';
 comment on column verre.vsl_description is 'Description de la vaisselle.';
+comment on column verre.lie_id is 'Restaurant auquel appartient la table';
 comment on column verre.vrr_a_pied is 'Si le verre est à pied ou non.';

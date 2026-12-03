@@ -14,6 +14,7 @@
 create table assiette (
 	vsl_id int,
 	vsl_description varchar(100) not null,
+	lie_id int,
 	ast_taille int not null,
 	constraint pk_assiette primary key (vsl_id)
 );
@@ -113,6 +114,7 @@ create table commande_historique (
 create table couvert (
 	vsl_id int,
 	vsl_description varchar(100) not null,
+	lie_id int,
 	constraint pk_couvert primary key (vsl_id)
 );
 
@@ -365,6 +367,7 @@ create type type_terrasse as enum ('EXT', 'INT');
 create table verre (
 	vsl_id int,
 	vsl_description varchar(100) not null,
+	lie_id int,
 	vrr_a_pied boolean not null,
 	constraint pk_verre primary key (vsl_id)
 );

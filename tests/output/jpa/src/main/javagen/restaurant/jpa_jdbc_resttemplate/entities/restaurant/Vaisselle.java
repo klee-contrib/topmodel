@@ -33,6 +33,12 @@ public abstract class Vaisselle {
 	private String description;
 
 	/**
+	 * Restaurant auquel appartient la table.
+	 */
+	@Column("lie_id")
+	private Integer restaurant;
+
+	/**
 	 * Accesseur de 'id'.
 	 *
 	 * @return Valeur de {@link #id id}.
@@ -51,6 +57,15 @@ public abstract class Vaisselle {
 	}
 
 	/**
+	 * Accesseur de 'restaurant'.
+	 *
+	 * @return Valeur de {@link #restaurant restaurant}.
+	 */
+	public Integer getRestaurant() {
+		return this.restaurant;
+	}
+
+	/**
 	 * Définit la valeur de {@link #id id}.
 	 * @param id Valeur à définir.
 	 */
@@ -64,5 +79,13 @@ public abstract class Vaisselle {
 	 */
 	public void setDescription(String description) {
 		this.description = description;
+	}
+
+	/**
+	 * Définit la valeur de {@link #restaurant restaurant}.
+	 * @param restaurant Valeur à définir.
+	 */
+	public void setRestaurant(Integer restaurant) {
+		this.restaurant = restaurant;
 	}
 }

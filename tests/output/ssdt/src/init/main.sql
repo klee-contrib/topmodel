@@ -6,6 +6,9 @@
 --  Description          : Insertion des valeurs de listes statiques.
 -- ===========================================================================================
 
+/* Insertion dans la table LIEU. */
+:r .\LIEU.insert.sql
+
 /* Insertion dans la table ASSIETTE. */
 :r .\ASSIETTE.insert.sql
 
@@ -23,9 +26,6 @@
 
 /* Insertion dans la table DEPARTEMENT. */
 :r .\DEPARTEMENT.insert.sql
-
-/* Insertion dans la table LIEU. */
-:r .\LIEU.insert.sql
 
 /* Insertion dans la table PERSONNE. */
 :r .\PERSONNE.insert.sql

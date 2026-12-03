@@ -9,6 +9,20 @@
 -- ===========================================================================================
 
 /**
+  * Création de l'index de clef étrangère pour assiette.lie_id
+ **/
+create index idx_ast_lie_id_fk on assiette (
+	lie_id ASC
+);
+
+/**
+  * Génération de la contrainte de clef étrangère pour assiette.lie_id
+ **/
+alter table assiette
+	add constraint fk_assiette_lie_id foreign key (lie_id)
+		references lieu (lie_id);
+
+/**
   * Création de l'index de clef étrangère pour avis_client.per_id
  **/
 create index idx_avi_per_id_fk on avis_client (
@@ -147,6 +161,20 @@ create index idx_com_avi_id_fk on commande (
 alter table commande
 	add constraint fk_commande_avi_id foreign key (avi_id)
 		references avis_client (avi_id);
+
+/**
+  * Création de l'index de clef étrangère pour couvert.lie_id
+ **/
+create index idx_cvt_lie_id_fk on couvert (
+	lie_id ASC
+);
+
+/**
+  * Génération de la contrainte de clef étrangère pour couvert.lie_id
+ **/
+alter table couvert
+	add constraint fk_couvert_lie_id foreign key (lie_id)
+		references lieu (lie_id);
 
 /**
   * Création de l'index de clef étrangère pour departement.reg_code
@@ -440,6 +468,20 @@ create index idx_tab_lie_id_fk on "table" (
  **/
 alter table "table"
 	add constraint fk_table_lie_id foreign key (lie_id)
+		references lieu (lie_id);
+
+/**
+  * Création de l'index de clef étrangère pour verre.lie_id
+ **/
+create index idx_vrr_lie_id_fk on verre (
+	lie_id ASC
+);
+
+/**
+  * Génération de la contrainte de clef étrangère pour verre.lie_id
+ **/
+alter table verre
+	add constraint fk_verre_lie_id foreign key (lie_id)
 		references lieu (lie_id);
 
 /**

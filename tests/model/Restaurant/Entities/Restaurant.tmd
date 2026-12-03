@@ -98,9 +98,9 @@ class:
     - association: Restaurant
       required: true
       useClass: false
+      comment: Restaurant auquel appartient la table
       withReverse:
         className: TableIds
-      comment: Restaurant auquel appartient la table
 
   unique:
     - [RestaurantId, Numero]
@@ -120,6 +120,10 @@ class:
       domain: DO_LIBELLE
       required: true
       comment: Description de la vaisselle.
+    - association: Restaurant
+      required: false
+      useClass: true
+      comment: Restaurant auquel appartient la table
 ---
 class:
   name: Assiette

@@ -240,6 +240,7 @@ public partial class TopModelSampleDbContext
         var vaisselle = modelBuilder.Entity<Vaisselle>();
         vaisselle.Property(p => p.Id).HasComment("Id de la vaisselle");
         vaisselle.Property(p => p.Description).HasComment("Description de la vaisselle.");
+        vaisselle.Property("RestaurantId").HasComment("Restaurant auquel appartient la table");
 
         var verre = modelBuilder.Entity<Verre>();
         verre.ToTable(t => t.HasComment("Verre."));
