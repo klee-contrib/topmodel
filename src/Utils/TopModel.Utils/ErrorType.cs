@@ -256,6 +256,11 @@ public enum ErrorType
     /// </summary>
     TMD3026,
 
+    /// <summary>
+    /// Plusieurs propriétés d'une classe persistée partagent le même nom SQL.
+    /// </summary>
+    TMD3027,
+
     #endregion
 
     #region Erreurs de dataflows (4)
