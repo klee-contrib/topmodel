@@ -462,7 +462,7 @@ public class TypescriptDefinitionGenerator(
         if (classe.Reference)
         {
             fw.WriteLine();
-            fw.WriteReferenceDefinition(classe, Config);
+            fw.WriteReferenceDefinition(classe);
         }
     }
 

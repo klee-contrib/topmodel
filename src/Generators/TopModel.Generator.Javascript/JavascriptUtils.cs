@@ -30,11 +30,11 @@ public static class JavascriptUtils
     /// <param name="fw">Writer.</param>
     /// <param name="classe">Classe de référence.</param>
     /// <param name="config">Config.</param>
-    public static void WriteReferenceDefinition(this IFileWriter fw, Class classe, JavascriptConfig config)
+    public static void WriteReferenceDefinition(this IFileWriter fw, Class classe)
     {
         fw.Write($"export const {classe.NameCamel} = {{");
 
-        if (classe.Readonly)
+        if (classe.Enum != null && classe.Readonly)
         {
             fw.Write($"list: {classe.NameCamel}List,");
         }

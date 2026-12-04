@@ -189,7 +189,7 @@ public class TypescriptEnumsGenerator(ILogger<TypescriptEnumsGenerator> logger, 
 
             if (enumClass.Reference)
             {
-                fw.WriteReferenceDefinition(enumClass, Config);
+                fw.WriteReferenceDefinition(enumClass);
             }
         }
     }
