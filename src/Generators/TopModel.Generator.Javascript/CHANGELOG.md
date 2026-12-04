@@ -1,5 +1,9 @@
 # Changelog Javascript
 
+## 5.0.2
+
+- [`6b6e68c`](https://github.com/klee-contrib/topmodel/commit/6b6e68c98e8d7752003106faa6159492983688e6) - [JS] Fix génération définition référence si readonly reference pas enum
+
 ## 5.0.1
 
 - [`c430250`](https://github.com/klee-contrib/topmodel/commit/c430250033ef6c63e747c527765ecc09a1299bb3) - [JS] Fix tri traductions références
