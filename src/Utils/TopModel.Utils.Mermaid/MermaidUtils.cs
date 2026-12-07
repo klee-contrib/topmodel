@@ -44,10 +44,10 @@ public static class MermaidUtils
                     diagram += "&lt;&lt;Enum&gt;&gt;\n";
                     foreach (var refValue in classe.Values.OrderBy(x => x.Name, StringComparer.Ordinal).Take(10))
                     {
-                        diagram += refValue.Value[classe.EnumKey];
+                        diagram += refValue[classe.EnumKey];
                         if (classe.DefaultProperty != null)
                         {
-                            diagram += $" {refValue.Value[classe.DefaultProperty]}";
+                            diagram += $" {refValue[classe.DefaultProperty]}";
                         }
                         diagram += "\n";
                     }

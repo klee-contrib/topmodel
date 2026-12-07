@@ -204,18 +204,17 @@ public class SqlConfig : GeneratorConfigBase
 
     public override IEnumerable<IProperty> GetProperties(Class? classe)
     {
-        if (classe?.Extends != null && classe.Extends.InheritanceStrategy == InheritanceStrategy.DistinctTables)
-        {
-            foreach (var prop in GetProperties(classe.Extends))
-            {
-                yield return prop;
-            }
-        }
+        var properties = (
+            classe?.Extends != null && classe.Extends.InheritanceStrategy == InheritanceStrategy.DistinctTables
+                ? classe.ExtendedProperties
+                : classe?.Properties ?? []
+        ).Where(c => c.Tags == null || c.Tags.Intersect(Tags).Any());
 
         // On enlève les multiples (directes ou reverse) + les reverses de oneToOne.
         foreach (
-            var prop in base.GetProperties(classe)
-                .Where(p => !p.AssociationMultiple && (!p.IsReverseProperty || p.ReverseProperty!.AssociationMultiple))
+            var prop in properties.Where(p =>
+                !p.AssociationMultiple && (!p.IsReverseProperty || p.ReverseProperty!.AssociationMultiple)
+            )
         )
         {
             yield return prop;

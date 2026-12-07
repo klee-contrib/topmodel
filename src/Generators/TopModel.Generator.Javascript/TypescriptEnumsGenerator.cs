@@ -74,8 +74,8 @@ public class TypescriptEnumsGenerator(ILogger<TypescriptEnumsGenerator> logger, 
                         Config
                             .GetProperties(r)
                             .SelectMany(dep =>
-                                r.Values.Where(v => v.Value.ContainsKey(dep))
-                                    .SelectMany(v => Config.GetValueImportPaths(fileName, dep, tag, v.Value[dep]))
+                                r.Values.Where(v => v.HasValue(dep))
+                                    .SelectMany(v => Config.GetValueImportPaths(fileName, dep, tag, v[dep]))
                             )
                     )
             )
@@ -125,7 +125,7 @@ public class TypescriptEnumsGenerator(ILogger<TypescriptEnumsGenerator> logger, 
                 fw.Write(
                     string.Join(
                         " | ",
-                        values.Select(r => $@"{quote}{r.Value[enumProp]}{quote}").Order(StringComparer.Ordinal)
+                        values.Select(r => $@"{quote}{r[enumProp]}{quote}").Order(StringComparer.Ordinal)
                     )
                 );
                 fw.WriteLine(";");
@@ -137,13 +137,13 @@ public class TypescriptEnumsGenerator(ILogger<TypescriptEnumsGenerator> logger, 
 
                 var flagValues = enumClass
                     .Values.Where(refValue =>
-                        refValue.Value.ContainsKey(enumClass.FlagProperty)
-                        && int.TryParse(refValue.Value[enumClass.FlagProperty], out var _)
+                        refValue.HasValue(enumClass.FlagProperty)
+                        && int.TryParse(refValue[enumClass.FlagProperty], out var _)
                     )
                     .ToList();
                 foreach (var refValue in flagValues)
                 {
-                    var flag = int.Parse(refValue.Value[enumClass.FlagProperty]);
+                    var flag = int.Parse(refValue[enumClass.FlagProperty]);
                     fw.Write($"    {refValue.Name} = 0b{Convert.ToString(flag, 2)}");
                     if (flagValues.IndexOf(refValue) != flagValues.Count - 1)
                     {
@@ -202,7 +202,7 @@ public class TypescriptEnumsGenerator(ILogger<TypescriptEnumsGenerator> logger, 
         fw.WriteLine();
         var values =
             (reference.OrderProperty ?? reference.DefaultProperty) != null
-                ? reference.Values.OrderBy(v => v.Value[reference.OrderProperty ?? reference.DefaultProperty!]).ToList()
+                ? reference.Values.OrderBy(v => v[reference.OrderProperty ?? reference.DefaultProperty!]).ToList()
                 : reference.Values;
         foreach (var refValue in values)
         {
@@ -212,9 +212,9 @@ public class TypescriptEnumsGenerator(ILogger<TypescriptEnumsGenerator> logger, 
                 string.Join(
                     $",{Environment.NewLine}        ",
                     refValue
-                        .Value.Where(p => p.Value != "null")
+                        .Values.Where(p => p.Value != "null")
                         .Select(property =>
-                            $"{property.Key.NameCamel}: {(Config.TranslateReferences == true && property.Key == property.Key.Class.DefaultProperty ? $"\"{refValue.ResourceKey}\"" : Config.GetValue(property.Key, tag, property.Value))}"
+                            $"{property.Property.NameCamel}: {(Config.TranslateReferences == true && property.Property == property.Property.Class.DefaultProperty ? $"\"{refValue.ResourceKey}\"" : Config.GetValue(property.Property, tag, property.Value))}"
                         )
                 )
             );

@@ -239,7 +239,7 @@ public static class ScriptUtils
             ", ",
             config
                 .GetAllValues(classe)
-                .Select(value => $"{config.FormatValue(classe.EnumKey!, value.Value[classe.EnumKey!], tag)}")
+                .Select(value => $"{config.FormatValue(classe.EnumKey!, value[classe.EnumKey!], tag)}")
                 .Order()
         );
 
@@ -430,7 +430,7 @@ public static class ScriptUtils
     )
     {
         if (
-            refValue.Value.TryGetValue(
+            refValue.TryGetValue(
                 classe.Extends != null && property.Association == classe.Extends
                     ? classe.Extends.PrimaryKey.Single()
                     : property,

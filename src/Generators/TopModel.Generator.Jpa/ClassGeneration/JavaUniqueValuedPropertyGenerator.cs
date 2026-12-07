@@ -110,11 +110,11 @@ public class JavaUniqueValuedPropertyGenerator(
                 Visibility = "public",
                 Static = true,
                 Final = true,
-                DefaultValue = Config.FormatValue(property, value.Value[property], tag),
+                DefaultValue = Config.FormatValue(property, value[property], tag),
             };
             if (classe.DefaultProperty != null)
             {
-                staticField.AddCommentLine(value.Value[classe.DefaultProperty]);
+                staticField.AddCommentLine(value[classe.DefaultProperty]);
             }
 
             javaClass.Add(staticField);

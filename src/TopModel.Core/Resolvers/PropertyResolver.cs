@@ -278,7 +278,11 @@ internal class PropertyResolver(
                         {
                             foreach (var prop in classe.Implements.SelectMany(d => d.ExtendedProperties))
                             {
-                                if (!classe.ExtendedProperties.Any(p => p.SourceProperty == prop))
+                                if (
+                                    !classe.ExtendedProperties.Any(p =>
+                                        p.SourceProperty == (prop is InheritedProperty ip ? ip.Property : prop)
+                                    )
+                                )
                                 {
                                     classe.Properties.Add(prop.CloneForContainer(classe));
                                 }

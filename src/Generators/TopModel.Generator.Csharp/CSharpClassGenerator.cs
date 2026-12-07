@@ -146,7 +146,7 @@ public class CSharpClassGenerator(ILogger<CSharpClassGenerator> logger, IFileWri
                     )
             )
             {
-                if (refValue.Value.TryGetValue(prop, out var code))
+                if (refValue.TryGetValue(prop, out var code))
                 {
                     consts.Add(
                         (prop, Config.GetUniqueValuedName(prop, refValue.Name, internalReference: true), code, label)
@@ -262,13 +262,12 @@ public class CSharpClassGenerator(ILogger<CSharpClassGenerator> logger, IFileWri
 
             var flagValues = item
                 .Values.Where(refValue =>
-                    refValue.Value.ContainsKey(item.FlagProperty)
-                    && int.TryParse(refValue.Value[item.FlagProperty], out var _)
+                    refValue.HasValue(item.FlagProperty) && int.TryParse(refValue[item.FlagProperty], out var _)
                 )
                 .ToList();
             foreach (var refValue in flagValues)
             {
-                var flag = int.Parse(refValue.Value[item.FlagProperty]);
+                var flag = int.Parse(refValue[item.FlagProperty]);
                 w.WriteSummary(2, refValue.GetLabel(item));
                 w.WriteLine(2, $"{refValue.Name} = 0b{Convert.ToString(flag, 2)},");
                 if (flagValues.IndexOf(refValue) != flagValues.Count - 1)
@@ -523,21 +522,21 @@ public class CSharpClassGenerator(ILogger<CSharpClassGenerator> logger, IFileWri
                 $"public static {Config.GetTypeName(item)} {refValue.Name.ToPascalCase(strictIfUppercase: true)} {{ get; }} = new() {{"
             );
 
-            foreach (var refProp in refValue.Value.ToList())
+            foreach (var refProp in refValue.Values.ToList())
             {
                 var value = Regex.Replace(
-                    Config.GetValue(refProp.Key, tag, refProp.Value),
+                    Config.GetValue(refProp.Property, tag, refProp.Value),
                     $"^{Config.GetTypeName(item)}\\.",
                     string.Empty
                 );
 
-                if (item.Reference && refProp.Key == item.DefaultProperty && Config.TranslateReferences == true)
+                if (item.Reference && refProp.Property == item.DefaultProperty && Config.TranslateReferences == true)
                 {
                     value = $"\"{refValue.ResourceKey}\"";
                 }
 
-                w.Write($" {refProp.Key.NamePascal} = {value}");
-                if (refValue.Value.ToList().IndexOf(refProp) < refValue.Value.Count - 1)
+                w.Write($" {refProp.Property.NamePascal} = {value}");
+                if (refValue.Values.ToList().IndexOf(refProp) < refValue.Values.Count() - 1)
                 {
                     w.Write(",");
                 }
@@ -554,7 +553,7 @@ public class CSharpClassGenerator(ILogger<CSharpClassGenerator> logger, IFileWri
 
         IEnumerable<ClassValue> values =
             (item.OrderProperty ?? item.DefaultProperty) != null
-                ? item.Values.OrderBy(v => v.Value[item.OrderProperty ?? item.DefaultProperty!])
+                ? item.Values.OrderBy(v => v[item.OrderProperty ?? item.DefaultProperty!])
                 : item.Values;
 
         w.Write(string.Join(", ", values.Select(r => r.Name.ToPascalCase(strictIfUppercase: true))));
@@ -583,11 +582,11 @@ public class CSharpClassGenerator(ILogger<CSharpClassGenerator> logger, IFileWri
         w.WriteLine(1, "{");
         w.WriteLine(2, $"return {key.NameCamel} switch");
         w.WriteLine(2, "{");
-        foreach (var refValue in item.Values.OrderBy(v => v.Value[key], StringComparer.Ordinal))
+        foreach (var refValue in item.Values.OrderBy(v => v[key], StringComparer.Ordinal))
         {
             w.WriteLine(
                 3,
-                $"{Config.GetValue(key, tag, refValue.Value[key]).Replace($"{Config.GetTypeName(item)}.", string.Empty)} => {refValue.Name.ToPascalCase(strictIfUppercase: true)},"
+                $"{Config.GetValue(key, tag, refValue[key]).Replace($"{Config.GetTypeName(item)}.", string.Empty)} => {refValue.Name.ToPascalCase(strictIfUppercase: true)},"
             );
         }
         w.WriteLine(3, "_ => throw new InvalidOperationException()");
@@ -643,7 +642,7 @@ public class CSharpClassGenerator(ILogger<CSharpClassGenerator> logger, IFileWri
                 var name =
                     Config.TranslateReferences == true
                         ? $"\"{refValue.ResourceKey}\""
-                        : Config.GetValue(enumClass.DefaultProperty, tag, refValue.Value[enumClass.DefaultProperty]);
+                        : Config.GetValue(enumClass.DefaultProperty, tag, refValue[enumClass.DefaultProperty]);
 
                 displayParams.Add($@"Name = {name}");
             }
@@ -654,7 +653,7 @@ public class CSharpClassGenerator(ILogger<CSharpClassGenerator> logger, IFileWri
             )
             {
                 displayParams.Add(
-                    $@"Order = {Config.GetValue(enumClass.OrderProperty, tag, refValue.Value[enumClass.OrderProperty])}"
+                    $@"Order = {Config.GetValue(enumClass.OrderProperty, tag, refValue[enumClass.OrderProperty])}"
                 );
             }
 
@@ -664,7 +663,7 @@ public class CSharpClassGenerator(ILogger<CSharpClassGenerator> logger, IFileWri
                 w.WriteAttribute(indent + 1, "Display", displayParams.ToArray());
             }
 
-            w.Write(indent + 1, refValue.Value[prop]);
+            w.Write(indent + 1, refValue[prop]);
 
             if (refs.IndexOf(refValue) != refs.Count - 1)
             {

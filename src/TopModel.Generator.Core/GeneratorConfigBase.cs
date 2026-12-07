@@ -470,17 +470,10 @@ public abstract class GeneratorConfigBase : WatcherConfigBase
     /// </summary>
     /// <param name="property">La propriété.</param>
     /// <param name="noQuote">Ne quote pas le nom, même s'il aurait fallu.</param>
-    /// <param name="classe">Classe portant la table (par défaut, celle de la propriété).</param>
     /// <returns>Le nom SQL de la clé étrangère.</returns>
-    public virtual string? GetSqlForeignKeyName(
-        IProperty property,
-        string tag,
-        bool noQuote = false,
-        Class? classe = null
-    )
+    public virtual string? GetSqlForeignKeyName(IProperty property, string tag, bool noQuote = false)
     {
-        var fkName = property.GetForeignKeyName(classe);
-        var name = UseLowerCaseSqlNames(tag) ? fkName?.ToLower() : fkName;
+        var name = UseLowerCaseSqlNames(tag) ? property.ForeignKeyName?.ToLower() : property.ForeignKeyName;
         return name == null ? null : FixSqlIdentifier(name, noQuote);
     }
 
@@ -489,17 +482,10 @@ public abstract class GeneratorConfigBase : WatcherConfigBase
     /// </summary>
     /// <param name="property">La propriété.</param>
     /// <param name="noQuote">Ne quote pas le nom, même s'il aurait fallu.</param>
-    /// <param name="classe">Classe portant la table (par défaut, celle de la propriété).</param>
     /// <returns>Le nom SQL de l'index de la clé étrangère.</returns>
-    public virtual string? GetSqlIndexForeignKeyName(
-        IProperty property,
-        string tag,
-        bool noQuote = false,
-        Class? classe = null
-    )
+    public virtual string? GetSqlIndexForeignKeyName(IProperty property, string tag, bool noQuote = false)
     {
-        var idxName = property.GetIndexForeignKeyName(classe);
-        var name = UseLowerCaseSqlNames(tag) ? idxName?.ToLower() : idxName;
+        var name = UseLowerCaseSqlNames(tag) ? property.IndexForeignKeyName?.ToLower() : property.IndexForeignKeyName;
         return name == null ? null : FixSqlIdentifier(name, noQuote);
     }
 
@@ -656,7 +642,7 @@ public abstract class GeneratorConfigBase : WatcherConfigBase
         )
         {
             var refName = GetAllValues(property.UniqueValuedProperty!.Class)
-                .SingleOrDefault(rv => rv.Value[property.UniqueValuedProperty!] == value)
+                .SingleOrDefault(rv => rv[property.UniqueValuedProperty!] == value)
                 ?.Name;
             if (refName != null)
             {
@@ -687,7 +673,7 @@ public abstract class GeneratorConfigBase : WatcherConfigBase
         )
         {
             var refName = GetAllValues(property.UniqueValuedProperty!.Class)
-                .SingleOrDefault(rv => rv.Value[property.UniqueValuedProperty!] == value)
+                .SingleOrDefault(rv => rv[property.UniqueValuedProperty!] == value)
                 ?.Name;
             if (refName != null)
             {

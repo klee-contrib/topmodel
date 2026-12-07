@@ -149,7 +149,7 @@ internal class ClassResolver(
 
                     foreach (var value in classe.Values)
                     {
-                        foreach (var (property, v) in value.Value)
+                        foreach (var (property, v) in value.Values)
                         {
                             if (
                                 v != ClassValue.Null
@@ -216,17 +216,15 @@ internal class ClassResolver(
 
                 foreach (var uk in uks)
                 {
-                    if (!classe.Values.All(value => uk.All(p => value.Value.ContainsKey(p))))
+                    if (!classe.Values.All(value => uk.All(p => value.HasValue(p))))
                     {
                         continue;
                     }
 
-                    var ukValues = classe
-                        .Values.Select(value => string.Concat(uk.Select(p => value.Value[p])))
-                        .ToList();
+                    var ukValues = classe.Values.Select(value => string.Concat(uk.Select(p => value[p]))).ToList();
                     for (int i = 0; i < classe.Values.Count; i++)
                     {
-                        var ukValue = string.Concat(uk.Select(p => classe.Values[i].Value[p]));
+                        var ukValue = string.Concat(uk.Select(p => classe.Values[i][p]));
                         if (ukValues.IndexOf(ukValue) < i)
                         {
                             var duplicateValue = classe.Values[i];
@@ -622,7 +620,7 @@ internal class ClassResolver(
             {
                 foreach (var r in classe.Values)
                 {
-                    if (r.Value.TryGetValue(classe.DefaultProperty, out var labelProperty))
+                    if (r.TryGetValue(classe.DefaultProperty, out var labelProperty))
                     {
                         translationStore.AddTranslation(defaultLang, r.ResourceKey, labelProperty);
                     }
@@ -672,7 +670,7 @@ internal class ClassResolver(
                     }
                     else
                     {
-                        classValue.Value.Add(property, value.Value);
+                        classValue.AddValue(property, value.Value);
                     }
                 }
 

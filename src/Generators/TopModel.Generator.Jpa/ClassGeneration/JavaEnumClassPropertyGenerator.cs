@@ -92,10 +92,10 @@ public class JavaEnumClassPropertyGenerator(
         foreach (var value in refs)
         {
             i++;
-            var enumValue = new JavaEnumValue(value.Value[property]);
+            var enumValue = new JavaEnumValue(value[property]);
             if (classe.DefaultProperty != null)
             {
-                enumValue.Comment = value.Value[classe.DefaultProperty];
+                enumValue.Comment = value[classe.DefaultProperty];
             }
 
             javaEnum.Add(enumValue);

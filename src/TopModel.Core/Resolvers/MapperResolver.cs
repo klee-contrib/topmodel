@@ -402,14 +402,20 @@ internal class MapperResolver(
         }
     }
 
-    private static IProperty GetRootProperty(IProperty property)
-    {
-        return property is AliasProperty alp ? alp.Property : property;
-    }
-
     private static bool IsSameAliasedProperty(IProperty a, IProperty b)
     {
-        return (a is AliasProperty || b is AliasProperty) && GetRootProperty(a) == GetRootProperty(b);
+        static IProperty GetRootProperty(IProperty property)
+        {
+            return property switch
+            {
+                AliasProperty { Property: IProperty p } => p,
+                InheritedProperty { Property: AliasProperty { Property: IProperty p } } => p,
+                InheritedProperty { Property: IProperty p } => p,
+                var p => p,
+            };
+        }
+
+        return GetRootProperty(a) == GetRootProperty(b);
     }
 
     private bool CheckDomains(Domain? sourceDomain, Domain? targetDomain)

@@ -51,11 +51,19 @@ public static class PropertyExtensions
         /// <summary>
         /// Propriété à utiliser pour le libellé de la propriété.
         /// </summary>
-        public IProperty ResourceProperty =>
-            prop.SourceContainer != null
-                ? prop.SourceContainer!.Properties.First(p => p.Name == prop.Name).ResourceProperty
-            : prop is AliasProperty { OverridesLabel: false, OriginalProperty: IProperty op } ? op.ResourceProperty
-            : prop;
+        public IProperty ResourceProperty
+        {
+            get
+            {
+                var resourceProperty =
+                    prop.SourceContainer != null
+                        ? prop.SourceContainer!.Properties.First(p => p.Name == prop.Name).ResourceProperty
+                    : prop is AliasProperty { OverridesLabel: false, OriginalProperty: IProperty op }
+                        ? op.ResourceProperty
+                    : prop;
+                return resourceProperty is InheritedProperty ip ? ip.Property : resourceProperty;
+            }
+        }
 
         /// <summary>
         /// Clé de ressource pour le libellé de la propriété.
@@ -97,6 +105,7 @@ public static class PropertyExtensions
                 AssociationProperty { Association: Class a } => a,
                 AliasProperty { DiscardAssociations: false, Property: AssociationProperty { Association: Class a } } =>
                     a,
+                InheritedProperty { Property: IProperty p } => p.Association,
                 _ => null,
             };
 
@@ -109,6 +118,7 @@ public static class PropertyExtensions
                 { Composition: not null } => null,
                 AssociationProperty ap => ap.Property,
                 AliasProperty { Property: AssociationProperty ap } => ap.Property,
+                InheritedProperty { Property: IProperty p } => p.AssociationProperty,
                 _ => null,
             };
 
@@ -121,6 +131,7 @@ public static class PropertyExtensions
                 { Composition: not null } => null,
                 AssociationProperty ap => ap.Role,
                 AliasProperty { Property: AssociationProperty ap } => ap.Role,
+                InheritedProperty { Property: IProperty p } => p.AssociationRole,
                 _ => null,
             };
 
@@ -134,6 +145,7 @@ public static class PropertyExtensions
                 { Composition: not null } => false,
                 AssociationProperty ap => ap.Multiple,
                 AliasProperty { Property: AssociationProperty ap } => ap.Multiple,
+                InheritedProperty { Property: IProperty p } => p.AssociationMultiple,
                 _ => false,
             };
 
@@ -150,6 +162,7 @@ public static class PropertyExtensions
                     Property: AssociationProperty { Association.Enum: var e }
                 } => e == EnumMode.Enum,
                 AliasProperty { Property: AssociationProperty } alp => alp.UseClass,
+                InheritedProperty { Property: IProperty p } => p.UseClassForAssociation,
                 _ => false,
             };
 
@@ -166,6 +179,7 @@ public static class PropertyExtensions
                     Property: AssociationProperty { Association: Class { Readonly: true, Enum: EnumMode.Class } a },
                     UseClass: true
                 } => a,
+                InheritedProperty { Property: IProperty p } => p.ReadonlyEnumClassAssociation,
                 _ => null,
             };
 
@@ -177,6 +191,7 @@ public static class PropertyExtensions
             {
                 AssociationProperty { Association: Class { Enum: EnumMode.Enum } a } => a,
                 AliasProperty { Property: AssociationProperty { Association: Class { Enum: EnumMode.Enum } a } } => a,
+                InheritedProperty { Property: IProperty p } => p.TrueEnumClassAssociation,
                 _ => null,
             };
 
@@ -205,6 +220,7 @@ public static class PropertyExtensions
             {
                 CompositionProperty { Composition: Class c } => c,
                 AliasProperty { Composition: Class c } => c,
+                InheritedProperty { Property: IProperty p } => p.Composition,
                 _ => null,
             };
 
@@ -251,9 +267,7 @@ public static class PropertyExtensions
             get
             {
                 var elp = prop.UniqueValuedProperty;
-                return
-                    elp?.Class.Enum != null
-                    && elp.Class.Values.All(r => r.Value.ContainsKey(elp) && r.Value[elp].IsEnumNameValid())
+                return elp?.Class.Enum != null && elp.Class.Values.All(r => r.HasValue(elp) && r[elp].IsEnumNameValid())
                     ? elp
                     : null;
             }
@@ -267,7 +281,7 @@ public static class PropertyExtensions
             get
             {
                 var elp = prop.UniqueValuedProperty;
-                return elp?.Class.Enum != null && elp.Class.Values.All(r => r.Value.ContainsKey(elp)) ? elp : null;
+                return elp?.Class.Enum != null && elp.Class.Values.All(r => r.HasValue(elp)) ? elp : null;
             }
         }
 
@@ -366,7 +380,11 @@ public static class PropertyExtensions
         /// Si la propriété est une association réciproque.
         /// </summary>
         public bool IsReverseProperty =>
-            prop is ReverseAssociationProperty || prop is AliasProperty ap && ap.Property is ReverseAssociationProperty;
+            prop
+                is ReverseAssociationProperty
+                    or AliasProperty { Property: ReverseAssociationProperty }
+                    or InheritedProperty { Property: ReverseAssociationProperty }
+                    or InheritedProperty { Property: AliasProperty { Property: ReverseAssociationProperty } };
 
         /// <summary>
         /// Détermine le type de la propriété pour déterminer comment elle doit être mappée.
@@ -426,6 +444,7 @@ public static class PropertyExtensions
                 { Composition: not null } => null,
                 AssociationProperty { Association: Class a } => a,
                 AliasProperty { Property: AssociationProperty { Association: Class a } } => a,
+                InheritedProperty { Property: IProperty p } => p.Association,
                 _ => null,
             };
 
@@ -440,6 +459,8 @@ public static class PropertyExtensions
             {
                 AssociationProperty ap => ap.ClassName,
                 AliasProperty { Property: AssociationProperty ap } => ap.ClassName,
+                InheritedProperty { Property: AssociationProperty ap } => ap.ClassName,
+                InheritedProperty { Property: AliasProperty { Property: AssociationProperty ap } } => ap.ClassName,
                 _ => null,
             };
 

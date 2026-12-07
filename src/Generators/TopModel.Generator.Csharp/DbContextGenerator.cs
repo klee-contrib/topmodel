@@ -687,23 +687,23 @@ public class DbContextGenerator(
                             $"            new {(hasClassAssociations ? string.Empty : $"{GetClassName(w, classe, tag, contextNs)} ")}{{"
                         );
 
-                        foreach (var refProp in refValue.Value.ToList())
+                        foreach (var refProp in refValue.Values.ToList())
                         {
-                            var value = GetValue(refProp.Key, refProp.Value, tag, contextNs);
+                            var value = GetValue(refProp.Property, refProp.Value, tag, contextNs);
 
-                            w.AddUsings(Config.GetValueImports(refProp.Key, tag, refProp.Value));
+                            w.AddUsings(Config.GetValueImports(refProp.Property, tag, refProp.Value));
 
                             if (
                                 classe.Reference
-                                && refProp.Key == classe.DefaultProperty
+                                && refProp.Property == classe.DefaultProperty
                                 && Config.TranslateReferences == true
                             )
                             {
                                 value = $"\"{refValue.ResourceKey}\"";
                             }
 
-                            w.Write($" {refProp.Key.PropertyNamePascal} = {value}");
-                            if (refValue.Value.ToList().IndexOf(refProp) < refValue.Value.Count - 1)
+                            w.Write($" {refProp.Property.PropertyNamePascal} = {value}");
+                            if (refValue.Values.ToList().IndexOf(refProp) < refValue.Values.Count() - 1)
                             {
                                 w.Write(",");
                             }

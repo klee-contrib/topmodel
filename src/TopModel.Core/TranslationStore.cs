@@ -33,7 +33,7 @@ public class TranslationStore(ModelConfig config)
             Translations.TryGetValue(lang, out var dict)
             && dict.TryGetValue(refValue.ResourceKey, out var translatedValue)
             ? translatedValue
-            : refValue.Value[refValue.Class.DefaultProperty!];
+            : refValue[refValue.Class.DefaultProperty!];
     }
 
     internal void AddTranslation(string lang, string resourceKey, string value)

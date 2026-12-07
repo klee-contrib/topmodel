@@ -20,7 +20,7 @@ public class JavaEnumGeneratorHelper(JpaConfig config) : JavaConstructorGenerato
         return orderProperty != null
             ? classe
                 .Values.OrderBy(
-                    v => v.Value.TryGetValue(orderProperty, out var value) ? value : null,
+                    v => v.TryGetValue(orderProperty, out var value) ? value : null,
                     StringComparer.InvariantCulture
                 )
                 .ToList()
@@ -92,9 +92,9 @@ public class JavaEnumGeneratorHelper(JpaConfig config) : JavaConstructorGenerato
             }
         );
         method.AddBodyLine(@$"return switch ({key.NameCamel}) {{");
-        foreach (var refValue in classe.Values.OrderBy(v => v.Value[key], StringComparer.Ordinal))
+        foreach (var refValue in classe.Values.OrderBy(v => v[key], StringComparer.Ordinal))
         {
-            var code = Config.GetValue(key, tag, refValue.Value[key]);
+            var code = Config.GetValue(key, tag, refValue[key]);
             if (key.EnumProperty != null && Config.UniqueValueGeneration != Core.UniqueValueGenerationMode.ConstOnly)
             {
                 code = code.Replace($"{Config.GetEnumType(key)}.", string.Empty);
@@ -124,10 +124,10 @@ public class JavaEnumGeneratorHelper(JpaConfig config) : JavaConstructorGenerato
     {
         if (prop == classe.EnumKey)
         {
-            return Config.GetValue(prop, tag, refValue.Value[prop]);
+            return Config.GetValue(prop, tag, refValue[prop]);
         }
 
-        var value = refValue.Value.TryGetValue(prop, out var v) ? v : "null";
+        var value = refValue.TryGetValue(prop, out var v) ? v : "null";
 
         if (Config.TranslateReferences == true && classe.DefaultProperty == prop)
         {
@@ -162,8 +162,8 @@ public class JavaEnumGeneratorHelper(JpaConfig config) : JavaConstructorGenerato
             .SelectMany(prop =>
             {
                 var rawValue =
-                    prop == classe.EnumKey ? refValue.Value[prop]
-                    : refValue.Value.TryGetValue(prop, out var v) ? v
+                    prop == classe.EnumKey ? refValue[prop]
+                    : refValue.TryGetValue(prop, out var v) ? v
                     : null;
 
                 return rawValue != null ? Config.GetValueImportsJpa(prop, tag, rawValue) : [];

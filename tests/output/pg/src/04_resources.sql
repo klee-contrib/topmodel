@@ -8,20 +8,18 @@
 --  Description          : Scripts d'insertion des ressources (libellés traduits).
 -- ===========================================================================================
 
-/**		Initialisation des traductions des propriétés de la table vaisselle		**/
+/**		Initialisation des traductions des propriétés de la table assiette		**/
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.vaisselle.id', 'fr', 'Id');
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.vaisselle.description', 'fr', 'Description');
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.vaisselle.restaurantId', 'fr', 'Restaurant');
+insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.assiette.taille', 'fr', 'Taille');
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.vaisselle.id', 'de', 'Id');
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.vaisselle.description', 'de', 'Description');
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.vaisselle.restaurantId', 'de', 'Restaurant');
+insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.assiette.taille', 'de', 'Taille');
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.vaisselle.id', 'en', 'Id');
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.vaisselle.description', 'en', 'Description');
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.vaisselle.restaurantId', 'en', 'Restaurant');
-
-/**		Initialisation des traductions des propriétés de la table assiette		**/
-insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.assiette.taille', 'fr', 'Taille');
-insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.assiette.taille', 'de', 'Taille');
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.assiette.taille', 'en', 'Taille');
 
 /**		Initialisation des traductions des propriétés de la table avis_client		**/

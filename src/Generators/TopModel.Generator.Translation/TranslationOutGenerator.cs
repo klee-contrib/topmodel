@@ -94,7 +94,7 @@ public class TranslationOutGenerator(
             {
                 if (!ExistsInStore(lang, reference.ResourceKey))
                 {
-                    fw.WriteLine($"{reference.ResourceKey}={reference.Value[classe.DefaultProperty]}");
+                    fw.WriteLine($"{reference.ResourceKey}={reference[classe.DefaultProperty]}");
                 }
             }
         }

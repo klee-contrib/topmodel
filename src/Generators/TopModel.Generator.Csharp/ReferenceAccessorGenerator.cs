@@ -268,16 +268,16 @@ public class ReferenceAccessorGenerator(ILogger<ReferenceAccessorGenerator> logg
         }
         else if (!classe.IsPersistent)
         {
-            foreach (var value in classe.Values.SelectMany(v => v.Value))
+            foreach (var (property, value) in classe.Values.SelectMany(v => v.Values))
             {
-                w.AddUsings(Config.GetValueImports(value.Key, tag, value.Value));
+                w.AddUsings(Config.GetValueImports(property, tag, value));
             }
 
             w.WriteLine(
                 2,
                 $@"return new List<{Config.GetTypeName(classe)}>
 {{
-    {string.Join($",{Environment.NewLine}    ", classe.Values.Select(rv => $"new() {{ {string.Join(", ", rv.Value.Select(prop => $"{prop.Key.NamePascal} = {Config.GetValue(prop.Key, tag, prop.Value)}"))} }}"))}
+    {string.Join($",{Environment.NewLine}    ", classe.Values.Select(rv => $"new() {{ {string.Join(", ", rv.Values.Select(prop => $"{prop.Property.NamePascal} = {Config.GetValue(prop.Property, tag, prop.Value)}"))} }}"))}
 }};"
             );
             return;

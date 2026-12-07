@@ -60,7 +60,9 @@ public class Class(Declaration declaration) : IPropertyContainer
     public IList<IProperty> Properties { get; } = [];
 
     public IList<IProperty> ExtendedProperties =>
-        Extends != null ? [.. Extends.ExtendedProperties, .. Properties] : Properties;
+        Extends != null
+            ? [.. Extends.ExtendedProperties.Select(p => new InheritedProperty(p, this)), .. Properties]
+            : Properties;
 
     public bool PreservePropertyCasing { get; internal set; }
 

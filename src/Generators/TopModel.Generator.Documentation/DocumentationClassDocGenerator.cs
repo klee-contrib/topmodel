@@ -83,9 +83,7 @@ public class DocumentationClassDocGenerator(
                     property.Required ? Config.GetMessage(DocumentationMessage.Yes) : string.Empty,
                     string.Join(
                         ", ",
-                        property.Class.Values.Select(v =>
-                            v.Value.TryGetValue(property, out var val) ? val : string.Empty
-                        )
+                        property.Class.Values.Select(v => v.TryGetValue(property, out var val) ? val : string.Empty)
                     ),
                 ]);
 
