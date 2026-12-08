@@ -19,3 +19,4 @@ postgres-data
 .vscode/launch.json
 tests/output/jpa/.settings/
 tests/output/jpa/.project
+tests/output/jpa/.classpath
