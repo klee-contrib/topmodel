@@ -1,5 +1,9 @@
 # Changelog Documentation
 
+## 5.0.1
+
+Résolution breaking changes sur les values héritées de TopModel 5.1
+
 ## 5.0.0
 
 Compatibilité avec TopModel 5.0

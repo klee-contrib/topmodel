@@ -1,5 +1,9 @@
 # Changelog C#
 
+## 5.0.4
+
+Résolution breaking changes sur les values héritées de TopModel 5.1
+
 ## 5.0.3
 
 - [`f87e83b`](https://github.com/klee-contrib/topmodel/commit/f87e83b6ef8291a5dde383c2f642f141f1159dd1) - [C#] Fix ";" manquant sur DbContext HasDiscriminator sans sous classes.

@@ -11,6 +11,15 @@ Changelogs des modules :
 
 > Remarque : ce changelog s'applique aussi à l'outil `modls`, utilisé pour le support TopModel dans l'extension VSCode, lorsque les mises à jour ne sont pas uniquement liées à la génération. La version correspondante sera précisée si son numéro n'est pas le même.
 
+## 5.1.0
+
+- [`cb332b3`](https://github.com/klee-contrib/topmodel/commit/cb332b3f4b4ab0292d886c7b58077ae29aa55680) - [Core] Gestion explicite des propriétés héritées (pour les associer à la classe dérivée)
+
+  Cette évol interne de TopModel permet de tracer correctement la parenté des propriétés héritées, en particulier pour la détermination des noms de FK et d'indexes en base de données.
+  Il y a un petit breaking change associé, résolu par la montée de version des générateurs, qui casse la résolution des `values` sur les propriétés de la classe parente.
+
+- [`2286b9a`](https://github.com/klee-contrib/topmodel/commit/2286b9aab8242e7e96768b1bd91d218d77b69e0a) - [Core] Ajout erreur en cas de doublon de nom SQL sur classe persistée
+
 ## 5.0.3
 
 - [`c41814b`](https://github.com/klee-contrib/topmodel/commit/c41814b940a75243cd067e1a845e1adc9b0c0501) - [Core] Fixes régresions calculs noms de propriétés
