@@ -51,12 +51,38 @@ internal class ClassResolver(
                             classe.ExtendsReference
                         );
                     }
-                    // Doublons de propriétés.
+
+                    // Doublons de propriétés (par nom).
                     foreach (var property in classe.ExtendedProperties.GetDuplicates(p => p.NamePascal))
                     {
                         yield return ModelError.Error(
                             ErrorType.TMD0001,
                             [property.Name],
+                            modelFile,
+                            property.SourceContainer != null
+                                ? classe
+                                    .DecoratorReferences.Cast<Reference>()
+                                    .Concat(classe.ImplementReferences)
+                                    .FirstOrDefault(r => r.Value == property.SourceContainer!.Name)
+                                : property.Declaration
+                        );
+                    }
+
+                    // Doublons de propriétés (par nom SQL).
+                    foreach (
+                        var property in (
+                            classe.Extends != null
+                            && classe.Extends.InheritanceStrategy != InheritanceStrategy.JoinedTables
+                                ? classe.ExtendedProperties
+                                : classe.Properties
+                        )
+                            .Where(p => p.IsSqlColumn)
+                            .GetDuplicates(p => p.SqlName)
+                    )
+                    {
+                        yield return ModelError.Error(
+                            ErrorType.TMD0001,
+                            [property.SqlName],
                             modelFile,
                             property.SourceContainer != null
                                 ? classe

@@ -387,6 +387,12 @@ public static class PropertyExtensions
                     or InheritedProperty { Property: AliasProperty { Property: ReverseAssociationProperty } };
 
         /// <summary>
+        /// Si la propriété existe réellement comme colonne dans le SQL.
+        /// </summary>
+        public bool IsSqlColumn =>
+            !prop.AssociationMultiple && (!prop.IsReverseProperty || prop.ReverseProperty!.AssociationMultiple);
+
+        /// <summary>
         /// Détermine le type de la propriété pour déterminer comment elle doit être mappée.
         /// </summary>
         public MappingType MappingType

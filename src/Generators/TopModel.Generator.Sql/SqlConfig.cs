@@ -210,12 +210,7 @@ public class SqlConfig : GeneratorConfigBase
                 : classe?.Properties ?? []
         ).Where(c => c.Tags == null || c.Tags.Intersect(Tags).Any());
 
-        // On enlève les multiples (directes ou reverse) + les reverses de oneToOne.
-        foreach (
-            var prop in properties.Where(p =>
-                !p.AssociationMultiple && (!p.IsReverseProperty || p.ReverseProperty!.AssociationMultiple)
-            )
-        )
+        foreach (var prop in properties.Where(p => p.IsSqlColumn))
         {
             yield return prop;
         }
