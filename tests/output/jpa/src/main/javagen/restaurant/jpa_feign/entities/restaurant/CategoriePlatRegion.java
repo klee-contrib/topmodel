@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Objects;
 
 import jakarta.annotation.Generated;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.EnumType;
@@ -111,8 +112,8 @@ public class CategoriePlatRegion {
 
 	public static class CategoriePlatRegionId {
 
-		@JoinColumn(name = "reg_code", referencedColumnName = "reg_code")
-		@ManyToOne(fetch = FetchType.LAZY, optional = false, targetEntity = Region.class)
+		@Enumerated(EnumType.STRING)
+		@Column(name = "reg_code", nullable = false, length = 10, columnDefinition = "varchar")
 		private RegionCode regionCode;
 
 		@JoinColumn(name = "cat_code", referencedColumnName = "cat_code")
@@ -168,7 +169,7 @@ public class CategoriePlatRegion {
 
 			CategoriePlatRegionId oId = (CategoriePlatRegionId) o;
 
-			if (this.regionCode == null || oId.regionCode == null || this.categoriePlat == null || oId.categoriePlat == null) {
+			if (this.categoriePlat == null || oId.categoriePlat == null) {
 				return false;
 			}
 

@@ -164,7 +164,10 @@ public class JpaEntityGenerator(ILogger<JpaEntityGenerator> logger, IFileWriterP
         {
             var annotations = new List<JavaAnnotation>();
             annotations.AddRange(JpaModelPropertyGenerator.GetDomainAnnotations(pk, tag));
-            if (pk is { Association: Class { Enum: not EnumMode.Enum } a } && Config.AvailableClasses.Contains(a))
+            if (
+                pk is { Association: Class { Enum: not EnumMode.Enum } a, UseClassForAssociation: true }
+                && Config.AvailableClasses.Contains(a)
+            )
             {
                 annotations.AddRange(JpaModelPropertyGenerator.GetJpaAssociationAnnotations(pk, tag));
             }
@@ -205,7 +208,8 @@ public class JpaEntityGenerator(ILogger<JpaEntityGenerator> logger, IFileWriterP
             .AddBodyLine()
             .AddBodyLine($"{classe.NamePascal}Id oId = ({classe.NamePascal}Id) o;");
         var associations = classe.PrimaryKey.Where(p =>
-            p is { Association: Class { Enum: not EnumMode.Enum } a } && Config.AvailableClasses.Contains(a)
+            p is { Association: Class { Enum: not EnumMode.Enum } a, UseClassForAssociation: true }
+            && Config.AvailableClasses.Contains(a)
         );
         if (associations.Any())
         {
