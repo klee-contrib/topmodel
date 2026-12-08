@@ -10,6 +10,82 @@ namespace TopModel.Generator.Jpa;
 public class JpaConfig : GeneratorConfigBase
 {
     /// <summary>
+    /// Mots-clés SQL réservés.
+    /// </summary>
+    private static readonly HashSet<string> ReservedSqlKeywords =
+    [
+        with(StringComparer.OrdinalIgnoreCase),
+        "add",
+        "all",
+        "alter",
+        "and",
+        "any",
+        "as",
+        "asc",
+        "authorization",
+        "between",
+        "by",
+        "case",
+        "check",
+        "column",
+        "constraint",
+        "create",
+        "cross",
+        "current_date",
+        "current_time",
+        "current_timestamp",
+        "delete",
+        "desc",
+        "distinct",
+        "drop",
+        "else",
+        "end",
+        "except",
+        "exists",
+        "false",
+        "for",
+        "foreign",
+        "from",
+        "full",
+        "grant",
+        "group",
+        "having",
+        "in",
+        "inner",
+        "insert",
+        "intersect",
+        "into",
+        "is",
+        "join",
+        "key",
+        "left",
+        "like",
+        "not",
+        "null",
+        "on",
+        "or",
+        "order",
+        "outer",
+        "primary",
+        "references",
+        "right",
+        "select",
+        "set",
+        "table",
+        "then",
+        "true",
+        "union",
+        "unique",
+        "update",
+        "user",
+        "using",
+        "values",
+        "when",
+        "where",
+        "with",
+    ];
+
+    /// <summary>
     /// Option pour générer le métamodèle JPA.
     /// </summary>
     public virtual bool MetaModel { get; set; } = false;
@@ -471,5 +547,11 @@ public class JpaConfig : GeneratorConfigBase
             && classe.Readonly
             && classe.Type == ClassType.Regular
             && ResolveTagVariables(UseRecords ?? string.Empty, tag).ToLower() == "true";
+    }
+
+    protected override string FixSqlIdentifier(string identifier, bool noQuote = false)
+    {
+        identifier = base.FixSqlIdentifier(identifier, noQuote);
+        return !noQuote && !UseJdbc && ReservedSqlKeywords.Contains(identifier) ? $"`{identifier}`" : identifier;
     }
 }

@@ -25,7 +25,7 @@ import jakarta.persistence.UniqueConstraint;
 @EntityListeners(AuditingEntityListener.class)
 @Generated("TopModel : https://github.com/klee-contrib/topmodel")
 @jakarta.persistence.Table(
-	name = "table",
+	name = "`table`",
 	uniqueConstraints = {
 		@UniqueConstraint(columnNames = {"lie_id", "tab_numero"})
 	}

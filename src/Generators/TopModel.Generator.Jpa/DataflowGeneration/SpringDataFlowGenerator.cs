@@ -196,7 +196,7 @@ public class SpringDataFlowGenerator(ILogger<SpringDataFlowGenerator> logger, IF
         }
 
         var query =
-            $"select * from {(Config.ResolveVariables(Config.DbSchema, tag: tagToUse) == null ? string.Empty : $"{Config.ResolveVariables(Config.DbSchema, tag: tagToUse)}.")}{Config.GetSqlName(dataFlow.Sources[0].Class, tag)}";
+            $"select * from {(Config.ResolveVariables(Config.DbSchema, tag: tagToUse) == null ? string.Empty : $"{Config.ResolveVariables(Config.DbSchema, tag: tagToUse)}.")}{Config.GetSqlName(dataFlow.Sources[0].Class, tag, noQuote: true)}";
         fw.AddImport("org.springframework.batch.infrastructure.item.database.builder.JdbcCursorItemReaderBuilder");
 
         string rowMapperImport;
@@ -355,7 +355,7 @@ public class SpringDataFlowGenerator(ILogger<SpringDataFlowGenerator> logger, IF
         fw.WriteLine(1, @$"return new StepBuilder(""{dataFlow.Name.ToPascalCase()}TruncateStep"", jobRepository) //");
         fw.WriteLine(
             2,
-            @$"		.tasklet(new QueryTasklet(dataSource, ""truncate table {Config.GetSqlName(dataFlow.Class, tag)}{(dataFlow.Type == DataFlowType.HardReplace ? " cascade" : string.Empty)}"")) //"
+            @$"		.tasklet(new QueryTasklet(dataSource, ""truncate table {Config.GetSqlName(dataFlow.Class, tag, noQuote: true)}{(dataFlow.Type == DataFlowType.HardReplace ? " cascade" : string.Empty)}"")) //"
         );
 
         fw.WriteLine(3, ".build();");
@@ -613,7 +613,7 @@ public class SpringDataFlowGenerator(ILogger<SpringDataFlowGenerator> logger, IF
 
         if (dataFlow.Type != DataFlowType.Merge)
         {
-            fw.WriteLine(3, @$"super(schema, ""{Config.GetSqlName(dataFlow.Class, tag)}"");");
+            fw.WriteLine(3, @$"super(schema, ""{Config.GetSqlName(dataFlow.Class, tag, noQuote: true)}"");");
         }
         else
         {
@@ -621,7 +621,7 @@ public class SpringDataFlowGenerator(ILogger<SpringDataFlowGenerator> logger, IF
                 dataFlow.Class.Extends != null ? dataFlow.Class.Extends.PrimaryKey : dataFlow.Class.PrimaryKey;
             fw.WriteLine(
                 3,
-                @$"super(schema, ""{Config.GetSqlName(dataFlow.Class, tag)}"", ""{string.Join(',', primaryKey.Select(p => Config.GetSqlName(p, tag)))}"");"
+                @$"super(schema, ""{Config.GetSqlName(dataFlow.Class, tag, noQuote: true)}"", ""{string.Join(',', primaryKey.Select(p => Config.GetSqlName(p, tag, noQuote: true)))}"");"
             );
         }
 
@@ -662,7 +662,7 @@ public class SpringDataFlowGenerator(ILogger<SpringDataFlowGenerator> logger, IF
             };
             fw.WriteLine(
                 3,
-                $@"map(""{Config.GetSqlName(property, tag)}"", DataType.{dataType}, {dataFlow.Class.NamePascal}::{(Config.GetType(property, tag) == "boolean" ? "is" : "get")}{property.NamePascal.ToFirstUpper()});"
+                $@"map(""{Config.GetSqlName(property, tag, noQuote: true)}"", DataType.{dataType}, {dataFlow.Class.NamePascal}::{(Config.GetType(property, tag) == "boolean" ? "is" : "get")}{property.NamePascal.ToFirstUpper()});"
             );
         }
 
