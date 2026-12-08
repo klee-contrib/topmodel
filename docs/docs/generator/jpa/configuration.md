@@ -56,6 +56,16 @@ Dans ce mode, les entités sont générées sans annotations JPA, mais avec des 
 
 **Note :** En mode JDBC, les enums ne sont pas supportés de la même manière qu'en mode JPA. Les classes avec des valeurs ne peuvent pas utiliser le mode enum.
 
+### `usePostgresEnums`
+
+Utilise des enums Postgres pour les classes `enum: true` en base de données.
+
+_Valeur par défaut_ : `false`
+
+À activer lorsque la base cible est PostgreSQL : le générateur SQL y crée un type enum (`create type ... as enum (...)`) pour chaque classe `enum: true`. Les propriétés persistées correspondantes sont alors annotées avec `@JdbcTypeCode(SqlTypes.NAMED_ENUM)` (en plus de `@Enumerated(EnumType.STRING)`), et le `columnDefinition` de leur `@Column` est le nom du type enum SQL. Sans cette option, Hibernate envoie la valeur en `varchar`, ce que PostgreSQL refuse pour une colonne de type enum.
+
+Nécessite Hibernate 6.2 ou plus. Sans effet en mode JDBC (`useJdbc: true`).
+
 ## Exemple de configuration
 
 Voici un exemple de configuration complet du générateur JPA, mixant plusieurs générateurs :

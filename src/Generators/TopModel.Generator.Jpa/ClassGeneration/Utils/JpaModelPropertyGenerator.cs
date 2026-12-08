@@ -39,7 +39,14 @@ public class JpaModelPropertyGenerator(JpaConfig config, IDictionary<string, str
             column.AddAttribute("nullable", "false");
         }
 
-        if (property.Domain != null)
+        if (IsPostgresEnum(property))
+        {
+            column.AddAttribute(
+                "columnDefinition",
+                @$"""{Config.GetSqlName(property.EnumProperty!.Class, tag, noQuote: true)}"""
+            );
+        }
+        else if (property.Domain != null)
         {
             if (property.Domain.Length != null)
             {
@@ -276,6 +283,36 @@ public class JpaModelPropertyGenerator(JpaConfig config, IDictionary<string, str
             && Config.AvailableClasses.Contains(ep.Class);
     }
 
+    public virtual IEnumerable<JavaAnnotation> GetEnumAnnotations(IProperty property)
+    {
+        if (!ShouldWriteEnumAnnotation(property))
+        {
+            yield break;
+        }
+
+        yield return EnumAnnotation;
+
+        if (IsPostgresEnum(property))
+        {
+            yield return new JavaAnnotation(
+                "JdbcTypeCode",
+                imports: "org.hibernate.annotations.JdbcTypeCode"
+            ).AddAttribute("value", "SqlTypes.NAMED_ENUM", "org.hibernate.type.SqlTypes");
+        }
+    }
+
+    /// <summary>
+    /// Détermine si la propriété est stockée dans une colonne de type enum Postgres.
+    /// </summary>
+    /// <param name="property">Propriété.</param>
+    /// <returns>Oui/non.</returns>
+    protected virtual bool IsPostgresEnum(IProperty property)
+    {
+        return Config.UsePostgresEnums
+            && ShouldWriteEnumAnnotation(property)
+            && property.EnumProperty!.Class.Enum == EnumMode.Enum;
+    }
+
     protected virtual IEnumerable<JavaAnnotation> GetAnnotations(IProperty property, string tag)
     {
         var shouldWriteAssociation =
@@ -320,9 +357,9 @@ public class JpaModelPropertyGenerator(JpaConfig config, IDictionary<string, str
                 yield return GetColumnAnnotation(property, tag);
             }
 
-            if (ShouldWriteEnumAnnotation(property))
+            foreach (var a in GetEnumAnnotations(property))
             {
-                yield return EnumAnnotation;
+                yield return a;
             }
 
             if (

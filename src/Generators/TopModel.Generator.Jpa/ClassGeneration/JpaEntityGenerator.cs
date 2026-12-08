@@ -175,10 +175,7 @@ public class JpaEntityGenerator(ILogger<JpaEntityGenerator> logger, IFileWriterP
             {
                 annotations.Add(JpaModelPropertyGenerator.GetColumnAnnotation(pk, tag));
 
-                if (JpaModelPropertyGenerator.ShouldWriteEnumAnnotation(pk))
-                {
-                    annotations.Add(JpaModelPropertyGenerator.EnumAnnotation);
-                }
+                annotations.AddRange(JpaModelPropertyGenerator.GetEnumAnnotations(pk));
             }
             var field = new JavaField(Config.GetType(pk, tag), pk.NameCamel).AddRange(annotations);
             javaClass.Add(field);
@@ -304,10 +301,7 @@ public class JpaEntityGenerator(ILogger<JpaEntityGenerator> logger, IFileWriterP
                 .Add(JpaModelPropertyGenerator.IdAnnotation);
             javaField.AddImports(ap.GetTypeImports(Config, tag));
             javaField.AddRange(JpaModelPropertyGenerator.GetDomainAnnotations(ap, tag));
-            if (JpaModelPropertyGenerator.ShouldWriteEnumAnnotation(ap))
-            {
-                javaField.Add(JpaModelPropertyGenerator.EnumAnnotation);
-            }
+            javaField.AddRange(JpaModelPropertyGenerator.GetEnumAnnotations(ap));
 
             yield return javaField;
         }

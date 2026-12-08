@@ -257,6 +257,10 @@
       "description": "Generates entities in JDBC mode instead of JPA mode.\n\n- Default: `false`.",
       "default": false
     },
+    "usePostgresEnums": {
+      "type": "boolean",
+      "description": "Uses PostgreSQL enums for `enum: true` classes in the database."
+    },
     "daosAbstract": {
       "type": "boolean",
       "description": "Generates DAOs as `Abstract` interfaces annotated with `@NoRepositoryBean`, to be inherited in the project.\n\n- Default: `false`.",

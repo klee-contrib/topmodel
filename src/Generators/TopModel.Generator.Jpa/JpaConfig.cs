@@ -202,6 +202,11 @@ public class JpaConfig : GeneratorConfigBase
     public virtual bool UseJdbc { get; set; } = false;
 
     /// <summary>
+    /// Utilise des enums Postgres pour les classes <c>enum: true</c> en base de données.
+    /// </summary>
+    public virtual bool UsePostgresEnums { get; set; }
+
+    /// <summary>
     /// Génère les DAOs sous forme d'interfaces <c>Abstract</c> annotées avec <c>@NoRepositoryBean</c>, à hériter dans le projet.
     /// </summary>
     public virtual bool DaosAbstract { get; set; } = false;
