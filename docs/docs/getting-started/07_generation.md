@@ -76,11 +76,7 @@ csharp:
 sql:
   - tags: [back]
     outputDirectory: ./output/sql
-    procedural:
-      crebasFile: 01_tables.sql
-      indexFKFile: 02_fk_indexes.sql
-      uniqueKeysFile: 03_unique_keys.sql
-      initListFile: 04_references.sql
+    procedural: {}
 javascript:
   - tags: [front]
     outputDirectory: ./output/javascript
@@ -499,9 +495,9 @@ sql: # Nom du générateur
     outputDirectory: ./sqlOutput/model/
 ```
 
-### Scripts de créations des tables
+### Scripts de création des tables et d'insertion des valeurs initiales
 
-Ajoutons au générateur postgres la configuration permettant de générer les fichiers de création de table, des indexes et des clés d'unicités
+Le générateur SQL dispose de 2 modes de génération, celui qui nous intéresse est le mode "procedural". On l'ajoute donc à la configuration SQL avec un objet vide (qui indique qu'on veut utiliser les paramètres par défaut) :
 
 ```yaml title="topmodel.config"
 ---
@@ -511,48 +507,23 @@ sql:
       - back
     outputDirectory: ./sqlOutput/model/
     targetDBMS: postgre
-    procedural:
-      crebasFile: 01_crebas.sql
-      indexFKFile: 02_index-fk.sql
-      uniqueKeysFile: 03_uniq.sql
+    procedural: {}
 ```
 
 Dans le répertoire du projet, contenant le fichier `"topmodel.config"`, lancer la commande `modgen`.
 
-Les fichiers attendus, `01_crebas.sql`, `02_index-fk.sql`, `03_uniq.sql` ont été créés dans les dossiers configurés.
-
-### Scripts d'insertion des listes de référence
-
-Bien qu'il soit possible de se contenter de compléter la configuration précédente, nous allons, pour l'exemple , ajouter un nouveau générateur postgresql pour générer les scripts d'initialisation des listes de référence.
-
-Ajoutons donc un élément à la liste des générateurs posgresql :
-
-```yaml title="topmodel.config"
----
-app: Hello World
-sql:
-  - tags:
-      - back
-    outputDirectory: ./sqlOutput/model/
-    targetDBMS: postgre
-    procedural:
-      crebasFile: 01_crebas.sql
-      indexFKFile: 02_index-fk.sql
-      uniqueKeysFile: 03_uniq.sql
-  - tags:
-      - back
-    outputDirectory: ./sqlOutput/model/
-    targetDBMS: postgre
-    procedural:
-      initListFile: 04_references.sql
-```
-
-Le fichier d'initialisation des listes de référence est créé.
+Les fichiers attendus, `01_tables.sql`, `02_indexes_and_keys.sql`, `03_values.sql` ont été créés dans le dossier configuré.
 
 Dans les logs, vous pouvez observer :
 
-- Les autres fichiers, inchangés, n'apparaissent pas
-- Deux watchers ont été enregistrés, `ProceduralSqlGen@1` et `ProceduralSqlGen@2`
+- Les autres fichiers, inchangés, n'apparaissent pas.
+- 4 nouveaux watchers ont été enregistrés :
+  - SqlIndexesKeysGen@1
+  - SqlResourcesGen@1 (ce générateur ne génère pas de fichier dans notre cas)
+  - SqlTablesGen@1
+  - SqlValuesGen@1
+
+_Remarque : Le générateur SQL procédural est implémenté avec un générateur par fichier généré, ce qui fait office d'exception._
 
 Nous avons donc ajouté un générateur à notre modèle, puis généré le code correspondant.
 
@@ -620,9 +591,8 @@ Après le rajout du générateur `sql`, voici à quoi devrait ressembler votre r
 
 `output/sql`/  
 ├─ 01_tables.sql  
-├─ 02_fk_indexes.sql  
-├─ 03_unique_keys.sql  
-└─ 04_references.sql
+├─ 02_indexes_and_keys.sql  
+├─ 03_values.sql
 
 ## Génération en continu
 
