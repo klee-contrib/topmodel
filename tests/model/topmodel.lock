@@ -10,6 +10,7 @@ custom:
   ../../src/Generators/TopModel.Generator.Sql: bc93b263e18fde4f3cb2b1f88d66181a
   ../../src/Generators/TopModel.Generator.Translation: e0a5ed8e49e98f44f08422f843f24739
   ../../src/Generators/TopModel.Generator.Documentation: 569e8ad8d83ee5ea320fcbdf7e4dc9e5
+  ../../src/Generators/TopModel.Generator.OpenApi: 58c648acddbc843128a01bbd2e205391
 generatedFiles:
   - ../output/angular/src/appgenerated/api/restaurant/commande.service.ts
   - ../output/angular/src/appgenerated/api/restaurant/menu.service.ts
@@ -651,6 +652,7 @@ generatedFiles:
   - ../output/jpa/src/main/resources/jpa-server/i18n/model/restaurant_de.properties
   - ../output/jpa/src/main/resources/jpa-server/i18n/model/restaurant_en.properties
   - ../output/jpa/src/main/resources/jpa-server/i18n/model/restaurant_fr.properties
+  - ../output/openapi/openapi.yaml
   - ../output/pg/src/01_tables.sql
   - ../output/pg/src/02_indexes_and_keys.sql
   - ../output/pg/src/03_values.sql

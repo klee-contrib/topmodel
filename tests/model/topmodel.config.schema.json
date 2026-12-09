@@ -1555,6 +1555,143 @@
           }
         }
       }
+    },
+    "openapi": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "description": "Config pour la génération de la spécification OpenAPI.",
+        "additionalProperties": false,
+        "required": [
+          "outputDirectory",
+          "tags"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nom de cette configuration.\n\n- Valeur par défaut : `{module}@{index}`."
+          },
+          "tags": {
+            "type": "array",
+            "description": "Tags pris en compte par cette configuration.",
+            "items": {
+              "type": "string",
+              "description": "Catégorie de fichier que le générateur doit lire."
+            }
+          },
+          "referencedTags": {
+            "type": "object",
+            "description": "Tags d'autres configs dont les classes peuvent être référencées dans le code généré par les générateurs de ce module.",
+            "additionalProperties": {
+              "type": "string",
+              "description": "Le nom de la config dans laquelle aller chercher le tag."
+            }
+          },
+          "language": {
+            "oneOf": [
+              {
+                "type": "string",
+                "description": "Langages de la configuration, appliqués dans l'ordre pour choisir l'implémentation correspondante des domaines, décorateurs et convertisseurs. Le langage `sql` est toujours ajouté en repli pour le mapping des types.\n\n- Valeur par défaut : `openapi`.\n- Variables par tag : **oui**.",
+                "default": "openapi"
+              },
+              {
+                "type": "array",
+                "description": "Langages de la configuration, appliqués dans l'ordre pour choisir l'implémentation correspondante des domaines, décorateurs et convertisseurs. Le langage `sql` est toujours ajouté en repli pour le mapping des types.\n\n- Valeur par défaut : `openapi`.\n- Variables par tag : **oui**.",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "variables": {
+            "type": "object",
+            "description": "Variables globales de la configuration, qui pourront être utilisées dans toutes les propriétés de la configuration.",
+            "patternProperties": {
+              ".+": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              }
+            }
+          },
+          "tagVariables": {
+            "type": "object",
+            "description": "Variables par tag de la configuration, qui pourront être utilisées dans les propriétés de la configuration qui les supportent.",
+            "patternProperties": {
+              ".*": {
+                "type": "object",
+                "patternProperties": {
+                  ".*": {
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "outputDirectory": {
+            "type": "string",
+            "description": "Racine du répertoire de génération."
+          },
+          "ignoreDefaultValues": {
+            "type": "boolean",
+            "description": "Désactive la génération des valeurs par défaut des propriétés dans les classes et endpoints générés avec cette configuration.\n\n- Valeur par défaut : `false`.",
+            "default": false
+          },
+          "translateReferences": {
+            "type": "boolean",
+            "description": "Si les libellés des listes de références doivent être traduits dans cette configuration.\n\n- Valeur par défaut : la valeur définie dans la section globale `i18n`."
+          },
+          "translateProperties": {
+            "type": "boolean",
+            "description": "Si les libellés des propriétés doivent être traduits dans cette configuration.\n\n- Valeur par défaut : la valeur définie dans la section globale `i18n`."
+          },
+          "disable": {
+            "type": "array",
+            "description": "Générateurs à désactiver pour cette configuration.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "OpenApiSpecGen"
+              ]
+            }
+          },
+          "useLowerCaseSqlNames": {
+            "oneOf": [
+              {
+                "type": "boolean",
+                "description": "Utilise des noms de tables et de colonnes en minuscules.\n\n- Valeur par défaut : `true`.\n- Variables par tag : **oui**.",
+                "default": true
+              },
+              {
+                "type": "string",
+                "description": "Utilise des noms de tables et de colonnes en minuscules.\n\n- Valeur par défaut : `true`.\n- Variables par tag : **oui**.",
+                "pattern": "^\\{[^\\}]+\\}$"
+              }
+            ]
+          },
+          "infoTitle": {
+            "type": "string",
+            "description": "Titre de la spécification (`info.title`).\n\n- Valeur par défaut : `{app} API`.\n- Variables : `{module}`, `{fileName}`.\n- Variables par tag : **oui**.",
+            "default": "{app} API"
+          },
+          "infoVersion": {
+            "type": "string",
+            "description": "Version de la spécification (`info.version`).\n\n- Valeur par défaut : `1.0.0`.",
+            "default": "1.0.0"
+          },
+          "specFilePath": {
+            "type": "string",
+            "description": "Chemin de génération du fichier de spécification, relatif au répertoire de génération. La finesse de génération est déduite des variables présentes : un fichier par fichier de modèle si `{fileName}` est présent, un fichier par module si `{module}` est présent, un unique fichier global sinon.\n\n- Valeur par défaut : `openapi.yaml`.\n- Variables : `{module}`, `{fileName}`.\n- Variables par tag : **oui**.",
+            "default": "openapi.yaml"
+          }
+        }
+      }
     }
   },
   "additionalProperties": false

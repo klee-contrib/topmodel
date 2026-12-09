@@ -76,6 +76,11 @@ const sidebars: SidebarsConfig = {
           id: "generator/documentation",
           label: "Documentation",
         },
+        {
+          type: "doc",
+          id: "generator/openapi",
+          label: "OpenAPI",
+        },
       ],
     },
     {
