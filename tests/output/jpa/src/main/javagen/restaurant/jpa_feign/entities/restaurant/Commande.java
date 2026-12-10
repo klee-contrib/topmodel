@@ -9,6 +9,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
@@ -90,7 +92,8 @@ public class Commande {
 	 * Statut de la commande.
 	 */
 	@Enumerated(EnumType.STRING)
-	@Column(name = "stc_code", nullable = false, length = 10, columnDefinition = "varchar")
+	@JdbcTypeCode(SqlTypes.NAMED_ENUM)
+	@Column(name = "stc_code", nullable = false, columnDefinition = "statut_commande")
 	private StatutCommande statutCommande = StatutCommande.EN_ATT;
 
 	/**

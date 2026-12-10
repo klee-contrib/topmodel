@@ -6,6 +6,8 @@ import {t} from "./i18n";
 import {Status} from "./types";
 import {execute, isWindows} from "./utils";
 
+const VERSIONS_FETCH_TIMEOUT_MS = 10_000;
+
 export class TmdTool {
     currentVersion?: string;
     versions: string[] = [];
@@ -88,7 +90,9 @@ export class TmdTool {
 
     private async loadVersions() {
         try {
-            const res = await fetch(`https://api.nuget.org/v3-flatcontainer/${this.name.toLowerCase()}/index.json`);
+            const res = await fetch(`https://api.nuget.org/v3-flatcontainer/${this.name.toLowerCase()}/index.json`, {
+                signal: AbortSignal.timeout(VERSIONS_FETCH_TIMEOUT_MS)
+            });
             const {versions} = (await res.json()) as {versions: string[]};
             this.versions = versions.filter(v => !v.includes("-") || this.currentVersion?.includes("-"));
         } catch (error) {
@@ -112,7 +116,16 @@ export class TmdTool {
             window.showInformationMessage(t("languageServerInstalling"));
         }
 
-        await execute(`dotnet tool install --global ${this.name}`);
+        try {
+            await execute(`dotnet tool install --global ${this.name}`);
+        } catch (error) {
+            this.status = "ERROR";
+            this.error = t("toolInstallErrorState", [this.name]);
+            console.error(error);
+            window.showErrorMessage(t("toolInstallError", [this.name, String(error)]));
+            return;
+        }
+
         this.installed = true;
         await this.loadCurrentVersion();
         this.showReleaseNote(t("toolInstalled", [this.name, this.currentVersion ?? ""]));
@@ -165,21 +178,25 @@ export class TmdTool {
                 await this.update();
             } else {
                 this.status = "READY";
-                const shouldUpdate = t("updateTool", [this.name]);
-                const showChangelog = t("releaseNoteButton");
-                const selection = await window.showInformationMessage(
-                    t("toolCanBeUpdated", [this.name, this.currentVersion ?? "", this.latestVersion ?? ""]),
-                    shouldUpdate,
-                    showChangelog
-                );
-                if (selection === shouldUpdate) {
-                    await this.update();
-                } else if (selection === showChangelog) {
-                    await commands.executeCommand(COMMANDS.releaseNote);
-                }
+                void this.proposeUpdate();
             }
         } else {
             this.status = "READY";
+        }
+    }
+
+    private async proposeUpdate() {
+        const shouldUpdate = t("updateTool", [this.name]);
+        const showChangelog = t("releaseNoteButton");
+        const selection = await window.showInformationMessage(
+            t("toolCanBeUpdated", [this.name, this.currentVersion ?? "", this.latestVersion ?? ""]),
+            shouldUpdate,
+            showChangelog
+        );
+        if (selection === shouldUpdate) {
+            await this.update();
+        } else if (selection === showChangelog) {
+            await commands.executeCommand(COMMANDS.releaseNote);
         }
     }
 

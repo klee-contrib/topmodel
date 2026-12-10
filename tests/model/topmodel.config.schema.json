@@ -973,6 +973,10 @@
             "description": "Génération des entités en mode JDBC au lieu de JPA.\n\n- Valeur par défaut : `false`.",
             "default": false
           },
+          "usePostgresEnums": {
+            "type": "boolean",
+            "description": "Utilise des enums Postgres pour les classes `enum: true` en base de données."
+          },
           "daosAbstract": {
             "type": "boolean",
             "description": "Génère les DAOs sous forme d'interfaces `Abstract` annotées avec `@NoRepositoryBean`, à hériter dans le projet.\n\n- Valeur par défaut : `false`.",

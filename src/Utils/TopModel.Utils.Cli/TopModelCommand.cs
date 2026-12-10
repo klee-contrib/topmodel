@@ -76,6 +76,12 @@ public class TopModelCommand<TDescription, TConfig, TFileChecker, TWorker> : IDi
     public Action? OnConfigRestart { get; set; }
 
     /// <summary>
+    /// Appelé à chaque (re)chargement d'un fichier de config : avec l'erreur rencontrée si le
+    /// chargement a échoué, avec <c>null</c> s'il a réussi (pour effacer une erreur précédente).
+    /// </summary>
+    public Action<FileInfo, Exception?>? OnConfigLoaded { get; set; }
+
+    /// <summary>
     /// Vérifie la version de l'outil et récupère les configs à traiter.
     /// </summary>
     /// <param name="nugetPackageName">Nom de l'outil dans Nuget.</param>
@@ -226,7 +232,8 @@ public class TopModelCommand<TDescription, TConfig, TFileChecker, TWorker> : IDi
                     i,
                     configurator,
                     onDispose,
-                    OnConfigRestart
+                    OnConfigRestart,
+                    OnConfigLoaded
                 )
                 {
                     NoLog = _noLog,

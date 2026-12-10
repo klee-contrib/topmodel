@@ -23,6 +23,7 @@ type LangTranslations = {
     toolCanBeUpdated: string;
     toolUpdated: string;
     toolUpdateError: string;
+    toolInstallError: string;
     installToolButton: string;
     toolNotInstalled: string;
     statusInError: string;
@@ -32,9 +33,11 @@ type LangTranslations = {
     versionLoadError: string;
     versionNotFound: string;
     toolUpdateErrorState: string;
+    toolInstallErrorState: string;
     restartLanguageServer: string;
     customLanguageServer: string;
     languageServerStartFailed: string;
+    languageServerPathNotFound: string;
     languageServerWillRestart: string;
 };
 type AvailableLanguages = "fr" | "en";
@@ -64,6 +67,7 @@ const translations: Record<AvailableLanguages, LangTranslations> = {
         toolCanBeUpdated: "L'outil {0} peut être mis à jour ({1} > {2})",
         toolUpdated: "{0} a été mis à jour {1} --> {2}",
         toolUpdateError: "Erreur pendant la mise à jour de l'outil {0} : {1}",
+        toolInstallError: "Erreur pendant l'installation de l'outil {0} : {1}",
         installToolButton: "Installer {0}",
         toolNotInstalled: "{0} n'est pas installé",
         statusInError: "en erreur",
@@ -73,9 +77,12 @@ const translations: Record<AvailableLanguages, LangTranslations> = {
         versionLoadError: "Erreur pendant le chargement de la version courante de l'outil {0}",
         versionNotFound: "Version introuvable pour {0}",
         toolUpdateErrorState: "Erreur pendant la mise à jour de l'outil {0}",
+        toolInstallErrorState: "Erreur pendant l'installation de l'outil {0}",
         restartLanguageServer: "Redémarrer le language server",
         customLanguageServer: "Language server personnalisé ({0})",
         languageServerStartFailed: "Impossible de démarrer le language server « {0} » : {1}",
+        languageServerPathNotFound:
+            "Language server introuvable : « {0} ». Corrigez ou supprimez le paramètre « topmodel.languageServerPath » (vérifiez aussi vos paramètres utilisateur).",
         languageServerWillRestart: "Le language server s'est arrêté inopinément. Il va redémarrer dans 3 secondes."
     },
     en: {
@@ -102,6 +109,7 @@ const translations: Record<AvailableLanguages, LangTranslations> = {
         toolCanBeUpdated: "The tool {0} can be updated ({1} > {2})",
         toolUpdated: "{0} has been updated {1} --> {2}",
         toolUpdateError: "Error while updating tool {0}: {1}",
+        toolInstallError: "Error while installing tool {0}: {1}",
         installToolButton: "Install {0}",
         toolNotInstalled: "{0} is not installed",
         statusInError: "in error",
@@ -111,9 +119,12 @@ const translations: Record<AvailableLanguages, LangTranslations> = {
         versionLoadError: "Error while loading the current version of tool {0}",
         versionNotFound: "Version not found for {0}",
         toolUpdateErrorState: "Error while updating tool {0}",
+        toolInstallErrorState: "Error while installing tool {0}",
         restartLanguageServer: "Restart the language server",
         customLanguageServer: "Custom language server ({0})",
         languageServerStartFailed: "Failed to start the language server « {0} »: {1}",
+        languageServerPathNotFound:
+            "Language server not found: « {0} ». Fix or remove the « topmodel.languageServerPath » setting (check your user settings too).",
         languageServerWillRestart: "The language server has stopped unexpectedly. It will restart in 3 seconds."
     }
 };

@@ -70,6 +70,7 @@ using var server = await LanguageServer.From(options =>
             {
                 var lsReporter = provider.GetRequiredService<LSReporter>();
                 command.OnConfigRestart = () => lsReporter.Report(refresh: true);
+                command.OnConfigLoaded = lsReporter.ReportConfigError;
 
                 var workerStore = provider.GetRequiredService<LSWorkerStore>();
                 await command.RunConfigs(

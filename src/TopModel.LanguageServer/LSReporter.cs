@@ -1,10 +1,13 @@
 ﻿using System.Collections.Concurrent;
+using OmniSharp.Extensions.LanguageServer.Protocol;
 using OmniSharp.Extensions.LanguageServer.Protocol.Document;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using OmniSharp.Extensions.LanguageServer.Protocol.Server;
 using OmniSharp.Extensions.LanguageServer.Protocol.Workspace;
 using TopModel.Core;
 using TopModel.Core.FileModel;
+using TopModel.Utils;
+using YamlDotNet.Core;
 using Range = OmniSharp.Extensions.LanguageServer.Protocol.Models.Range;
 
 namespace TopModel.LanguageServer;
@@ -90,5 +93,48 @@ public class LSReporter(ILanguageServerFacade facade) : IModelReporter
         {
             facade.Workspace.SendSemanticTokensRefresh(new());
         }
+    }
+
+    /// <summary>
+    /// Publie (ou efface, si <paramref name="error"/> est null) l'erreur de chargement d'un fichier de config.
+    /// </summary>
+    /// <remarks>
+    /// Sans cela, une config invalide laisse le serveur démarré mais inactif, sans rien qui l'explique.
+    /// </remarks>
+    /// <param name="configFile">Fichier de config.</param>
+    /// <param name="error">Erreur rencontrée, ou null si le chargement a réussi.</param>
+    public void ReportConfigError(FileInfo configFile, Exception? error)
+    {
+        var diagnostics = new List<Diagnostic>();
+        if (error != null)
+        {
+            // YamlDotNet donne des positions en base 1, LSP en base 0.
+            var range = error is YamlException { Start.Line: > 0 } yamlError
+                ? new Range(
+                    (int)yamlError.Start.Line - 1,
+                    (int)yamlError.Start.Column - 1,
+                    (int)yamlError.End.Line - 1,
+                    (int)yamlError.End.Column - 1
+                )
+                : new Range(0, 0, 0, 0);
+
+            diagnostics.Add(
+                new()
+                {
+                    Severity = DiagnosticSeverity.Error,
+                    Message = error is LegitException or YamlException ? error.Message : error.ToString(),
+                    Range = range,
+                    Source = "TopModel",
+                }
+            );
+        }
+
+        facade.TextDocument.PublishDiagnostics(
+            new()
+            {
+                Diagnostics = new Container<Diagnostic>(diagnostics.ToArray()),
+                Uri = DocumentUri.FromFileSystemPath(configFile.FullName),
+            }
+        );
     }
 }

@@ -6,7 +6,7 @@ version: 5.1.0
 custom:
   ../../src/Generators/TopModel.Generator.Csharp: ab462b841eb18c01b74ee471448e89dc
   ../../src/Generators/TopModel.Generator.Javascript: 7f6a532e5c2f0fd7a6ae0c52017beac7
-  ../../src/Generators/TopModel.Generator.Jpa: 13f9b9e3697aa10daeba86ff6b2fcdd1
+  ../../src/Generators/TopModel.Generator.Jpa: 2503b1ce000bf08cae8b84bd514d9d4b
   ../../src/Generators/TopModel.Generator.Sql: bc93b263e18fde4f3cb2b1f88d66181a
   ../../src/Generators/TopModel.Generator.Translation: e0a5ed8e49e98f44f08422f843f24739
   ../../src/Generators/TopModel.Generator.Documentation: 569e8ad8d83ee5ea320fcbdf7e4dc9e5

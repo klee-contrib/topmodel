@@ -8,9 +8,9 @@ const exec = cp.exec;
 
 export async function execute(command: string) {
     return new Promise<string>((resolve, reject) => {
-        exec(command, function (error: string, stdout: string, stderr: string) {
-            if (error || stderr !== "") {
-                reject(error || stderr);
+        exec(command, function (error: Error | null, stdout: string) {
+            if (error) {
+                reject(error);
             } else {
                 resolve(stdout);
             }
@@ -39,7 +39,12 @@ export function getLanguageServerPath(): string | undefined {
  * `${workspaceFolder}`, peut être relatif (résolu depuis le workspace folder), et un `.dll` est
  * lancé via `dotnet`.
  */
-export function getServerCommand(workspaceFolder: WorkspaceFolder): {command: string; args: string[]} {
+export function getServerCommand(workspaceFolder: WorkspaceFolder): {
+    command: string;
+    args: string[];
+    /** Fichier indiqué par `topmodel.languageServerPath`, résolu en chemin absolu (absent pour le tool global). */
+    customPath?: string;
+} {
     const configuredPath = getLanguageServerPath();
     if (!configuredPath) {
         return {command: SERVER_EXE, args: []};
@@ -50,8 +55,8 @@ export function getServerCommand(workspaceFolder: WorkspaceFolder): {command: st
     const resolvedPath = path.resolve(folderPath, substitutedPath);
 
     return path.extname(resolvedPath).toLowerCase() === ".dll"
-        ? {command: "dotnet", args: [resolvedPath]}
-        : {command: resolvedPath, args: []};
+        ? {command: "dotnet", args: [resolvedPath], customPath: resolvedPath}
+        : {command: resolvedPath, args: [], customPath: resolvedPath};
 }
 
 /**

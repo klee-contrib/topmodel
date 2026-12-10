@@ -1,4 +1,5 @@
 import {ChildProcess, spawn} from "child_process";
+import * as fs from "fs";
 import {makeAutoObservable} from "mobx";
 import path from "path";
 import {CodeLens, Location, Position, Range, Terminal, Uri, window, WorkspaceFolder} from "vscode";
@@ -110,7 +111,15 @@ export class Application {
             this.clientStatus = "LOADING";
             // La commande dépend du paramètre `topmodel.languageServerPath` : tool global `modls`
             // par défaut, ou l'exécutable indiqué par l'utilisateur (debug, version alternative).
-            const {command, args: commandArgs} = getServerCommand(this.workspaceFolder);
+            const {command, args: commandArgs, customPath} = getServerCommand(this.workspaceFolder);
+            // Un chemin custom introuvable (build supprimé, chemin périmé…) ferait échouer `dotnet <dll>`
+            // à chaque redémarrage auto, sans autre trace qu'une ligne dans le canal de sortie.
+            if (customPath && !fs.existsSync(customPath)) {
+                this.clientStatus = "ERROR";
+                window.showErrorMessage(t("languageServerPathNotFound", [customPath]));
+                return;
+            }
+
             const args = [...commandArgs, ...this.configPaths.flatMap(f => ["-f", f])];
             const cwd = this.workspaceFolder.uri.fsPath;
             const serverOptions: ServerOptions = () => {

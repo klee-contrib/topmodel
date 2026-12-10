@@ -7,6 +7,8 @@ package restaurant.jpa_feign.entities.restaurant;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import org.springframework.data.annotation.CreatedDate;
 
 import jakarta.annotation.Generated;
@@ -82,7 +84,8 @@ public class CommandeHistorique {
 	 * Alias de {@link restaurant.jpa_feign.entities.restaurant.Commande#getStatutCommande() Commande#getStatutCommande()}
 	 */
 	@Enumerated(EnumType.STRING)
-	@Column(name = "stc_code", nullable = false, length = 10, columnDefinition = "varchar")
+	@JdbcTypeCode(SqlTypes.NAMED_ENUM)
+	@Column(name = "stc_code", nullable = false, columnDefinition = "statut_commande")
 	private StatutCommande statutCommande = StatutCommande.EN_ATT;
 
 	/**
