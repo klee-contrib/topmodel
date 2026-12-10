@@ -1,8 +1,20 @@
 # Changelog JPA
 
-## vNext
+## v5.0.1
 
 Résolution breaking changes sur les values héritées de TopModel 5.1
+
+- [`3f754f2`](https://github.com/klee-contrib/topmodel/commit/3f754f28a053f448877edad6ea7d9deced523a0d) - [JPA] Paramètre `usePostgresEnums` pour le typage des enums PostgreSQL
+
+  Les propriétés persistées vers une classe `enum: true` sont annotées avec `@JdbcTypeCode(SqlTypes.NAMED_ENUM)` et leur `columnDefinition` est le nom du type enum SQL. Nécessite Hibernate 6.2+, sans effet avec `useJdbc: true`.
+
+- [`a9e18da`](https://github.com/klee-contrib/topmodel/commit/a9e18dae256614ce3b3b414d3f51841635f2d313) - [JPA] Échappement des mots-clés SQL réservés dans les noms de tables et de colonnes (hors mode `useJdbc`)
+
+  **impact génération** : les identifiants qui sont des mots-clés réservés (ex : `table`, `user`) sont désormais entourés de backticks.
+
+- [`a1e8647`](https://github.com/klee-contrib/topmodel/commit/a1e864733e58341dd40c6147be3a914b7a8bb7a7) - [JPA] Meilleure prise en compte de `useClassForAssociation` pour les clés primaires composites
+
+  **impact génération** : une association n'est traitée comme une relation vers l'entité que si `useClassForAssociation` est activé.
 
 ## 5.0.0
 
