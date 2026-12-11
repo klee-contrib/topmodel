@@ -42,6 +42,15 @@ public static class OpenApiUtils
             return ("object", schema);
         }
 
+        if (schema.AllOf?.Count == 1)
+        {
+            var allOfSchema = schema.AllOf.FirstOrDefault(s => s.Type == JsonSchemaType.Object);
+            if (allOfSchema != null)
+            {
+                return ("object", allOfSchema);
+            }
+        }
+
         return schema?.Items != null ? ("list", schema.Items)
             : schema?.Type == JsonSchemaType.Object && schema.AdditionalProperties != null
                 ? ("map", schema.AdditionalProperties)
