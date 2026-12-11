@@ -166,6 +166,10 @@
       "type": "string",
       "description": "DbContext location, relative to the generation directory.\n\n- Templating: `{module}`.\n- Per-tag variables: **yes**."
     },
+    "noSchemaAttributes": {
+      "type": "boolean",
+      "description": "Disables the generation of schema attributes in generated classes and specifies their equivalent in the DbContext configuration (if configured)."
+    },
     "dbContextName": {
       "type": "string",
       "description": "DbContext name.\n\n- Default: `{app}DbContext`.\n- Templating: `{module}`.\n- Per-tag variables: **yes**.",
@@ -196,11 +200,6 @@
       "type": "string",
       "description": "Mapper name. The `{module}` variable always has the `flat` transform appended.\n\n- Default: `{module}Mappers`.\n- Templating: `{module}`.",
       "default": "{module}Mappers"
-    },
-    "useEFMigrations": {
-      "type": "boolean",
-      "description": "Uses EF migrations to create or update the database.\n\n- Default: `true`.",
-      "default": true
     },
     "dbSchema": {
       "type": "string",
@@ -274,7 +273,7 @@
     },
     "useEFComments": {
       "type": "boolean",
-      "description": "Annotates EF-generated tables and columns with model comments (requires `useEFMigrations`)."
+      "description": "Annotates EF-generated tables and columns with model comments."
     },
     "usePostgresEnums": {
       "type": "boolean",

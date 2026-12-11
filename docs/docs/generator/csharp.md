@@ -22,7 +22,7 @@ Pour pouvoir renseigner les éventuels `?` ou `.Value` nécessaires, le généra
 
 ### Génération des classes
 
-Le générateur C# fait peu de différences à la génération entre une classe persistée et non persistée. Seule l'annotation `[Table]` est ajoutée en plus sur une classe persistée, et les annotations `[Column]` sont conservées à moins de les désactiver explicitement sur les alias via le paramètre de config `noColumnOnAlias` (qui est `true` par défaut).
+Le générateur C# fait peu de différences à la génération entre une classe persistée et non persistée. Par défaut, l'annotation `[Table]` est ajoutée sur une classe persistée, et les annotations `[Column]` sont conservées à moins de les désactiver explicitement sur les alias via le paramètre de config `noColumnOnAlias` (qui est `true` par défaut). Le paramètre `noSchemaAttributes` permet de désactiver la génération de ces attributs dans les classes.
 
 Les propriétés d'associations sont toujours gérées comme en SQL, avec la clé primaire de la classe cible. Les associations `oneToMany` et `manyToMany` auront le type du domaine liste de la clé primaire, munies d'une annotation `[NotMapped]` pour indiquer qu'elles ne seront pas implicitement supportées.
 
@@ -183,6 +183,10 @@ _Variables par tag_ : **oui** (plusieurs contextes pourraient être générés s
 
 C'est ce paramètre qui décide si le DbContext est généré ou non.
 
+### `noSchemaAttributes`
+
+Désactive la génération des attributs de schéma dans les classes générées, et renseigne leur équivalent dans la configuration du DbContext (si configuré).
+
 ### `dbContextName`
 
 Nom du DbContext.
@@ -252,12 +256,6 @@ Nom des mappers. (La variable `{module}` aura toujours la transformation `flat` 
 _Valeur par défaut_ : `{module}Mappers`
 
 _Templating_ : `{module}` (la transformation `:flat` sera ajoutée à la fin)
-
-### `useEFMigrations`
-
-Utilise les migrations EF pour créer/mettre à jour la base de données.
-
-_Valeur par défaut_ : `true`
 
 ### `dbSchema`
 
@@ -329,7 +327,7 @@ _Valeur par défaut_ : `persisted`
 
 ### `useEFComments`
 
-Annote les tables et les colonnes générées par EF avec les commentaires du modèle (nécessite `useEFMigrations`).
+Annote les tables et les colonnes générées par EF avec les commentaires du modèle.
 
 ### `usePostgresEnums`
 

@@ -33,7 +33,7 @@ public class GeneratorRegistration : IGeneratorRegistration<CsharpConfig>
         {
             services.AddGenerator<DbContextGenerator, CsharpConfig>(config, number);
 
-            if (config.UseEFMigrations && (config.PersistedPropertiesResources || config.PersistedReferencesResources))
+            if (config.PersistedPropertiesResources || config.PersistedReferencesResources)
             {
                 services.AddGenerator<DbContextResourcesGenerator, CsharpConfig>(config, number);
             }

@@ -321,6 +321,10 @@
             "type": "string",
             "description": "Localisation du DbContext, relative au répertoire de génération.\n\n- Templating : `{module}`.\n- Variables par tag : **oui**."
           },
+          "noSchemaAttributes": {
+            "type": "boolean",
+            "description": "Désactive la génération des attributs de schéma dans les classes générées, et renseigne leur équivalent dans la configuration du DbContext (si configuré)."
+          },
           "dbContextName": {
             "type": "string",
             "description": "Nom du DbContext.\n\n- Valeur par défaut : `{app}DbContext`.\n- Templating : `{module}`.\n- Variables par tag : **oui**.",
@@ -351,11 +355,6 @@
             "type": "string",
             "description": "Nom des mappers. (La variable `{module}` aura toujours la transformation `flat` ajoutée).\n\n- Valeur par défaut : `{module}Mappers`.\n- Templating : `{module}`.",
             "default": "{module}Mappers"
-          },
-          "useEFMigrations": {
-            "type": "boolean",
-            "description": "Utilise les migrations EF pour créer/mettre à jour la base de données.\n\n- Valeur par défaut : `true`.",
-            "default": true
           },
           "dbSchema": {
             "type": "string",
@@ -436,7 +435,7 @@
           },
           "useEFComments": {
             "type": "boolean",
-            "description": "Annote les tables et les colonnes générées par EF avec les commentaires du modèle (nécessite `useEFMigrations`)."
+            "description": "Annote les tables et les colonnes générées par EF avec les commentaires du modèle."
           },
           "usePostgresEnums": {
             "type": "boolean",

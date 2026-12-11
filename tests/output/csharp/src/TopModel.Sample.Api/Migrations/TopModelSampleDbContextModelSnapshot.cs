@@ -17,7 +17,7 @@ partial class TopModelSampleDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261123093547_clic";
+    public override string LastMigrationId => "20261211092827_clic";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1260,7 +1260,14 @@ partial class TopModelSampleDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("vsl_description")
                     .HasComment("Description de la vaisselle.");
 
+                b.Property<int?>("RestaurantId")
+                    .HasColumnType("integer")
+                    .HasColumnName("lie_id")
+                    .HasComment("Restaurant auquel appartient la table");
+
                 b.HasKey("Id");
+
+                b.HasIndex("RestaurantId");
 
                 b.ToTable((string)null);
 
@@ -1913,6 +1920,16 @@ partial class TopModelSampleDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("RestaurantId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("TopModel.Sample.Clients.Db.Models.Restaurant.Vaisselle", b =>
+            {
+                b.HasOne("TopModel.Sample.Clients.Db.Models.Restaurant.Restaurant", "Restaurant")
+                    .WithMany()
+                    .HasForeignKey("RestaurantId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.Navigation("Restaurant");
             });
 
         modelBuilder.Entity("TopModel.Sample.Restaurant.Models.Departement", b =>

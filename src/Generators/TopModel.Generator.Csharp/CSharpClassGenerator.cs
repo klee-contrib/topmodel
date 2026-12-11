@@ -42,22 +42,14 @@ public class CSharpClassGenerator(ILogger<CSharpClassGenerator> logger, IFileWri
                 w.WriteAttribute("DefaultProperty", $@"nameof({item.DefaultProperty.NamePascal})");
             }
 
-            if (
-                Config.IsPersistent(item, tag)
-                && (item.InheritanceStrategy != InheritanceStrategy.DistinctTables || item.Type == ClassType.Regular)
-                && item.Extends?.InheritanceStrategy != InheritanceStrategy.SingleTable
-            )
+            if (!Config.NoSchemaAttributes && Config.HasTableAnnotation(item, tag, out var schema))
             {
                 w.AddUsing("System.ComponentModel.DataAnnotations.Schema");
 
                 var sqlName = Config.GetSqlName(item, tag);
-                if (Config.DbSchema != null)
+                if (schema != null)
                 {
-                    w.WriteAttribute(
-                        "Table",
-                        $@"""{sqlName}""",
-                        $@"Schema = ""{Config.ResolveVariables(Config.DbSchema, tag, module: item.Namespace.Module.ToSnakeCase())}"""
-                    );
+                    w.WriteAttribute("Table", $@"""{sqlName}""", $@"Schema = ""{schema}""");
                 }
                 else
                 {
@@ -291,14 +283,13 @@ public class CSharpClassGenerator(ILogger<CSharpClassGenerator> logger, IFileWri
     /// <param name="tag">Tag.</param>
     protected virtual void GenerateProperties(CSharpWriter w, Class item, string tag)
     {
-        var sameColumnSet = new HashSet<string>(
-            Config
-                .GetProperties(item)
-                .Where(p => !p.AssociationMultiple && !p.IsReverseProperty)
-                .GroupBy(g => g.SqlName)
-                .Where(g => g.Count() > 1)
-                .Select(g => g.Key)
-        );
+        var duplicateColumns = Config
+            .GetProperties(item)
+            .Where(p => !p.AssociationMultiple && !p.IsReverseProperty)
+            .GroupBy(p => p.SqlName)
+            .Where(g => g.Count() > 1)
+            .Select(g => g.Key)
+            .ToHashSet();
 
         var hasDiscriminator =
             item.Extends?.InheritanceStrategy == InheritanceStrategy.SingleTable
@@ -330,7 +321,7 @@ public class CSharpClassGenerator(ILogger<CSharpClassGenerator> logger, IFileWri
                 w.WriteLine();
             }
 
-            GenerateProperty(w, property, sameColumnSet, tag);
+            GenerateProperty(w, property, duplicateColumns, tag);
         }
     }
 
@@ -339,9 +330,14 @@ public class CSharpClassGenerator(ILogger<CSharpClassGenerator> logger, IFileWri
     /// </summary>
     /// <param name="w">Writer.</param>
     /// <param name="property">La propriété générée.</param>
-    /// <param name="sameColumnSet">Sets des propriétés avec le même nom de colonne, pour ne pas les gérerer (genre alias).</param>
+    /// <param name="duplicateColumns">Sets des propriétés avec le même nom de colonne, pour ne pas les gérerer (genre alias).</param>
     /// <param name="tag">Tag.</param>
-    protected virtual void GenerateProperty(CSharpWriter w, IProperty property, ISet<string> sameColumnSet, string tag)
+    protected virtual void GenerateProperty(
+        CSharpWriter w,
+        IProperty property,
+        ISet<string> duplicateColumns,
+        string tag
+    )
     {
         w.AddUsings(Config.GetPropertyImports(property, tag));
 
@@ -354,42 +350,19 @@ public class CSharpClassGenerator(ILogger<CSharpClassGenerator> logger, IFileWri
 
         var isDiscriminator = property.Class.DiscriminatorProperty == property;
 
-        var type = Config.GetType(
-            property,
-            tag,
-            nonNullable: isDiscriminator
-                || property.AssociationMultiple && Config.UseClassForAssociation(property)
-                || property.Required && (Config.RequiredNonNullable(tag) || property.Composition != null)
-        );
+        var type = Config.GetClassPropertyType(property, tag);
 
         if (property.Class.Type != ClassType.Interface)
         {
-            if (
-                property.PersistentClass != null
-                && (
-                    property.PersistentClass == property.Class
-                    || !Config.NoColumnOnAlias && property.DomainChain.Count() == 1
-                )
-                && Config.AvailableClasses.Contains(property.PersistentClass)
-                && !Config.NoPersistence(tag)
-                && !sameColumnSet.Contains(property.SqlName)
-                && !property.AssociationMultiple
-                && property.Composition == null
-                && !Config.UseClassForAssociation(property)
-                && !Config.GetAnnotations(property, tag).Any(a => a.Annotation.TrimStart('[').StartsWith("Column"))
-            )
+            if (!Config.NoSchemaAttributes && Config.HasColumnAnnotation(property, duplicateColumns, tag))
             {
                 w.AddUsing("System.ComponentModel.DataAnnotations.Schema");
                 w.WriteAttribute(1, "Column", $@"""{Config.GetSqlName(property, tag)}""");
             }
 
             if (
-                !isDiscriminator
-                && !Config.RequiredNonNullable(tag)
-                && (
-                    property.Required && !property.PrimaryKey && !property.AssociationMultiple
-                    || property.PrimaryKey && property.Class.PrimaryKey.Count() > 1
-                )
+                (!Config.NoSchemaAttributes || !Config.IsPersistent(property.Class, tag))
+                && Config.HasRequiredAnnotation(property, tag)
             )
             {
                 w.AddUsing("System.ComponentModel.DataAnnotations");
@@ -423,7 +396,10 @@ public class CSharpClassGenerator(ILogger<CSharpClassGenerator> logger, IFileWri
                 );
             }
 
-            if (type.TrimEnd('?') == "string" && property.Domain.Length != null)
+            if (
+                (!Config.NoSchemaAttributes || !Config.IsPersistent(property.Class, tag))
+                && Config.HasStringLengthAnnotation(property, type)
+            )
             {
                 w.AddUsing("System.ComponentModel.DataAnnotations");
                 w.WriteAttribute(1, "StringLength", $"{property.Domain.Length}");
@@ -435,33 +411,20 @@ public class CSharpClassGenerator(ILogger<CSharpClassGenerator> logger, IFileWri
                 w.WriteAttribute(1, annotation);
             }
 
-            if (
-                Config.IsPersistent(property.Class, tag)
-                && property.AssociationMultiple
-                && !Config.UseClassForAssociation(property)
-            )
+            if (!Config.NoSchemaAttributes && Config.HasNotMappedAnnotation(property, tag))
             {
                 w.AddUsing("System.ComponentModel.DataAnnotations.Schema");
                 w.WriteAttribute(1, "NotMapped");
             }
 
-            var isPk =
-                property.Class.IsPersistent
-                && property.PrimaryKey
-                && property.Class.PrimaryKey.Count() == 1
-                && !Config.UseClassForAssociation(property);
+            var isPk = Config.HasKeyAnnotation(property, tag);
 
-            if (isPk)
+            if (isPk && !Config.NoSchemaAttributes)
             {
                 w.AddUsing("System.ComponentModel.DataAnnotations");
                 w.WriteAttribute(1, "Key");
 
-                if (
-                    Config.DbContextPath != null
-                    && (type == "int" || type == "int?" || type == "Guid" || type == "Guid?")
-                    && property.GeneratedValue == null
-                    && property.Association == null
-                )
+                if (Config.HasDatabaseGeneratedNoneAnnotation(property, type))
                 {
                     w.AddUsing("System.ComponentModel.DataAnnotations.Schema");
                     w.WriteAttribute(1, "DatabaseGenerated", "DatabaseGeneratedOption.None");

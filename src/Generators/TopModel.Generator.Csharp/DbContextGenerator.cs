@@ -260,38 +260,183 @@ public class DbContextGenerator(
         w.WriteLine(2, "base.OnModelCreating(modelBuilder);");
         w.WriteLine();
 
-        var hasPropConfig = false;
-        foreach (var fp in classes.Distinct().OrderBy(c => c.NamePascal).SelectMany(Config.GetProperties))
+        var hasFk = false;
+        foreach (
+            var g in GetAssociationProperties(classes, tag)
+                .GroupBy(c => new
+                {
+                    c.Class,
+                    c.Association,
+                    c.Unique,
+                    c.AssociationRole,
+                    UseClassForAssociation = Config.UseClassForAssociation(c),
+                })
+        )
         {
-            if (fp.EnumProperty != null && Config.UniqueValueGeneration.CanEnum)
+            hasFk = true;
+            w.Write(2, $"modelBuilder.Entity<{g.Key.Class}>().HasOne");
+
+            if (g.Key.UseClassForAssociation)
             {
-                hasPropConfig = true;
-                if (
-                    !Config.UseClassForAssociation(fp)
-                    || fp.EnumProperty?.Class.Enum == EnumMode.Enum && !Config.UsePostgresEnums
-                )
-                {
-                    w.WriteLine(
-                        2,
-                        $"modelBuilder.Entity<{GetClassName(w, fp.Class, tag, contextNs)}>().Property(p => p.{fp.NamePascal}).HasConversion<{Config.GetImplementation(fp.Domain, tag)?.Type ?? string.Empty}>(){(fp.Domain?.Length != null ? $".HasMaxLength({fp.Domain.Length})" : string.Empty)};"
-                    );
-                }
-                else if (fp.Domain?.Length != null && fp.EnumProperty?.Class.Enum != EnumMode.Enum)
-                {
-                    w.WriteLine(
-                        2,
-                        $"modelBuilder.Entity<{GetClassName(w, fp.Class, tag, contextNs)}>().Property(\"{fp.PropertyNamePascal}\").HasMaxLength({fp.Domain.Length});"
-                    );
-                }
+                w.Write($"(p => p.{g.First().NamePascal})");
+            }
+            else
+            {
+                w.Write($"<{GetClassName(w, g.Key.Association!, tag, contextNs)}>()");
             }
 
-            if (fp.Domain?.Length != null && fp.Domain?.Scale != null)
+            w.Write($".With{(!g.Key.Unique ? "Many" : "One")}");
+
+            if (g.Key.UseClassForAssociation && g.Single().ReverseProperty != null)
+            {
+                w.Write($"(p => p.{g.Single().ReverseProperty?.NamePascal})");
+            }
+            else
+            {
+                w.Write($"()");
+            }
+
+            if (!g.Key.UseClassForAssociation)
+            {
+                w.Write(
+                    $".HasForeignKey{(!g.Key.Unique ? string.Empty : $"<{GetClassName(w, g.Key.Class, tag, contextNs)}>")}(p => {(g.Count() == 1 ? $"p.{g.Single().NamePascal}" : $"new {{ {string.Join(", ", g.Select(p => $"p.{p.NamePascal}"))} }}")})"
+                );
+            }
+            else if (g.Key.Unique)
+            {
+                w.Write(
+                    $".HasForeignKey<{GetClassName(w, g.Key.Class, tag, contextNs)}>(\"{g.Single().PropertyNamePascal}\")"
+                );
+            }
+            else if (g.Key.AssociationRole != null)
+            {
+                w.Write($".HasForeignKey(\"{g.Single().PropertyNamePascal}\")");
+            }
+
+            w.WriteLine(".OnDelete(DeleteBehavior.Restrict);");
+        }
+
+        if (hasFk)
+        {
+            w.WriteLine();
+        }
+
+        var hasPk = false;
+        foreach (
+            var classe in classes
+                .Distinct()
+                .Where(c =>
+                    Config.NoSchemaAttributes && c.PrimaryKey.Any()
+                    || c.PrimaryKey.Count() > 1
+                    || c.PrimaryKey.Any(Config.UseClassForAssociation)
+                )
+                .OrderBy(c => c.NamePascal)
+        )
+        {
+            hasPk = true;
+            var expr =
+                classe.PrimaryKey.Any(Config.UseClassForAssociation)
+                    ? string.Join(", ", classe.PrimaryKey.Select(p => $"\"{p.PropertyNamePascal}\""))
+                : classe.PrimaryKey.Count() > 1
+                    ? $"p => new {{ {string.Join(", ", classe.PrimaryKey.Select(p => $"p.{p.NamePascal}"))} }}"
+                : $"p => p.{classe.PrimaryKey.Single().NamePascal}";
+            w.WriteLine(2, $"modelBuilder.Entity<{GetClassName(w, classe, tag, contextNs)}>().HasKey({expr});");
+        }
+
+        if (hasPk)
+        {
+            w.WriteLine();
+        }
+
+        var hasPropConfig = false;
+        foreach (var classe in classes.Distinct().OrderBy(c => c.NamePascal))
+        {
+            var entity = $"modelBuilder.Entity<{GetClassName(w, classe, tag, contextNs)}>()";
+
+            var tableClass =
+                classe.Extends?.InheritanceStrategy == InheritanceStrategy.SingleTable ? classe.Extends : classe;
+
+            if (Config.NoSchemaAttributes && Config.HasTableAnnotation(tableClass, tag, out var schema))
             {
                 hasPropConfig = true;
                 w.WriteLine(
                     2,
-                    $"modelBuilder.Entity<{GetClassName(w, fp.Class, tag, contextNs)}>().Property(x => x.{fp.NamePascal}).HasPrecision({fp.Domain.Length}, {fp.Domain.Scale});"
+                    $"{entity}.ToTable(\"{Config.GetSqlName(tableClass, tag)}\"{(schema != null ? $", \"{schema}\"" : string.Empty)});"
                 );
+            }
+
+            foreach (var property in Config.GetProperties(classe))
+            {
+                var propertyConfig = new List<string>();
+                var type = Config.GetClassPropertyType(property, tag);
+
+                if (Config.HasNotMappedAnnotation(property, tag))
+                {
+                    if (Config.NoSchemaAttributes)
+                    {
+                        hasPropConfig = true;
+                        w.WriteLine(2, $"{entity}.Ignore(p => p.{property.NamePascal});");
+                    }
+                }
+                else
+                {
+                    if (
+                        Config.NoSchemaAttributes && Config.HasColumnAnnotation(property, new HashSet<string>(), tag)
+                        || !property.AssociationMultiple
+                            && !property.IsReverseProperty
+                            && Config.UseClassForAssociation(property)
+                    )
+                    {
+                        propertyConfig.Add($"HasColumnName(\"{Config.GetSqlName(property, tag)}\")");
+                    }
+
+                    if (Config.NoSchemaAttributes && Config.HasRequiredAnnotation(property, tag))
+                    {
+                        propertyConfig.Add("IsRequired()");
+                    }
+
+                    if (Config.NoSchemaAttributes && Config.HasDatabaseGeneratedNoneAnnotation(property, type))
+                    {
+                        propertyConfig.Add("ValueGeneratedNever()");
+                    }
+                }
+
+                var hasConversion =
+                    property.EnumProperty != null
+                    && Config.UniqueValueGeneration.CanEnum
+                    && (property.EnumProperty?.Class.Enum != EnumMode.Enum || !Config.UsePostgresEnums);
+
+                if (hasConversion && !Config.UseClassForAssociation(property))
+                {
+                    propertyConfig.Add(
+                        $"HasConversion<{Config.GetImplementation(property.Domain, tag)?.Type ?? string.Empty}>()"
+                    );
+                }
+
+                if (
+                    Config.NoSchemaAttributes && Config.HasStringLengthAnnotation(property, type)
+                    || property.Domain?.Length != null && hasConversion
+                )
+                {
+                    propertyConfig.Add($"HasMaxLength({property.Domain!.Length})");
+                }
+
+                if (property.Domain?.Length != null && property.Domain?.Scale != null)
+                {
+                    propertyConfig.Add($"HasPrecision({property.Domain.Length}, {property.Domain.Scale})");
+                }
+
+                if (propertyConfig.Count > 0)
+                {
+                    hasPropConfig = true;
+                    w.Write(2, $"{entity}.Property(");
+                    w.Write(
+                        !Config.UseClassForAssociation(property)
+                            ? $"p => p.{property.NamePascal}"
+                            : $"\"{property.PropertyNamePascal}\""
+                    );
+                    w.WriteLine($").{string.Join('.', propertyConfig)};");
+                }
             }
         }
 
@@ -342,90 +487,6 @@ public class DbContextGenerator(
         }
 
         if (hasJson)
-        {
-            w.WriteLine();
-        }
-
-        if (Config.UseEFMigrations)
-        {
-            var hasFk = false;
-            foreach (
-                var g in GetAssociationProperties(classes, tag)
-                    .GroupBy(c => new
-                    {
-                        c.Class,
-                        c.Association,
-                        c.Unique,
-                        c.AssociationRole,
-                        UseClassForAssociation = Config.UseClassForAssociation(c),
-                    })
-            )
-            {
-                hasFk = true;
-                w.Write(2, $"modelBuilder.Entity<{g.Key.Class}>().HasOne");
-
-                if (g.Key.UseClassForAssociation)
-                {
-                    w.Write($"(p => p.{g.First().NamePascal})");
-                }
-                else
-                {
-                    w.Write($"<{GetClassName(w, g.Key.Association!, tag, contextNs)}>()");
-                }
-
-                w.Write($".With{(!g.Key.Unique ? "Many" : "One")}");
-
-                if (g.Key.UseClassForAssociation && g.Single().ReverseProperty != null)
-                {
-                    w.Write($"(p => p.{g.Single().ReverseProperty?.NamePascal})");
-                }
-                else
-                {
-                    w.Write($"()");
-                }
-
-                if (!g.Key.UseClassForAssociation)
-                {
-                    w.Write(
-                        $".HasForeignKey{(!g.Key.Unique ? string.Empty : $"<{GetClassName(w, g.Key.Class, tag, contextNs)}>")}(p => {(g.Count() == 1 ? $"p.{g.Single().NamePascal}" : $"new {{ {string.Join(", ", g.Select(p => $"p.{p.NamePascal}"))} }}")})"
-                    );
-                }
-                else if (g.Key.Unique)
-                {
-                    w.Write(
-                        $".HasForeignKey<{GetClassName(w, g.Key.Class, tag, contextNs)}>(\"{g.Single().PropertyNamePascal}\")"
-                    );
-                }
-                else if (g.Key.AssociationRole != null)
-                {
-                    w.Write($".HasForeignKey(\"{g.Single().PropertyNamePascal}\")");
-                }
-
-                w.WriteLine(".OnDelete(DeleteBehavior.Restrict);");
-            }
-
-            if (hasFk)
-            {
-                w.WriteLine();
-            }
-        }
-
-        var hasPk = false;
-        foreach (
-            var classe in classes
-                .Distinct()
-                .Where(c => c.PrimaryKey.Count() > 1 || c.PrimaryKey.Any(p => Config.UseClassForAssociation(p)))
-                .OrderBy(c => c.NamePascal)
-        )
-        {
-            hasPk = true;
-            var expr = classe.PrimaryKey.Any(p => Config.UseClassForAssociation(p))
-                ? string.Join(", ", classe.PrimaryKey.Select(p => $"\"{p.PropertyNamePascal}\""))
-                : $"p => new {{ {string.Join(", ", classe.PrimaryKey.Select(p => $"p.{p.NamePascal}"))} }}";
-            w.WriteLine(2, $"modelBuilder.Entity<{GetClassName(w, classe, tag, contextNs)}>().HasKey({expr});");
-        }
-
-        if (hasPk)
         {
             w.WriteLine();
         }
@@ -575,175 +636,146 @@ public class DbContextGenerator(
                 || Config.PersistedReferencesResources && resourceProperties.Any()
             ) && Config.AvailableClasses.Any(c => c.Translation);
 
-        if (Config.UseEFMigrations)
-        {
-            var hasIndex = false;
-            foreach (
-                var idx in classes
-                    .Distinct()
-                    .OrderBy(c => c.NamePascal)
-                    .SelectMany(c =>
-                        c.Indexes.Where(idx =>
-                            idx.Properties.Count > 1
-                            || !(
-                                idx.Unique
-                                && Config
-                                    .GetProperties(c)
-                                    .Any(p => p.Association != null && p.Unique && p == idx.Properties.Single())
-                            )
+        var hasIndex = false;
+        foreach (
+            var idx in classes
+                .Distinct()
+                .OrderBy(c => c.NamePascal)
+                .SelectMany(c =>
+                    c.Indexes.Where(idx =>
+                        idx.Properties.Count > 1
+                        || !(
+                            idx.Unique
+                            && Config
+                                .GetProperties(c)
+                                .Any(p => p.Association != null && p.Unique && p == idx.Properties.Single())
                         )
                     )
-            )
+                )
+        )
+        {
+            hasIndex = true;
+            var expr =
+                idx.Properties.Any(p => Config.UseClassForAssociation(p))
+                    ? string.Join(", ", idx.Properties.Select(p => $"\"{p.PropertyNamePascal}\""))
+                : idx.Properties.Count == 1 ? $"p => p.{idx.Properties.Single().NamePascal}"
+                : $"p => new {{ {string.Join(", ", idx.Properties.Select(p => $"p.{p.NamePascal}"))} }}";
+            w.WriteLine(
+                2,
+                $"modelBuilder.Entity<{GetClassName(w, idx.Properties[0].Class, tag, contextNs)}>().HasIndex({expr}){(idx.Unique ? ".IsUnique()" : string.Empty)};"
+            );
+        }
+
+        if (hasIndex)
+        {
+            w.WriteLine();
+        }
+
+        var hasResourceIndex = false;
+
+        if (Config.PersistedReferencesResources && Config.AvailableClasses.Any(c => c.Translation))
+        {
+            foreach (var translationClass in classes.Where(c => c.Translation))
             {
-                hasIndex = true;
-                var expr =
-                    idx.Properties.Any(p => Config.UseClassForAssociation(p))
-                        ? string.Join(", ", idx.Properties.Select(p => $"\"{p.PropertyNamePascal}\""))
-                    : idx.Properties.Count == 1 ? $"p => p.{idx.Properties.Single().NamePascal}"
-                    : $"p => new {{ {string.Join(", ", idx.Properties.Select(p => $"p.{p.NamePascal}"))} }}";
+                hasResourceIndex = true;
                 w.WriteLine(
                     2,
-                    $"modelBuilder.Entity<{GetClassName(w, idx.Properties[0].Class, tag, contextNs)}>().HasIndex({expr}){(idx.Unique ? ".IsUnique()" : string.Empty)};"
+                    $"modelBuilder.Entity<{GetClassName(w, translationClass, tag, contextNs)}>().HasIndex(p => p.{translationClass.PrimaryKey.Single(p => p != translationClass.LocaleProperty).NamePascal});"
                 );
             }
 
-            if (hasIndex)
+            foreach (var fkProperty in resourceProperties)
             {
-                w.WriteLine();
-            }
-
-            var hasSp = false;
-            foreach (
-                var sp in classes
-                    .Distinct()
-                    .OrderBy(c => c.NamePascal)
-                    .SelectMany(c =>
-                        Config
-                            .GetProperties(c)
-                            .Where(p =>
-                                !p.AssociationMultiple && !p.IsReverseProperty && Config.UseClassForAssociation(p)
-                            )
-                    )
-            )
-            {
-                hasSp = true;
+                hasResourceIndex = true;
                 w.WriteLine(
                     2,
-                    $"modelBuilder.Entity<{GetClassName(w, sp.Class, tag, contextNs)}>().Property(\"{sp.PropertyNamePascal}\").HasColumnName(\"{Config.GetSqlName(sp, tag)}\");"
+                    $"modelBuilder.Entity<{GetClassName(w, fkProperty.Class, tag, contextNs)}>().HasIndex(p => p.{fkProperty.NamePascal});"
                 );
             }
+        }
 
-            if (hasSp)
+        if (hasResourceIndex)
+        {
+            w.WriteLine();
+        }
+
+        var hasData = false;
+        foreach (var classe in classes.Distinct().Where(c => c.Values.Count > 0).OrderBy(c => c.NamePascal))
+        {
+            hasData = true;
+
+            var hasClassAssociations = Config.GetProperties(classe).Any(p => Config.UseClassForAssociation(p));
+
+            w.Write(2, $"modelBuilder.Entity<{GetClassName(w, classe, tag, contextNs)}>().HasData(");
+            if (classe.Enum == EnumMode.Class && classe.Readonly && !hasClassAssociations)
             {
-                w.WriteLine();
+                w.Write($"{GetClassName(w, classe, tag, contextNs, classes)}.Values");
             }
-
-            var hasResourceIndex = false;
-
-            if (Config.PersistedReferencesResources && Config.AvailableClasses.Any(c => c.Translation))
+            else
             {
-                foreach (var translationClass in classes.Where(c => c.Translation))
+                foreach (var refValue in classe.Values)
                 {
-                    hasResourceIndex = true;
-                    w.WriteLine(
-                        2,
-                        $"modelBuilder.Entity<{GetClassName(w, translationClass, tag, contextNs)}>().HasIndex(p => p.{translationClass.PrimaryKey.Single(p => p != translationClass.LocaleProperty).NamePascal});"
+                    w.WriteLine();
+                    w.Write(
+                        $"            new {(hasClassAssociations ? string.Empty : $"{GetClassName(w, classe, tag, contextNs)} ")}{{"
                     );
-                }
 
-                foreach (var fkProperty in resourceProperties)
-                {
-                    hasResourceIndex = true;
-                    w.WriteLine(
-                        2,
-                        $"modelBuilder.Entity<{GetClassName(w, fkProperty.Class, tag, contextNs)}>().HasIndex(p => p.{fkProperty.NamePascal});"
-                    );
-                }
-            }
-
-            if (hasResourceIndex)
-            {
-                w.WriteLine();
-            }
-
-            var hasData = false;
-            foreach (var classe in classes.Distinct().Where(c => c.Values.Count > 0).OrderBy(c => c.NamePascal))
-            {
-                hasData = true;
-
-                var hasClassAssociations = Config.GetProperties(classe).Any(p => Config.UseClassForAssociation(p));
-
-                w.Write(2, $"modelBuilder.Entity<{GetClassName(w, classe, tag, contextNs)}>().HasData(");
-                if (classe.Enum == EnumMode.Class && classe.Readonly && !hasClassAssociations)
-                {
-                    w.Write($"{GetClassName(w, classe, tag, contextNs, classes)}.Values");
-                }
-                else
-                {
-                    foreach (var refValue in classe.Values)
+                    foreach (var refProp in refValue.Values.ToList())
                     {
-                        w.WriteLine();
-                        w.Write(
-                            $"            new {(hasClassAssociations ? string.Empty : $"{GetClassName(w, classe, tag, contextNs)} ")}{{"
-                        );
+                        var value = GetValue(refProp.Property, refProp.Value, tag, contextNs);
 
-                        foreach (var refProp in refValue.Values.ToList())
+                        w.AddUsings(Config.GetValueImports(refProp.Property, tag, refProp.Value));
+
+                        if (
+                            classe.Reference
+                            && refProp.Property == classe.DefaultProperty
+                            && Config.TranslateReferences == true
+                        )
                         {
-                            var value = GetValue(refProp.Property, refProp.Value, tag, contextNs);
-
-                            w.AddUsings(Config.GetValueImports(refProp.Property, tag, refProp.Value));
-
-                            if (
-                                classe.Reference
-                                && refProp.Property == classe.DefaultProperty
-                                && Config.TranslateReferences == true
-                            )
-                            {
-                                value = $"\"{refValue.ResourceKey}\"";
-                            }
-
-                            w.Write($" {refProp.Property.PropertyNamePascal} = {value}");
-                            if (refValue.Values.ToList().IndexOf(refProp) < refValue.Values.Count() - 1)
-                            {
-                                w.Write(",");
-                            }
+                            value = $"\"{refValue.ResourceKey}\"";
                         }
 
-                        w.Write(" }");
-
-                        if (classe.Values.IndexOf(refValue) < classe.Values.Count - 1)
+                        w.Write($" {refProp.Property.PropertyNamePascal} = {value}");
+                        if (refValue.Values.ToList().IndexOf(refProp) < refValue.Values.Count() - 1)
                         {
                             w.Write(",");
                         }
                     }
+
+                    w.Write(" }");
+
+                    if (classe.Values.IndexOf(refValue) < classe.Values.Count - 1)
+                    {
+                        w.Write(",");
+                    }
                 }
-
-                w.WriteLine(");");
             }
 
-            if (hasData)
-            {
-                w.WriteLine();
-            }
+            w.WriteLine(");");
+        }
 
-            if (Config.UseEFComments)
-            {
-                w.WriteLine(2, "AddComments(modelBuilder);");
-            }
+        if (hasData)
+        {
+            w.WriteLine();
+        }
 
-            if (hasResourcePartial)
+        if (Config.UseEFComments)
+        {
+            w.WriteLine(2, "AddComments(modelBuilder);");
+        }
+
+        if (hasResourcePartial)
+        {
+            foreach (var lang in translationStore.Translations.Keys)
             {
-                foreach (var lang in translationStore.Translations.Keys)
-                {
-                    w.WriteLine(2, $"Add{lang.ToPascalCase()}Resources(modelBuilder);");
-                }
+                w.WriteLine(2, $"Add{lang.ToPascalCase()}Resources(modelBuilder);");
             }
         }
 
         w.WriteLine(2, "OnModelCreatingPartial(modelBuilder);");
         w.WriteLine(1, "}");
 
-        if (Config.UseEFMigrations && Config.UseEFComments)
+        if (Config.UseEFComments)
         {
             w.WriteLine();
             w.WriteLine(1, "partial void AddComments(ModelBuilder modelBuilder);");

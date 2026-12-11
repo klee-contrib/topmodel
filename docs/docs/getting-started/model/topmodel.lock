@@ -5,17 +5,17 @@
 version: 5.1.0
 modules:
   jpa:
-    version: 5.0.0
-    hash: 23ef9d7f50e73414a2f5ed07fe1623a4
-  csharp:
-    version: 5.0.3
-    hash: e56dac12933168000b3b853d80e4efee
-  sql:
     version: 5.0.1
-    hash: e4c07cdbdb9a74d135745cd9e999c1c2
-  javascript:
+    hash: 0798194653dc06a1392528cf938b3433
+  csharp:
+    version: 5.0.4
+    hash: 3c6d2a1549915c0d0486edaf33d24869
+  sql:
     version: 5.0.2
-    hash: 1debc4f65e74d7fa7de8cc71a38e31eb
+    hash: e2ec41d676344b226ca75146d0c5d9cd
+  javascript:
+    version: 5.0.3
+    hash: b5b9d8bb523fea8cfdfe988ae2db3f66
 generatedFiles:
   - ./output/csharp/Hello World.Refs.Models/generated/TypeUtilisateur.cs
   - ./output/csharp/Hello World.Users.Models/Dto/generated/AdresseDto.cs

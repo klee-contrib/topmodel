@@ -4,6 +4,7 @@ using TopModel.Core.FileModel;
 using TopModel.Core.Model;
 using TopModel.Core.Model.Implementation;
 using TopModel.Generator.Core;
+using TopModel.Utils;
 using YamlDotNet.Serialization;
 
 namespace TopModel.Generator.Csharp;
@@ -68,6 +69,11 @@ public class CsharpConfig : GeneratorConfigBase
     public virtual string? DbContextPath { get; set; }
 
     /// <summary>
+    /// Désactive la génération des attributs de schéma dans les classes générées, et renseigne leur équivalent dans la configuration du DbContext (si configuré).
+    /// </summary>
+    public virtual bool NoSchemaAttributes { get; set; }
+
+    /// <summary>
     /// Nom du DbContext.
     /// </summary>
     public virtual string DbContextName { get; set; } = "{app}DbContext";
@@ -101,11 +107,6 @@ public class CsharpConfig : GeneratorConfigBase
     /// Nom des mappers. (La variable <c>{module}</c> aura toujours la transformation <c>flat</c> ajoutée).
     /// </summary>
     public virtual string MappersName { get; set; } = "{module}Mappers";
-
-    /// <summary>
-    /// Utilise les migrations EF pour créer/mettre à jour la base de données.
-    /// </summary>
-    public virtual bool UseEFMigrations { get; set; } = true;
 
     /// <summary>
     /// Nom du schéma de base de données à cibler. Si non renseigné, EF utilise le schéma par défaut du fournisseur (<c>dbo</c> pour SQL Server, <c>public</c> pour PostgreSQL).
@@ -162,7 +163,7 @@ public class CsharpConfig : GeneratorConfigBase
     public virtual AnnotationConstraint MapperLocationPriority { get; set; } = AnnotationConstraint.Persisted;
 
     /// <summary>
-    /// Annote les tables et les colonnes générées par EF avec les commentaires du modèle (nécessite <c>useEFMigrations</c>).
+    /// Annote les tables et les colonnes générées par EF avec les commentaires du modèle.
     /// </summary>
     public virtual bool UseEFComments { get; set; }
 
@@ -282,6 +283,17 @@ public class CsharpConfig : GeneratorConfigBase
     public virtual string GetClassFileName(Class classe, string tag)
     {
         return Path.Combine(OutputDirectory, GetModelPath(classe, tag), "generated", GetTypeName(classe) + ".cs");
+    }
+
+    public string GetClassPropertyType(IProperty property, string tag)
+    {
+        return GetType(
+            property,
+            tag,
+            nonNullable: property.Class.DiscriminatorProperty == property
+                || property.AssociationMultiple && UseClassForAssociation(property)
+                || property.Required && (RequiredNonNullable(tag) || property.Composition != null)
+        );
     }
 
     public virtual string GetCollector(Domain domain, string tag)
@@ -637,6 +649,71 @@ public class CsharpConfig : GeneratorConfigBase
         }
 
         return $"{(classe.Type == ClassType.Interface ? "I" : string.Empty)}{classe.NamePascal}";
+    }
+
+    public virtual bool HasColumnAnnotation(IProperty property, ISet<string> duplicateColumns, string tag)
+    {
+        return property.PersistentClass != null
+            && (property.PersistentClass == property.Class || !NoColumnOnAlias && property.DomainChain.Count() == 1)
+            && AvailableClasses.Contains(property.PersistentClass)
+            && !NoPersistence(tag)
+            && !duplicateColumns.Contains(property.SqlName)
+            && !property.AssociationMultiple
+            && property.Composition == null
+            && !UseClassForAssociation(property)
+            && !GetAnnotations(property, tag).Any(a => a.Annotation.TrimStart('[').StartsWith("Column"));
+    }
+
+    public virtual bool HasDatabaseGeneratedNoneAnnotation(IProperty property, string type)
+    {
+        return HasKeyAnnotation(property, type)
+            && DbContextPath != null
+            && (type == "int" || type == "int?" || type == "Guid" || type == "Guid?")
+            && property.GeneratedValue == null
+            && property.Association == null;
+    }
+
+    public virtual bool HasKeyAnnotation(IProperty property, string tag)
+    {
+        return IsPersistent(property.Class, tag)
+            && property.PrimaryKey
+            && property.Class.PrimaryKey.Count() == 1
+            && !UseClassForAssociation(property);
+    }
+
+    public virtual bool HasNotMappedAnnotation(IProperty property, string tag)
+    {
+        return IsPersistent(property.Class, tag) && property.AssociationMultiple && !UseClassForAssociation(property);
+    }
+
+    public virtual bool HasRequiredAnnotation(IProperty property, string tag)
+    {
+        return property.Class.DiscriminatorProperty != property
+            && !RequiredNonNullable(tag)
+            && (
+                property.Required && !property.PrimaryKey && !property.AssociationMultiple
+                || property.PrimaryKey && property.Class.PrimaryKey.Count() > 1
+            );
+    }
+
+    public virtual bool HasStringLengthAnnotation(IProperty property, string type)
+    {
+        return type.TrimEnd('?') == "string" && property.Domain.Length != null;
+    }
+
+    public virtual bool HasTableAnnotation(Class classe, string tag, out string? schema)
+    {
+        var hasAnnotation =
+            IsPersistent(classe, tag)
+            && (classe.InheritanceStrategy != InheritanceStrategy.DistinctTables || classe.Type == ClassType.Regular)
+            && classe.Extends?.InheritanceStrategy != InheritanceStrategy.SingleTable;
+
+        schema =
+            string.IsNullOrEmpty(DbSchema) || !hasAnnotation
+                ? null
+                : ResolveVariables(DbSchema, tag, module: classe.Namespace.Module.ToSnakeCase());
+
+        return hasAnnotation;
     }
 
     public override bool IsPersistent(Class classe, string tag)

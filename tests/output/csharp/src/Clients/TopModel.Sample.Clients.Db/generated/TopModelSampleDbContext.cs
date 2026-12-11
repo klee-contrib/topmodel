@@ -188,14 +188,6 @@ public partial class TopModelSampleDbContext(DbContextOptions<TopModelSampleDbCo
     {
         base.OnModelCreating(modelBuilder);
 
-        modelBuilder.Entity<CategoriePlat>().Property(p => p.Code).HasConversion<string>().HasMaxLength(10);
-        modelBuilder.Entity<CategoriePlatRegion>().Property(p => p.RegionCode).HasConversion<string>().HasMaxLength(10);
-        modelBuilder.Entity<CategoriePlatRegion>().Property("CategoriePlatCode").HasMaxLength(10);
-        modelBuilder.Entity<Departement>().Property(p => p.RegionCode).HasConversion<string>().HasMaxLength(10);
-        modelBuilder.Entity<Facture>().Property(p => p.TypeFactureCode).HasConversion<string>().HasMaxLength(10);
-        modelBuilder.Entity<Plat>().Property("CategoriePlatCode").HasMaxLength(10);
-        modelBuilder.Entity<Region>().Property(p => p.Code).HasConversion<string>().HasMaxLength(10);
-
         modelBuilder.Entity<AvisClient>().HasOne(p => p.Client).WithMany(p => p.AvisClients).OnDelete(DeleteBehavior.Restrict);
         modelBuilder.Entity<AvisClient>().HasOne(p => p.Restaurant).WithMany(p => p.AvisClients).OnDelete(DeleteBehavior.Restrict);
         modelBuilder.Entity<CategoriePlatRegion>().HasOne<Region>().WithMany().HasForeignKey(p => p.RegionCode).OnDelete(DeleteBehavior.Restrict);
@@ -231,6 +223,36 @@ public partial class TopModelSampleDbContext(DbContextOptions<TopModelSampleDbCo
         modelBuilder.Entity<Paiement>().HasKey("FactureId", "SwileCardId");
         modelBuilder.Entity<Promotion>().HasKey("PlatId");
         modelBuilder.Entity<Translation>().HasKey(p => new { p.ResourceKey, p.Lang });
+
+        modelBuilder.Entity<AvisClient>().Property("ClientId").HasColumnName("per_id");
+        modelBuilder.Entity<AvisClient>().Property("RestaurantId").HasColumnName("lie_id");
+        modelBuilder.Entity<CategoriePlat>().Property(p => p.Code).HasConversion<string>().HasMaxLength(10);
+        modelBuilder.Entity<CategoriePlatRegion>().Property(p => p.RegionCode).HasConversion<string>().HasMaxLength(10);
+        modelBuilder.Entity<CategoriePlatRegion>().Property("CategoriePlatCode").HasColumnName("cat_code").HasMaxLength(10);
+        modelBuilder.Entity<Commande>().Property("ClientId").HasColumnName("per_id");
+        modelBuilder.Entity<Commande>().Property("ReservationId").HasColumnName("rev_id");
+        modelBuilder.Entity<Commande>().Property("StatutCommande").HasColumnName("stc_code");
+        modelBuilder.Entity<Commande>().Property("AvisClientId").HasColumnName("avi_id");
+        modelBuilder.Entity<CommandeHistorique>().Property("StatutCommande").HasColumnName("stc_code");
+        modelBuilder.Entity<Departement>().Property(p => p.RegionCode).HasConversion<string>().HasMaxLength(10);
+        modelBuilder.Entity<Employe>().Property("RestaurantId").HasColumnName("lie_id");
+        modelBuilder.Entity<Facture>().Property("CommandeId").HasColumnName("com_id");
+        modelBuilder.Entity<Facture>().Property(p => p.TypeFactureCode).HasConversion<string>().HasMaxLength(10);
+        modelBuilder.Entity<LigneCommande>().Property("CommandeId").HasColumnName("com_id");
+        modelBuilder.Entity<LigneCommande>().Property("PlatId").HasColumnName("pla_id");
+        modelBuilder.Entity<Menu>().Property("RestaurantId").HasColumnName("lie_id");
+        modelBuilder.Entity<MenuPlat>().Property("MenuId").HasColumnName("men_id");
+        modelBuilder.Entity<MenuPlat>().Property("PlatId").HasColumnName("pla_id");
+        modelBuilder.Entity<Paiement>().Property("FactureId").HasColumnName("id");
+        modelBuilder.Entity<Plat>().Property("CategoriePlatCode").HasColumnName("cat_code").HasMaxLength(10);
+        modelBuilder.Entity<Plat>().Property("RestaurantId").HasColumnName("lie_id");
+        modelBuilder.Entity<Plat>().Property("RestaurantIdCreateur").HasColumnName("lie_id_createur");
+        modelBuilder.Entity<Promotion>().Property("PlatId").HasColumnName("pla_id");
+        modelBuilder.Entity<Promotion>().Property("RestaurantId").HasColumnName("lie_id");
+        modelBuilder.Entity<Region>().Property(p => p.Code).HasConversion<string>().HasMaxLength(10);
+        modelBuilder.Entity<Reservation>().Property("ClientId").HasColumnName("per_id");
+        modelBuilder.Entity<Reservation>().Property("RestaurantId").HasColumnName("lie_id");
+        modelBuilder.Entity<Vaisselle>().Property("RestaurantId").HasColumnName("lie_id");
 
         modelBuilder.Entity<Commande>().Property(p => p.Id).UseIdentityColumn(2, 2);
         modelBuilder.Entity<LigneCommande>().Property(p => p.Id).UseIdentityColumn(2, 2);
@@ -268,31 +290,6 @@ public partial class TopModelSampleDbContext(DbContextOptions<TopModelSampleDbCo
         modelBuilder.Entity<Prestataire>().HasIndex(p => p.Telephone);
         modelBuilder.Entity<Reservation>().HasIndex(p => new { p.TableId, p.DateReservation }).IsUnique();
         modelBuilder.Entity<Table>().HasIndex(p => new { p.RestaurantId, p.Numero }).IsUnique();
-
-        modelBuilder.Entity<AvisClient>().Property("ClientId").HasColumnName("per_id");
-        modelBuilder.Entity<AvisClient>().Property("RestaurantId").HasColumnName("lie_id");
-        modelBuilder.Entity<CategoriePlatRegion>().Property("CategoriePlatCode").HasColumnName("cat_code");
-        modelBuilder.Entity<Commande>().Property("ClientId").HasColumnName("per_id");
-        modelBuilder.Entity<Commande>().Property("ReservationId").HasColumnName("rev_id");
-        modelBuilder.Entity<Commande>().Property("StatutCommande").HasColumnName("stc_code");
-        modelBuilder.Entity<Commande>().Property("AvisClientId").HasColumnName("avi_id");
-        modelBuilder.Entity<CommandeHistorique>().Property("StatutCommande").HasColumnName("stc_code");
-        modelBuilder.Entity<Employe>().Property("RestaurantId").HasColumnName("lie_id");
-        modelBuilder.Entity<Facture>().Property("CommandeId").HasColumnName("com_id");
-        modelBuilder.Entity<LigneCommande>().Property("CommandeId").HasColumnName("com_id");
-        modelBuilder.Entity<LigneCommande>().Property("PlatId").HasColumnName("pla_id");
-        modelBuilder.Entity<Menu>().Property("RestaurantId").HasColumnName("lie_id");
-        modelBuilder.Entity<MenuPlat>().Property("MenuId").HasColumnName("men_id");
-        modelBuilder.Entity<MenuPlat>().Property("PlatId").HasColumnName("pla_id");
-        modelBuilder.Entity<Paiement>().Property("FactureId").HasColumnName("id");
-        modelBuilder.Entity<Plat>().Property("CategoriePlatCode").HasColumnName("cat_code");
-        modelBuilder.Entity<Plat>().Property("RestaurantId").HasColumnName("lie_id");
-        modelBuilder.Entity<Plat>().Property("RestaurantIdCreateur").HasColumnName("lie_id_createur");
-        modelBuilder.Entity<Promotion>().Property("PlatId").HasColumnName("pla_id");
-        modelBuilder.Entity<Promotion>().Property("RestaurantId").HasColumnName("lie_id");
-        modelBuilder.Entity<Reservation>().Property("ClientId").HasColumnName("per_id");
-        modelBuilder.Entity<Reservation>().Property("RestaurantId").HasColumnName("lie_id");
-        modelBuilder.Entity<Vaisselle>().Property("RestaurantId").HasColumnName("lie_id");
 
         modelBuilder.Entity<Translation>().HasIndex(p => p.ResourceKey);
         modelBuilder.Entity<CategoriePlat>().HasIndex(p => p.Libelle);

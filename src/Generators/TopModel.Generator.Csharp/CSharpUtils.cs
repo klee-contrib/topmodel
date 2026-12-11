@@ -90,37 +90,42 @@ public static class CSharpUtils
         "while",
     ];
 
-    public static CSharpWriter OpenCSharpWriter(
-        this GeneratorBase<CsharpConfig> generator,
-        string fileName,
-        FileWriterOptions? options = null
-    )
+    extension(string path)
     {
-        return new CSharpWriter(generator.OpenFileWriter(fileName, options ?? new()));
-    }
-
-    public static string ToFilePath(this string path)
-    {
-        return path.TrimEnd('.').Replace(':', Path.DirectorySeparatorChar);
-    }
-
-    public static string ToNamespace(this string path)
-    {
-        return path.Split(':')[^1].Replace('/', '.').Replace('\\', '.').Replace("..", ".").Trim('.');
-    }
-
-    /// <summary>
-    /// Ajoute un verbatim (@) au cas où le nom soit réservé en C#.
-    /// </summary>
-    /// <param name="name">Nom.</param>
-    /// <returns>Nom avec un verbatim (si besoin).</returns>
-    public static string Verbatim(this string name)
-    {
-        if (_reservedKeywords.Contains(name))
+        public string ToFilePath()
         {
-            return $"@{name}";
+            return path.TrimEnd('.').Replace(':', Path.DirectorySeparatorChar);
         }
 
-        return name;
+        public string ToNamespace()
+        {
+            return path.Split(':')[^1].Replace('/', '.').Replace('\\', '.').Replace("..", ".").Trim('.');
+        }
+    }
+
+    extension(string name)
+    {
+        /// <summary>
+        /// Ajoute un verbatim (@) au cas où le nom soit réservé en C#.
+        /// </summary>
+        /// <param name="name">Nom.</param>
+        /// <returns>Nom avec un verbatim (si besoin).</returns>
+        public string Verbatim()
+        {
+            if (_reservedKeywords.Contains(name))
+            {
+                return $"@{name}";
+            }
+
+            return name;
+        }
+    }
+
+    extension(GeneratorBase<CsharpConfig> generator)
+    {
+        public CSharpWriter OpenCSharpWriter(string fileName, FileWriterOptions? options = null)
+        {
+            return new CSharpWriter(generator.OpenFileWriter(fileName, options ?? new()));
+        }
     }
 }
