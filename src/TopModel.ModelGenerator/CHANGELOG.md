@@ -1,5 +1,9 @@
 # TopModel.ModelGenerator (`tmdgen`)
 
+## 5.0.1
+
+- [`2aeb51e`](https://github.com/klee-contrib/topmodel/commit/2aeb51ec8c8620011b6a02f616ae7add2a3d3eba) - [tmdgen] Gestion allof + $ref unique pour les compositions
+
 ## 5.0.0
 
 - Comme `modgen`, `tmdgen` nécessite désormais .NET 11 pour s'exécuter.
