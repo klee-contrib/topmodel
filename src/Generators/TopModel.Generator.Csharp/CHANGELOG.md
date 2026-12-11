@@ -1,5 +1,13 @@
 # Changelog C#
 
+## 5.1.0
+
+- [`ba5a50d`](https://github.com/klee-contrib/topmodel/commit/ba5a50d5d2dcc4bf55fe23378a40cee3ae0b7158) - [C#] `noSchemaAttributes` et retrait de `useEFMigrations`
+
+  **impacts** :
+  - Les configurations de propriétés dans le DbContext généré ont été regroupées au même endroit (après les FK et les PK)
+  - Si vous utilisez `useEFMigrations: false` (qui n'était plus la valeur par défaut depuis longtemps), vous aurez donc du code généré en plus dans le DbContext (avec l'évol précédente, il était devenu trop compliqué de distinguer ce qui n'était utilisé que pour les migrations).
+
 ## 5.0.4
 
 Résolution breaking changes sur les values héritées de TopModel 5.1
