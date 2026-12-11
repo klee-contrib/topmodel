@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Version>5.0.0</Version>
+    <Description>Générateur de spécification OpenAPI pour TopModel</Description>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.OpenApi.YamlReader" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\TopModel.Generator.Core\TopModel.Generator.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="*.config*.json">
+      <Pack>true</Pack>
+      <PackagePath>contentFiles</PackagePath>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+</Project>

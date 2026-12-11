@@ -9,6 +9,7 @@
     <Project Path="Generators/TopModel.Generator.Documentation/TopModel.Generator.Documentation.csproj" />
     <Project Path="Generators/TopModel.Generator.Javascript/TopModel.Generator.Javascript.csproj" />
     <Project Path="Generators/TopModel.Generator.Jpa/TopModel.Generator.Jpa.csproj" />
+    <Project Path="Generators/TopModel.Generator.OpenApi/TopModel.Generator.OpenApi.csproj" />
     <Project Path="Generators/TopModel.Generator.Sql/TopModel.Generator.Sql.csproj" />
     <Project Path="Generators/TopModel.Generator.Translation/TopModel.Generator.Translation.csproj" />
   </Folder>
