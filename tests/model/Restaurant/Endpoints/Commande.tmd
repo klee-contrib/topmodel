@@ -174,9 +174,8 @@ endpoint:
   description: Exporte les commandes au format CSV
 
   annotations:
-    - Authenticated
     - RoleRequired:
-        role: ADMIN
+        roles: ADMIN
 
   params:
     - alias:

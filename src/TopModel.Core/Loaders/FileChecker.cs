@@ -14,6 +14,8 @@ public class FileChecker()
         "schema.config.json",
         new StringListTypeConverter(),
         new LocatedStringTypeConverter(),
+        new ParameterValueLocationTypeConverter(),
+        new TemplateParameterTypeConverter(),
         new ReferenceTypeConverter()
     )
 {

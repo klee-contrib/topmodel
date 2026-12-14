@@ -20,9 +20,8 @@ endpoint:
   description: Crée un menu avec ses plats
 
   annotations:
-    - Authenticated
     - RoleRequired:
-        role: MANAGER
+        roles: [ADMIN, MANAGER]
 
   params:
     - composition: MenuWrite

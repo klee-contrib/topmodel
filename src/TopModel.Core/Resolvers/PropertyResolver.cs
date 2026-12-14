@@ -42,7 +42,10 @@ internal class PropertyResolver(
 
                     rp.Domain = new(
                         domain,
-                        rp.DomainReference.ParameterReferences.ToDictionary(pr => pr.Key.Value, pr => pr.Value.Value)
+                        rp.DomainReference.ParameterReferences.ToDictionary(
+                            pr => pr.Key.Value,
+                            pr => ParameterValue.FromLocation(pr.Value)
+                        )
                     );
                     break;
 
@@ -108,7 +111,7 @@ internal class PropertyResolver(
                             cpDomain,
                             cp.DomainReference.ParameterReferences.ToDictionary(
                                 pr => pr.Key.Value,
-                                pr => pr.Value.Value
+                                pr => ParameterValue.FromLocation(pr.Value)
                             )
                         );
                     }
@@ -138,7 +141,7 @@ internal class PropertyResolver(
                             aliasDomain,
                             alp.DomainReference.ParameterReferences.ToDictionary(
                                 pr => pr.Key.Value,
-                                pr => pr.Value.Value
+                                pr => ParameterValue.FromLocation(pr.Value)
                             )
                         );
                     }

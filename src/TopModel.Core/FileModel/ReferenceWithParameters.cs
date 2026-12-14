@@ -7,6 +7,6 @@ public abstract class ReferenceWithParameters : Reference
     private protected ReferenceWithParameters(Scalar scalar)
         : base(scalar) { }
 
-    public IDictionary<ParameterReference, StringWithVariables> ParameterReferences { get; internal set; } =
-        new Dictionary<ParameterReference, StringWithVariables>();
+    public IDictionary<ParameterReference, ParameterValueLocation> ParameterReferences { get; internal set; } =
+        new Dictionary<ParameterReference, ParameterValueLocation>();
 }

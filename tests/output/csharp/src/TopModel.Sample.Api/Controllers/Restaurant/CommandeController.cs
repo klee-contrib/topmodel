@@ -67,7 +67,6 @@ public class CommandeController : Controller
     /// <param name="ct">CancellationToken (HttpContext.RequestAborted).</param>
     /// <returns>Fichier CSV des commandes</returns>
     [Produces("application/octet-stream")]
-    [Authorize]
     [Authorize(Roles = "ADMIN")]
     [HttpGet("api/restaurants/commandes/export")]
     public async Task<byte[]?> ExportCommandes([Required] DateTime? dateDebut, [Required] DateTime? dateFin, CancellationToken ct = default)

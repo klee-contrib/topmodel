@@ -64,7 +64,7 @@ public class PropertyLoader(FileChecker fileChecker)
                                         var annotation = new AnnotationReference(prop)
                                         {
                                             ParameterReferences = fileChecker.Deserialize<
-                                                Dictionary<ParameterReference, StringWithVariables>
+                                                Dictionary<ParameterReference, ParameterValueLocation>
                                             >(parser),
                                         };
 
@@ -188,7 +188,10 @@ public class PropertyLoader(FileChecker fileChecker)
                                                             var annotation = new AnnotationReference(prop)
                                                             {
                                                                 ParameterReferences = fileChecker.Deserialize<
-                                                                    Dictionary<ParameterReference, StringWithVariables>
+                                                                    Dictionary<
+                                                                        ParameterReference,
+                                                                        ParameterValueLocation
+                                                                    >
                                                                 >(parser),
                                                             };
 
@@ -239,7 +242,7 @@ public class PropertyLoader(FileChecker fileChecker)
                                         var annotation = new AnnotationReference(prop)
                                         {
                                             ParameterReferences = fileChecker.Deserialize<
-                                                Dictionary<ParameterReference, StringWithVariables>
+                                                Dictionary<ParameterReference, ParameterValueLocation>
                                             >(parser),
                                         };
 
@@ -339,7 +342,7 @@ public class PropertyLoader(FileChecker fileChecker)
                                         var annotation = new AnnotationReference(prop)
                                         {
                                             ParameterReferences = fileChecker.Deserialize<
-                                                Dictionary<ParameterReference, StringWithVariables>
+                                                Dictionary<ParameterReference, ParameterValueLocation>
                                             >(parser),
                                         };
 
@@ -524,7 +527,7 @@ public class PropertyLoader(FileChecker fileChecker)
                                         var annotation = new AnnotationReference(prop)
                                         {
                                             ParameterReferences = fileChecker.Deserialize<
-                                                Dictionary<ParameterReference, StringWithVariables>
+                                                Dictionary<ParameterReference, ParameterValueLocation>
                                             >(parser),
                                         };
 

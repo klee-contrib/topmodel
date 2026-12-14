@@ -13,7 +13,7 @@ public static class LoaderUtils
         if (parser.Current is MappingStart)
         {
             Scalar? name = null;
-            var parameters = new Dictionary<ParameterReference, StringWithVariables>();
+            var parameters = new Dictionary<ParameterReference, ParameterValueLocation>();
             parser.ConsumeMapping(prop =>
             {
                 switch (prop.Value)
@@ -22,7 +22,7 @@ public static class LoaderUtils
                         name = parser.Consume<Scalar>();
                         break;
                     case "parameters":
-                        parameters = fileChecker.Deserialize<Dictionary<ParameterReference, StringWithVariables>>(
+                        parameters = fileChecker.Deserialize<Dictionary<ParameterReference, ParameterValueLocation>>(
                             parser
                         );
                         break;

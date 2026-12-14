@@ -22,7 +22,7 @@ public abstract class AbstractFileChecker<TConfig>
 
         var deserializerBuilder = new DeserializerBuilder()
             .WithNamingConvention(CamelCaseNamingConvention.Instance)
-            .WithNodeTypeResolver(new InferTypeFromValueResolver())
+            .WithNodeTypeResolver(new InferTypeFromValueResolver(typeConverters))
             .IgnoreUnmatchedProperties();
 
         foreach (var typeConverter in typeConverters)

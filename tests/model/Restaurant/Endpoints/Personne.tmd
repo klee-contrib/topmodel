@@ -203,9 +203,8 @@ endpoint:
     - WithToken
 
   annotations:
-    - Authenticated
     - RoleRequired:
-        role: ADMIN
+        roles: ADMIN
 
   params:
     - composition: EmployeWrite

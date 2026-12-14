@@ -30,8 +30,7 @@ public class MenuController : Controller
     /// <param name="regCodeOrigine">Code de la région.</param>
     /// <param name="ct">CancellationToken (HttpContext.RequestAborted).</param>
     /// <returns>Menu créé avec ses plats</returns>
-    [Authorize]
-    [Authorize(Roles = "MANAGER")]
+    [Authorize(Roles = "ADMIN,MANAGER")]
     [HttpPost("api/restaurants/menus")]
     public async Task<MenuRead> CreateMenu([FromForm] MenuWrite menu, [FromForm][Required] Region.Codes? regCodeOrigine, CancellationToken ct = default)
     {

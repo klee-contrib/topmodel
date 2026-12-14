@@ -15,5 +15,6 @@ public partial record ClientItem : PersonneItem
     /// Nom complet du client (calculé).
     /// </summary>
     [StringLength(100)]
+    [Display(Name = "Nom,Prenom")]
     public string? NomComplet { get; init; }
 }

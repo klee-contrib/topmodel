@@ -45,7 +45,7 @@ public class DecoratorLoader(FileChecker fileChecker, PropertyLoader propertyLoa
                                 var decoratorRef = new DecoratorReference(prop)
                                 {
                                     ParameterReferences = fileChecker.Deserialize<
-                                        Dictionary<ParameterReference, StringWithVariables>
+                                        Dictionary<ParameterReference, ParameterValueLocation>
                                     >(parser),
                                 };
 
@@ -68,7 +68,7 @@ public class DecoratorLoader(FileChecker fileChecker, PropertyLoader propertyLoa
                                 var annotation = new AnnotationReference(prop)
                                 {
                                     ParameterReferences = fileChecker.Deserialize<
-                                        Dictionary<ParameterReference, StringWithVariables>
+                                        Dictionary<ParameterReference, ParameterValueLocation>
                                     >(parser),
                                 };
 
@@ -97,7 +97,7 @@ public class DecoratorLoader(FileChecker fileChecker, PropertyLoader propertyLoa
                                 var annotation = new AnnotationReference(prop)
                                 {
                                     ParameterReferences = fileChecker.Deserialize<
-                                        Dictionary<ParameterReference, StringWithVariables>
+                                        Dictionary<ParameterReference, ParameterValueLocation>
                                     >(parser),
                                 };
 

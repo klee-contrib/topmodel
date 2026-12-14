@@ -4,11 +4,17 @@ using YamlDotNet.Serialization;
 
 namespace TopModel.Utils;
 
-public class InferTypeFromValueResolver : INodeTypeResolver
+public class InferTypeFromValueResolver(IEnumerable<IYamlTypeConverter> typeConverters) : INodeTypeResolver
 {
     /// <inheritdoc cref="INodeTypeResolver.Resolve" />
     public bool Resolve(NodeEvent? nodeEvent, ref Type currentType)
     {
+        var expectedType = currentType;
+        if (typeConverters.Any(converter => converter.Accepts(expectedType)))
+        {
+            return false;
+        }
+
         if (nodeEvent is Scalar scalar)
         {
             if (bool.TryParse(scalar.Value, out var _))

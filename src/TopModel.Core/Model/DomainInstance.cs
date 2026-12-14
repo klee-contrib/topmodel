@@ -2,7 +2,8 @@
 
 namespace TopModel.Core.Model;
 
-public record DomainInstance(Domain Domain, IDictionary<string, string> Parameters) : ParametersInstance(Parameters)
+public record DomainInstance(Domain Domain, IDictionary<string, ParameterValue> Parameters)
+    : ParametersInstance(Parameters)
 {
     public string Name => Domain.Name;
 

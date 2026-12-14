@@ -8,8 +8,8 @@ modules:
     version: 5.0.1
     hash: 0798194653dc06a1392528cf938b3433
   csharp:
-    version: 5.0.4
-    hash: 3c6d2a1549915c0d0486edaf33d24869
+    version: 5.1.0
+    hash: 83234bdf19c0d0c469a21d4b1c354643
   sql:
     version: 5.0.2
     hash: e2ec41d676344b226ca75146d0c5d9cd

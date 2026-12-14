@@ -83,16 +83,28 @@ annotation:
   target:
     - server-endpoint
   parameters:
-    - name: role
-      comment: Nom du rôle requis
+    - name: roles
+      comment: Noms des rôles requis
       required: true
 
   java:
-    - text: 'PreAuthorize("hasRole(''{role}'')")'
+    - text: 'PreAuthorize("hasAnyRole({roles:squote})")'
       imports:
         - org.springframework.security.access.prepost.PreAuthorize
 
   csharp:
-    - text: 'Authorize(Roles = "{role}")'
+    - text: 'Authorize(Roles = "{roles:trim}")'
       imports:
         - Microsoft.AspNetCore.Authorization
+---
+annotation:
+  name: Display
+  description: Marque une propriété avec un affichage spécifique
+  parameters:
+    - name: Name
+      comment: Nom à afficher
+      required: true
+  csharp:
+    - text: Display(Name = "{Name[0]},{Name[1]}")
+      imports:
+        - System.ComponentModel.DataAnnotations

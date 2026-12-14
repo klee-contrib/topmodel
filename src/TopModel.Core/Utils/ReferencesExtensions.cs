@@ -220,13 +220,11 @@ public static class ReferencesExtensions
         {
             return modelStore
                 .VariableContainers.SelectMany(vc =>
-                    vc.Variables.Values.Where(v => v.TemplateParameter == parameter)
+                    vc.Variables.Where(v => v.Value.TemplateParameter == parameter)
                         .Select(v =>
                             (
-                                Reference: vc.VariableReferences.FirstOrDefault(vr =>
-                                    vr.Value == v.TemplateParameter!.Name
-                                )!,
-                                File: v.ModelFile
+                                Reference: vc.VariableReferences.FirstOrDefault(vr => vr.Value == v.Key)!,
+                                File: v.Value.ModelFile
                             )
                         )
                 )

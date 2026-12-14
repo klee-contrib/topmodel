@@ -19,9 +19,15 @@ class:
     - name: Nom
       domain: DO_LIBELLE
       comment: Nom de l'employé
+      annotations:
+        - Display:
+            Name: Nom
     - name: Prenom
       domain: DO_LIBELLE
       comment: Prénom de l'employé
+      annotations:
+        - Display:
+            Name: ["", Prenom]
 ---
 class:
   name: EmployeItem
@@ -81,6 +87,9 @@ class:
       domain: DO_LIBELLE
       readonly: true
       comment: Nom complet du client (calculé)
+      annotations:
+        - Display:
+            Name: [Nom, Prenom]
 
   mappers:
     from:

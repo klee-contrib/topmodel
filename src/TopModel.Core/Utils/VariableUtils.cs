@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics.CodeAnalysis;
+using System.Text.RegularExpressions;
 using TopModel.Core.Model;
 using TopModel.Utils;
 
@@ -60,6 +61,9 @@ internal static class VariableUtils
         "pascal",
         "snake",
         "upper",
+        "dquote",
+        "squote",
+        "trim",
         "flat",
         "path",
         "head",
@@ -99,9 +103,9 @@ internal static class VariableUtils
                     .TryGetPropertyVariable(config, templateParameters, out variable);
             }
 
-            if (templateParameters.Any(tp => tp.Name == input))
+            if (TryGetParameter(input, templateParameters, out var parameter))
             {
-                variable = new Variable { TemplateParameter = templateParameters.First(tp => tp.Name == input) };
+                variable = new Variable { TemplateParameter = parameter };
                 return true;
             }
 
@@ -183,9 +187,9 @@ internal static class VariableUtils
                     .TryGetPropertyVariable(config, templateParameters, out variable);
             }
 
-            if (templateParameters.Any(tp => tp.Name == input))
+            if (TryGetParameter(input, templateParameters, out var parameter))
             {
-                variable = new Variable { TemplateParameter = templateParameters.First(tp => tp.Name == input) };
+                variable = new Variable { TemplateParameter = parameter };
                 return true;
             }
 
@@ -254,9 +258,9 @@ internal static class VariableUtils
                 return input["composition.".Length..].TryGetClassVariable(config, templateParameters, out variable);
             }
 
-            if (templateParameters.Any(tp => tp.Name == input))
+            if (TryGetParameter(input, templateParameters, out var parameter))
             {
-                variable = new Variable { TemplateParameter = templateParameters.First(tp => tp.Name == input) };
+                variable = new Variable { TemplateParameter = parameter };
                 return true;
             }
 
@@ -281,5 +285,16 @@ internal static class VariableUtils
             variable = null;
             return false;
         }
+    }
+
+    private static bool TryGetParameter(
+        string input,
+        IList<TemplateParameter> parameters,
+        [MaybeNullWhen(false)] out TemplateParameter? parameter
+    )
+    {
+        parameter = parameters.FirstOrDefault(p => p.Name == input)
+            ?? parameters.FirstOrDefault(p => Regex.IsMatch(input, $@"^{Regex.Escape(p.Name.Value)}\[[0-9]+\]$"));
+        return parameter != null;
     }
 }

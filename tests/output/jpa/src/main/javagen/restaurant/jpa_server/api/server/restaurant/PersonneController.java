@@ -57,7 +57,7 @@ public interface PersonneController {
 	 * @return Employé créé.
 	 */
 	@PostMapping(path = "employes")
-	@PreAuthorize("isAuthenticated()")
+	@PreAuthorize("hasAnyRole('ADMIN')")
 	@Operation(description = "Ajoute un employé (nécessite le rôle ADMIN)")
 	EmployeRead addEmploye(@io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Employé à créer") @RequestBody @Valid EmployeWrite employe, @Parameter(description = "Token") @RequestParam(value = "token", required = false) String token);
 
