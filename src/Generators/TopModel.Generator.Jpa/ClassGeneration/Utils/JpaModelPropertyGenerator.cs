@@ -141,6 +141,24 @@ public class JpaModelPropertyGenerator(JpaConfig config, IDictionary<string, str
         }
     }
 
+    public virtual IEnumerable<JavaAnnotation> GetEnumAnnotations(IProperty property)
+    {
+        if (!ShouldWriteEnumAnnotation(property))
+        {
+            yield break;
+        }
+
+        yield return EnumAnnotation;
+
+        if (IsPostgresEnum(property))
+        {
+            yield return new JavaAnnotation(
+                "JdbcTypeCode",
+                imports: "org.hibernate.annotations.JdbcTypeCode"
+            ).AddAttribute("value", "SqlTypes.NAMED_ENUM", "org.hibernate.type.SqlTypes");
+        }
+    }
+
     public virtual JavaField GetField(IProperty property, string tag)
     {
         var javaField = new JavaField(
@@ -281,36 +299,6 @@ public class JpaModelPropertyGenerator(JpaConfig config, IDictionary<string, str
         return property is { EnumProperty: IProperty ep }
             && property.Class.IsPersistent
             && Config.AvailableClasses.Contains(ep.Class);
-    }
-
-    public virtual IEnumerable<JavaAnnotation> GetEnumAnnotations(IProperty property)
-    {
-        if (!ShouldWriteEnumAnnotation(property))
-        {
-            yield break;
-        }
-
-        yield return EnumAnnotation;
-
-        if (IsPostgresEnum(property))
-        {
-            yield return new JavaAnnotation(
-                "JdbcTypeCode",
-                imports: "org.hibernate.annotations.JdbcTypeCode"
-            ).AddAttribute("value", "SqlTypes.NAMED_ENUM", "org.hibernate.type.SqlTypes");
-        }
-    }
-
-    /// <summary>
-    /// Détermine si la propriété est stockée dans une colonne de type enum Postgres.
-    /// </summary>
-    /// <param name="property">Propriété.</param>
-    /// <returns>Oui/non.</returns>
-    protected virtual bool IsPostgresEnum(IProperty property)
-    {
-        return Config.UsePostgresEnums
-            && ShouldWriteEnumAnnotation(property)
-            && property.EnumProperty!.Class.Enum == EnumMode.Enum;
     }
 
     protected virtual IEnumerable<JavaAnnotation> GetAnnotations(IProperty property, string tag)
@@ -555,7 +543,7 @@ public class JpaModelPropertyGenerator(JpaConfig config, IDictionary<string, str
                 "jakarta.persistence.CascadeType"
             );
         }
-        if (property is { ReverseProperty: not null } && property is { IsReverseProperty: true })
+        if (property is { ReverseProperty: not null, IsReverseProperty: true })
         {
             association.AddAttribute("mappedBy", $@"""{property.ReverseProperty!.NameCamel}""");
         }
@@ -574,5 +562,17 @@ public class JpaModelPropertyGenerator(JpaConfig config, IDictionary<string, str
 
             yield return joinColumn;
         }
+    }
+
+    /// <summary>
+    /// Détermine si la propriété est stockée dans une colonne de type enum Postgres.
+    /// </summary>
+    /// <param name="property">Propriété.</param>
+    /// <returns>Oui/non.</returns>
+    protected virtual bool IsPostgresEnum(IProperty property)
+    {
+        return Config.UsePostgresEnums
+            && ShouldWriteEnumAnnotation(property)
+            && property.EnumProperty!.Class.Enum == EnumMode.Enum;
     }
 }
