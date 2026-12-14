@@ -1,0 +1,2508 @@
+﻿openapi: 3.0.4
+info:
+  title: Restaurant API
+  version: 1.0.0
+paths:
+  /api/restaurants/clients:
+    post:
+      tags:
+        - Personne
+      summary: Ajoute un client
+      operationId: addClient
+      requestBody:
+        description: Client à créer
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientWrite'
+        required: true
+      responses:
+        '200':
+          description: Client créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientRead'
+    get:
+      tags:
+        - Personne
+      summary: Liste tous les clients
+      operationId: getClients
+      parameters:
+        - name: nom
+          in: query
+          description: Nom de la personne
+          required: true
+          schema:
+            maxLength: 100
+            type: string
+            description: Nom de la personne
+        - name: email
+          in: query
+          description: Adresse email du client
+          schema:
+            maxLength: 100
+            type: string
+            description: Adresse email du client
+      responses:
+        '200':
+          description: Liste des clients
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClientItem'
+  /api/restaurants/commandes:
+    post:
+      tags:
+        - Commande
+      summary: Crée une nouvelle commande
+      operationId: addCommande
+      requestBody:
+        description: Commande à créer
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommandeWrite'
+        required: true
+      responses:
+        '200':
+          description: Commande créée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandeRead'
+    delete:
+      tags:
+        - Commande
+      summary: Supprime une commande
+      operationId: deleteCommandeWithBody
+      requestBody:
+        description: Commande item à supprimer dans le body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommandeItem'
+        required: true
+      responses:
+        '200':
+          description: Détail de la suppression.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandeDeleteResult'
+    get:
+      tags:
+        - Commande
+      summary: Liste toutes les commandes
+      operationId: getCommandes
+      parameters:
+        - name: clientId
+          in: query
+          description: Client ayant passé la commande
+          required: true
+          schema:
+            type: integer
+            description: Identifiant de la personne
+            format: int32
+        - name: statutCommande
+          in: query
+          description: Statut de la commande
+          required: true
+          schema:
+            $ref: '#/components/schemas/StatutCommande'
+        - name: tableId
+          in: query
+          description: Table associée à la commande
+          schema:
+            type: integer
+            description: Identifiant de la table
+            format: int32
+      responses:
+        '200':
+          description: Liste des commandes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CommandeItem'
+  /api/restaurants/employes:
+    post:
+      tags:
+        - Personne
+      summary: Ajoute un employé (nécessite le rôle ADMIN)
+      operationId: addEmploye
+      parameters:
+        - name: token
+          in: query
+          description: Token
+          schema:
+            maxLength: 10
+            type: string
+            description: Token
+      requestBody:
+        description: Employé à créer
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmployeWrite'
+        required: true
+      responses:
+        '200':
+          description: Employé créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeRead'
+  /api/restaurants/plats:
+    post:
+      tags:
+        - Menu
+      summary: Ajoute un plat
+      operationId: addPlat
+      requestBody:
+        description: Plat à créer
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlatWrite'
+        required: true
+      responses:
+        '200':
+          description: Plat créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatRead'
+    get:
+      tags:
+        - Menu
+      summary: Liste tous les plats
+      operationId: getPlats
+      parameters:
+        - name: restaurantId
+          in: query
+          description: Restaurant proposant ce plat
+          required: true
+          schema:
+            type: integer
+            description: Identifiant du restaurant
+            format: int32
+        - name: categoriePlatCode
+          in: query
+          description: Catégorie du plat
+          required: true
+          schema:
+            $ref: '#/components/schemas/CategoriePlat'
+        - name: disponible
+          in: query
+          description: Indique si le plat est disponible
+          required: true
+          schema:
+            type: boolean
+            description: Indique si le plat est disponible
+            default: true
+      responses:
+        '200':
+          description: Liste des plats
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PlatItem'
+  /api/restaurants:
+    post:
+      tags:
+        - Restaurant
+      summary: Ajoute un restaurant
+      operationId: addRestaurant
+      requestBody:
+        description: Restaurant à créer
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RestaurantWrite'
+        required: true
+      responses:
+        '200':
+          description: Restaurant créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RestaurantRead'
+    get:
+      tags:
+        - Restaurant
+      summary: Liste tous les restaurants
+      operationId: getRestaurants
+      responses:
+        '200':
+          description: Liste des restaurants
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RestaurantItem'
+  /api/restaurants/tables:
+    post:
+      tags:
+        - Restaurant
+      summary: Ajoute une table
+      operationId: addTable
+      requestBody:
+        description: Table à créer
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TableWrite'
+        required: true
+      responses:
+        '200':
+          description: Table créée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TableRead'
+    get:
+      tags:
+        - Restaurant
+      summary: Liste toutes les tables
+      operationId: getTables
+      parameters:
+        - name: restaurantId
+          in: query
+          description: Restaurant auquel appartient la table
+          required: true
+          schema:
+            type: integer
+            description: Identifiant du restaurant
+            format: int32
+        - name: disponible
+          in: query
+          description: Indique si la table est disponible
+          required: true
+          schema:
+            type: boolean
+            description: Indique si la table est disponible
+            default: true
+      responses:
+        '200':
+          description: Liste des tables
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TableItem'
+  /api/restaurants/menus:
+    post:
+      tags:
+        - Menu
+      summary: Crée un menu avec ses plats
+      operationId: createMenu
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              required:
+                - menu
+                - codeOrigine
+              type: object
+              properties:
+                menu:
+                  $ref: '#/components/schemas/MenuWrite'
+                codeOrigine:
+                  $ref: '#/components/schemas/Region'
+        required: true
+      responses:
+        '200':
+          description: Menu créé avec ses plats
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuRead'
+  /api/restaurants/reservations:
+    post:
+      tags:
+        - Commande
+      summary: Crée une réservation
+      operationId: createReservation
+      requestBody:
+        description: Réservation à créer
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservationWrite'
+        required: true
+      responses:
+        '200':
+          description: Réservation créée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationRead'
+  '/api/restaurants/clients/{perId}':
+    delete:
+      tags:
+        - Personne
+      summary: Supprime un client
+      operationId: deleteClient
+      parameters:
+        - name: perId
+          in: path
+          description: Identifiant de la personne
+          required: true
+          schema:
+            type: integer
+            description: Identifiant de la personne
+            format: int32
+      responses:
+        '204':
+          description: Réponse sans contenu
+    get:
+      tags:
+        - Personne
+      summary: Charge le détail d'un client
+      operationId: getClient
+      parameters:
+        - name: perId
+          in: path
+          description: Identifiant de la personne
+          required: true
+          schema:
+            type: integer
+            description: Identifiant de la personne
+            format: int32
+      responses:
+        '200':
+          description: Détail du client
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientRead'
+    patch:
+      tags:
+        - Personne
+      summary: Met à jour partiellement un client
+      operationId: patchClient
+      parameters:
+        - name: perId
+          in: path
+          description: Identifiant de la personne
+          required: true
+          schema:
+            type: integer
+            description: Identifiant de la personne
+            format: int32
+      requestBody:
+        description: Données partielles du client
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientWrite'
+        required: true
+      responses:
+        '200':
+          description: Client mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientRead'
+    put:
+      tags:
+        - Personne
+      summary: Met à jour un client
+      operationId: updateClient
+      parameters:
+        - name: perId
+          in: path
+          description: Identifiant de la personne
+          required: true
+          schema:
+            type: integer
+            description: Identifiant de la personne
+            format: int32
+      requestBody:
+        description: Client à mettre à jour
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientWrite'
+        required: true
+      responses:
+        '200':
+          description: Client mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientRead'
+  '/api/restaurants/commandes/{comId}':
+    delete:
+      tags:
+        - Commande
+      summary: Supprime une commande
+      operationId: deleteCommande
+      parameters:
+        - name: comId
+          in: path
+          description: Identifiant de la commande
+          required: true
+          schema:
+            type: integer
+            description: Identifiant de la commande
+            format: int32
+      responses:
+        '204':
+          description: Réponse sans contenu
+    get:
+      tags:
+        - Commande
+      summary: Charge le détail d'une commande
+      operationId: getCommande
+      parameters:
+        - name: comId
+          in: path
+          description: Identifiant de la commande
+          required: true
+          schema:
+            type: integer
+            description: Identifiant de la commande
+            format: int32
+      responses:
+        '200':
+          description: Détail de la commande
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandeRead'
+    patch:
+      tags:
+        - Commande
+      summary: Met à jour partiellement une commande
+      operationId: patchCommande
+      parameters:
+        - name: comId
+          in: path
+          description: Identifiant de la commande
+          required: true
+          schema:
+            type: integer
+            description: Identifiant de la commande
+            format: int32
+      requestBody:
+        description: Données partielles de la commande
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommandeWrite'
+        required: true
+      responses:
+        '200':
+          description: Commande mise à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandeRead'
+    put:
+      tags:
+        - Commande
+      summary: Met à jour une commande
+      operationId: updateCommande
+      parameters:
+        - name: comId
+          in: path
+          description: Identifiant de la commande
+          required: true
+          schema:
+            type: integer
+            description: Identifiant de la commande
+            format: int32
+      requestBody:
+        description: Commande à mettre à jour
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommandeWrite'
+        required: true
+      responses:
+        '200':
+          description: Commande mise à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandeRead'
+  '/api/restaurants/plats/{plaId}':
+    delete:
+      tags:
+        - Menu
+      summary: Supprime un plat
+      operationId: deletePlat
+      parameters:
+        - name: plaId
+          in: path
+          description: Identifiant du plat
+          required: true
+          schema:
+            type: integer
+            description: Identifiant du plat
+            format: int32
+      responses:
+        '204':
+          description: Réponse sans contenu
+    get:
+      tags:
+        - Menu
+      summary: Charge le détail d'un plat
+      operationId: getPlat
+      parameters:
+        - name: plaId
+          in: path
+          description: Identifiant du plat
+          required: true
+          schema:
+            type: integer
+            description: Identifiant du plat
+            format: int32
+      responses:
+        '200':
+          description: Détail du plat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatRead'
+    patch:
+      tags:
+        - Menu
+      summary: Met à jour partiellement un plat
+      operationId: patchPlat
+      parameters:
+        - name: plaId
+          in: path
+          description: Identifiant du plat
+          required: true
+          schema:
+            type: integer
+            description: Identifiant du plat
+            format: int32
+      requestBody:
+        description: Données partielles du plat
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlatWrite'
+        required: true
+      responses:
+        '200':
+          description: Plat mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatRead'
+    put:
+      tags:
+        - Menu
+      summary: Met à jour un plat
+      operationId: updatePlat
+      parameters:
+        - name: plaId
+          in: path
+          description: Identifiant du plat
+          required: true
+          schema:
+            type: integer
+            description: Identifiant du plat
+            format: int32
+      requestBody:
+        description: Plat à mettre à jour
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlatWrite'
+        required: true
+      responses:
+        '200':
+          description: Plat mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatRead'
+  '/api/restaurants/{resId}':
+    delete:
+      tags:
+        - Restaurant
+      summary: Supprime un restaurant
+      operationId: deleteRestaurant
+      parameters:
+        - name: resId
+          in: path
+          description: Identifiant du restaurant
+          required: true
+          schema:
+            type: integer
+            description: Identifiant du restaurant
+            format: int32
+      responses:
+        '204':
+          description: Réponse sans contenu
+    get:
+      tags:
+        - Restaurant
+      summary: Charge le détail d'un restaurant
+      operationId: getRestaurant
+      parameters:
+        - name: resId
+          in: path
+          description: Identifiant du restaurant
+          required: true
+          schema:
+            type: integer
+            description: Identifiant du restaurant
+            format: int32
+      responses:
+        '200':
+          description: Détail du restaurant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RestaurantRead'
+    put:
+      tags:
+        - Restaurant
+      summary: Met à jour un restaurant
+      operationId: updateRestaurant
+      parameters:
+        - name: resId
+          in: path
+          description: Identifiant du restaurant
+          required: true
+          schema:
+            type: integer
+            description: Identifiant du restaurant
+            format: int32
+      requestBody:
+        description: Restaurant à mettre à jour
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RestaurantWrite'
+        required: true
+      responses:
+        '200':
+          description: Restaurant mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RestaurantRead'
+  '/api/restaurants/tables/{tabId}':
+    delete:
+      tags:
+        - Restaurant
+      summary: Supprime une table
+      operationId: deleteTable
+      parameters:
+        - name: tabId
+          in: path
+          description: Identifiant de la table
+          required: true
+          schema:
+            type: integer
+            description: Identifiant de la table
+            format: int32
+      responses:
+        '204':
+          description: Réponse sans contenu
+    get:
+      tags:
+        - Restaurant
+      summary: Charge le détail d'une table
+      operationId: getTable
+      parameters:
+        - name: tabId
+          in: path
+          description: Identifiant de la table
+          required: true
+          schema:
+            type: integer
+            description: Identifiant de la table
+            format: int32
+      responses:
+        '200':
+          description: Détail de la table
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TableRead'
+    put:
+      tags:
+        - Restaurant
+      summary: Met à jour une table
+      operationId: updateTable
+      parameters:
+        - name: tabId
+          in: path
+          description: Identifiant de la table
+          required: true
+          schema:
+            type: integer
+            description: Identifiant de la table
+            format: int32
+      requestBody:
+        description: Table à mettre à jour
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TableWrite'
+        required: true
+      responses:
+        '200':
+          description: Table mise à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TableRead'
+  /api/restaurants/commandes/export:
+    get:
+      tags:
+        - Commande
+      summary: Exporte les commandes au format CSV
+      operationId: exportCommandes
+      parameters:
+        - name: dateDebut
+          in: query
+          description: Date et heure de la commande
+          required: true
+          schema:
+            type: string
+            description: Date et heure de la commande
+            format: date-time
+        - name: dateFin
+          in: query
+          description: Date et heure de la commande
+          required: true
+          schema:
+            type: string
+            description: Date et heure de la commande
+            format: date-time
+      responses:
+        '200':
+          description: Fichier CSV des commandes
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                description: Fichier CSV des commandes
+                format: binary
+  /api/restaurants/avis:
+    get:
+      tags:
+        - Personne
+      summary: Liste les avis clients avec filtres
+      operationId: getAvisClients
+      parameters:
+        - name: id
+          in: query
+          description: Identifiant du restaurant
+          required: true
+          schema:
+            type: integer
+            description: Identifiant du restaurant
+            format: int32
+        - name: noteMin
+          in: query
+          description: Note sur 5
+          schema:
+            type: integer
+            description: Note sur 5
+            format: int32
+        - name: approuve
+          in: query
+          description: Indique si l'avis est approuvé par le restaurant
+          required: true
+          schema:
+            type: boolean
+            description: Indique si l'avis est approuvé par le restaurant
+            default: false
+        - name: dateDebut
+          in: query
+          description: Date de l'avis
+          schema:
+            type: string
+            description: Date de l'avis
+            format: date-time
+        - name: dateFin
+          in: query
+          description: Date de l'avis
+          schema:
+            type: string
+            description: Date de l'avis
+            format: date-time
+      responses:
+        '200':
+          description: Liste des avis correspondant aux critères
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AvisClientRead'
+  /api/restaurants/categorie-plats:
+    get:
+      tags:
+        - Menu
+      summary: Liste toutes les catégories de plats
+      operationId: getCategoriePlats
+      responses:
+        '200':
+          description: Liste des catégories de plats
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CategoriePlat'
+  '/api/restaurants/clients/{perId}/avec-commandes':
+    get:
+      tags:
+        - Personne
+      summary: Récupère un client avec toutes ses commandes
+      operationId: getClientAvecCommandes
+      parameters:
+        - name: perId
+          in: path
+          description: Identifiant de la personne
+          required: true
+          schema:
+            type: integer
+            description: Identifiant de la personne
+            format: int32
+      responses:
+        '200':
+          description: Client avec ses commandes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientAvecCommandes'
+  '/api/restaurants/clients/{perId}/commandes':
+    get:
+      tags:
+        - Personne
+      summary: Liste les commandes d'un client
+      operationId: getClientCommandes
+      parameters:
+        - name: perId
+          in: path
+          description: Identifiant de la personne
+          required: true
+          schema:
+            type: integer
+            description: Identifiant de la personne
+            format: int32
+      responses:
+        '200':
+          description: Liste des commandes du client
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CommandeItem'
+  /api/restaurants/commandes/by-date:
+    get:
+      tags:
+        - Commande
+      summary: Récupère les commandes par date
+      operationId: getCommandesByDate
+      parameters:
+        - name: dateCommande
+          in: query
+          description: Date et heure de la commande
+          required: true
+          schema:
+            type: string
+            description: Date et heure de la commande
+            format: date-time
+      responses:
+        '200':
+          description: Commandes pour la date spécifiée
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CommandeItem'
+  '/api/restaurants/{resId}/menus/{menId}':
+    get:
+      tags:
+        - Restaurant
+      summary: Récupère un menu spécifique d'un restaurant
+      operationId: getRestaurantMenu
+      parameters:
+        - name: resId
+          in: path
+          description: Identifiant du restaurant
+          required: true
+          schema:
+            type: integer
+            description: Identifiant du restaurant
+            format: int32
+        - name: menId
+          in: path
+          description: Identifiant du menu
+          required: true
+          schema:
+            type: integer
+            description: Identifiant du menu
+            format: int32
+      responses:
+        '200':
+          description: Menu du restaurant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuRead'
+  '/api/restaurants/{resId}/plats':
+    get:
+      tags:
+        - Restaurant
+      summary: Liste les plats d'un restaurant
+      operationId: getRestaurantPlats
+      parameters:
+        - name: resId
+          in: path
+          description: Identifiant du restaurant
+          required: true
+          schema:
+            type: integer
+            description: Identifiant du restaurant
+            format: int32
+        - name: categoriePlatCode
+          in: query
+          description: Catégorie du plat
+          required: true
+          schema:
+            $ref: '#/components/schemas/CategoriePlat'
+        - name: disponible
+          in: query
+          description: Indique si le plat est disponible
+          required: true
+          schema:
+            type: boolean
+            description: Indique si le plat est disponible
+            default: true
+      responses:
+        '200':
+          description: Liste des plats du restaurant
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PlatItem'
+  '/api/restaurants/{resId}/statistiques':
+    get:
+      tags:
+        - Restaurant
+      summary: Récupère les statistiques d'un restaurant
+      operationId: getRestaurantStatistiques
+      parameters:
+        - name: resId
+          in: path
+          description: Identifiant du restaurant
+          required: true
+          schema:
+            type: integer
+            description: Identifiant du restaurant
+            format: int32
+        - name: dateDebut
+          in: query
+          description: Date de début pour le calcul des statistiques
+          required: true
+          schema:
+            type: string
+            description: Date de début pour le calcul des statistiques
+            format: date-time
+        - name: dateFin
+          in: query
+          description: Date de fin pour le calcul des statistiques
+          required: true
+          schema:
+            type: string
+            description: Date de fin pour le calcul des statistiques
+            format: date-time
+      responses:
+        '200':
+          description: Statistiques du restaurant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatistiquesRestaurant'
+  '/api/restaurants/{resId}/tables':
+    get:
+      tags:
+        - Restaurant
+      summary: Liste les tables d'un restaurant
+      operationId: getRestaurantTables
+      parameters:
+        - name: resId
+          in: path
+          description: Identifiant du restaurant
+          required: true
+          schema:
+            type: integer
+            description: Identifiant du restaurant
+            format: int32
+        - name: disponible
+          in: query
+          description: Indique si la table est disponible
+          required: true
+          schema:
+            type: boolean
+            description: Indique si la table est disponible
+            default: true
+      responses:
+        '200':
+          description: Liste des tables du restaurant
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TableItem'
+  /api/restaurants/statuts-commande:
+    get:
+      tags:
+        - Commande
+      summary: Liste tous les statuts de commande
+      operationId: getStatutCommandes
+      responses:
+        '200':
+          description: Liste des statuts de commande
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StatutCommande'
+  '/api/restaurants/plats/{plaId}/promotion':
+    patch:
+      tags:
+        - Menu
+      summary: Met à jour partiellement une promotion
+      operationId: patchPromotion
+      parameters:
+        - name: plaId
+          in: path
+          description: Identifiant du plat
+          required: true
+          schema:
+            type: integer
+            description: Identifiant du plat
+            format: int32
+      requestBody:
+        description: Données partielles de la promotion
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PromotionWrite'
+        required: true
+      responses:
+        '200':
+          description: Promotion mise à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PromotionRead'
+  /api/restaurants/plats/search:
+    get:
+      tags:
+        - Menu
+      summary: Recherche de plats avec critères multiples
+      operationId: searchPlats
+      parameters:
+        - name: nom
+          in: query
+          description: Nom du plat
+          required: true
+          schema:
+            maxLength: 100
+            type: string
+            description: Nom du plat
+        - name: restaurantId
+          in: query
+          description: Restaurant proposant ce plat
+          required: true
+          schema:
+            type: integer
+            description: Identifiant du restaurant
+            format: int32
+        - name: categoriePlatCode
+          in: query
+          description: Catégorie du plat
+          required: true
+          schema:
+            $ref: '#/components/schemas/CategoriePlat'
+        - name: disponible
+          in: query
+          description: Indique si le plat est disponible
+          required: true
+          schema:
+            type: boolean
+            description: Indique si le plat est disponible
+            default: true
+      responses:
+        '200':
+          description: Plats correspondant aux critères de recherche
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PlatItem'
+  /api/restaurants/search:
+    get:
+      tags:
+        - Restaurant
+      summary: Recherche avancée de restaurants
+      operationId: searchRestaurants
+      parameters:
+        - name: nom
+          in: query
+          description: Nom du restaurant (recherche partielle)
+          required: true
+          schema:
+            maxLength: 100
+            type: string
+            description: Nom du restaurant (recherche partielle)
+        - name: adresse
+          in: query
+          description: Adresse du restaurant (recherche partielle)
+          schema:
+            maxLength: 100
+            type: string
+            description: Adresse du restaurant (recherche partielle)
+        - name: noteMin
+          in: query
+          description: Note minimum requise
+          schema:
+            type: integer
+            description: Note minimum requise
+            format: int32
+      responses:
+        '200':
+          description: Liste des restaurants correspondant aux critères
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RestaurantAvecStatistiques'
+  '/api/restaurants/commandes/{comId}/statut':
+    patch:
+      tags:
+        - Commande
+      summary: Met à jour uniquement le statut d'une commande
+      operationId: updateCommandeStatut
+      parameters:
+        - name: comId
+          in: path
+          description: Identifiant de la commande
+          required: true
+          schema:
+            type: integer
+            description: Identifiant de la commande
+            format: int32
+        - name: statutCommande
+          in: query
+          description: Statut de la commande
+          required: true
+          schema:
+            $ref: '#/components/schemas/StatutCommande'
+      responses:
+        '200':
+          description: Commande avec le statut mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandeRead'
+components:
+  schemas:
+    Departement:
+      enum:
+        - '75'
+        - '92'
+        - '93'
+        - '94'
+      type: string
+      description: Département
+    ClientWrite:
+      required:
+        - nom
+        - prenom
+        - avisClients
+      type: object
+      properties:
+        nom:
+          maxLength: 100
+          type: string
+          description: Nom de la personne
+        prenom:
+          maxLength: 100
+          type: string
+          description: Prénom de la personne
+        departementCode:
+          $ref: '#/components/schemas/Departement'
+        email:
+          maxLength: 100
+          type: string
+          description: Adresse email du client
+        swileCardId:
+          type: integer
+          description: Identifiant de la carte Swile
+          format: int32
+        avisClients:
+          type: integer
+          description: Identifiant de l'avis
+          format: int32
+      description: Détail d'un client en écriture
+    ClientRead:
+      required:
+        - id
+        - nom
+        - prenom
+        - dateCreation
+        - avisClients
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Identifiant de la personne
+          format: int32
+        nom:
+          maxLength: 100
+          type: string
+          description: Nom de la personne
+        prenom:
+          maxLength: 100
+          type: string
+          description: Prénom de la personne
+        departementCode:
+          $ref: '#/components/schemas/Departement'
+        dateCreation:
+          type: string
+          description: Date de création de l'enregistrement
+          format: date-time
+        email:
+          maxLength: 100
+          type: string
+          description: Adresse email du client
+        swileCardId:
+          type: integer
+          description: Identifiant de la carte Swile
+          format: int32
+        avisClients:
+          type: integer
+          description: Identifiant de l'avis
+          format: int32
+      description: Détail d'un client en lecture
+    StatutCommande:
+      enum:
+        - ANNULE
+        - EN_ATT
+        - EN_PREP
+        - PRETE
+        - SERVIE
+      type: string
+      description: Statut d'une commande
+    ReservationWrite:
+      required:
+        - dateReservation
+        - nombrePersonnes
+        - confirmee
+        - clientId
+        - restaurantId
+      type: object
+      properties:
+        dateReservation:
+          type: string
+          description: Date et heure de la réservation
+          format: date-time
+        nombrePersonnes:
+          type: integer
+          description: Nombre de personnes
+          format: int32
+        commentaire:
+          maxLength: 100
+          type: string
+          description: Commentaire sur la réservation
+        confirmee:
+          type: boolean
+          description: Indique si la réservation est confirmée
+          default: false
+        clientId:
+          type: integer
+          description: Identifiant de la personne
+          format: int32
+        tableId:
+          type: integer
+          description: Identifiant de la table
+          format: int32
+        restaurantId:
+          type: integer
+          description: Identifiant du restaurant
+          format: int32
+      description: Détail d'une réservation en écriture
+    LigneCommandeWrite:
+      required:
+        - quantite
+        - prixUnitaire
+        - prixTotal
+        - commandeId
+        - platId
+      type: object
+      properties:
+        quantite:
+          type: integer
+          description: Quantité commandée
+          format: int32
+        prixUnitaire:
+          type: number
+          description: Prix unitaire au moment de la commande
+        prixTotal:
+          type: number
+          description: Prix total de la ligne
+        commandeId:
+          type: integer
+          description: Identifiant de la commande
+          format: int32
+        platId:
+          type: integer
+          description: Identifiant du plat
+          format: int32
+      description: Détail d'une ligne de commande en écriture
+    CommandeWrite:
+      required:
+        - dateCommande
+        - montantTotal
+        - statutCommande
+        - client
+        - lignes
+      type: object
+      properties:
+        dateCommande:
+          type: string
+          description: Date et heure de la commande
+          format: date-time
+        dateLivraison:
+          type: string
+          description: Date et heure de livraison
+          format: date-time
+        montantTotal:
+          type: number
+          description: Montant total de la commande
+        tableId:
+          type: integer
+          description: Identifiant de la table
+          format: int32
+        statutCommande:
+          $ref: '#/components/schemas/StatutCommande'
+        avisClientId:
+          type: integer
+          description: Identifiant de l'avis
+          format: int32
+        client:
+          $ref: '#/components/schemas/ClientWrite'
+        reservation:
+          $ref: '#/components/schemas/ReservationWrite'
+        lignes:
+          type: array
+          items:
+            $ref: '#/components/schemas/LigneCommandeWrite'
+      description: Détail d'une commande en écriture
+    ReservationRead:
+      required:
+        - id
+        - dateReservation
+        - nombrePersonnes
+        - confirmee
+        - clientId
+        - restaurantId
+        - dateCreation
+        - clientNom
+        - clientPrenom
+        - tableNumero
+        - tableCapacite
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Identifiant de la réservation
+          format: int32
+        dateReservation:
+          type: string
+          description: Date et heure de la réservation
+          format: date-time
+        nombrePersonnes:
+          type: integer
+          description: Nombre de personnes
+          format: int32
+        commentaire:
+          maxLength: 100
+          type: string
+          description: Commentaire sur la réservation
+        confirmee:
+          type: boolean
+          description: Indique si la réservation est confirmée
+          default: false
+        clientId:
+          type: integer
+          description: Identifiant de la personne
+          format: int32
+        tableId:
+          type: integer
+          description: Identifiant de la table
+          format: int32
+        restaurantId:
+          type: integer
+          description: Identifiant du restaurant
+          format: int32
+        dateCreation:
+          type: string
+          description: Date de création de l'enregistrement
+          format: date-time
+        clientNom:
+          maxLength: 100
+          type: string
+          description: Informations du client ayant fait la réservation
+        clientPrenom:
+          maxLength: 100
+          type: string
+          description: Informations du client ayant fait la réservation
+        clientEmail:
+          maxLength: 100
+          type: string
+          description: Informations du client ayant fait la réservation
+        tableNumero:
+          maxLength: 10
+          type: string
+          description: Table réservée
+        tableCapacite:
+          type: integer
+          description: Table réservée
+          format: int32
+      description: Détail d'une réservation en lecture
+    LigneCommandeRead:
+      required:
+        - id
+        - quantite
+        - prixUnitaire
+        - prixTotal
+        - commandeId
+        - platId
+        - dateCreation
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Identifiant de la ligne
+          format: int32
+        quantite:
+          type: integer
+          description: Quantité commandée
+          format: int32
+        prixUnitaire:
+          type: number
+          description: Prix unitaire au moment de la commande
+        prixTotal:
+          type: number
+          description: Prix total de la ligne
+        commandeId:
+          type: integer
+          description: Identifiant de la commande
+          format: int32
+        platId:
+          type: integer
+          description: Identifiant du plat
+          format: int32
+        dateCreation:
+          type: string
+          description: Date de création de l'enregistrement
+          format: date-time
+      description: Détail d'une ligne de commande en lecture
+    CommandeRead:
+      required:
+        - commandeId
+        - commandeDateCommande
+        - commandeMontantTotal
+        - commandeStatutCommande
+        - commandeDateCreation
+        - client
+        - lignes
+      type: object
+      properties:
+        commandeId:
+          type: integer
+          description: Identifiant de la commande
+          format: int32
+        commandeDateCommande:
+          type: string
+          description: Date et heure de la commande
+          format: date-time
+        commandeDateLivraison:
+          type: string
+          description: Date et heure de livraison
+          format: date-time
+        commandeMontantTotal:
+          type: number
+          description: Montant total de la commande
+        commandeTableId:
+          type: integer
+          description: Identifiant de la table
+          format: int32
+        commandeStatutCommande:
+          $ref: '#/components/schemas/StatutCommande'
+        commandeAvisClientId:
+          type: integer
+          description: Identifiant de l'avis
+          format: int32
+        commandeDateCreation:
+          type: string
+          description: Date de création de l'enregistrement
+          format: date-time
+        client:
+          $ref: '#/components/schemas/ClientRead'
+        reservation:
+          $ref: '#/components/schemas/ReservationRead'
+        lignes:
+          type: array
+          items:
+            $ref: '#/components/schemas/LigneCommandeRead'
+      description: Détail d'une commande en lecture
+    EmployeWrite:
+      required:
+        - nom
+        - prenom
+        - matricule
+        - dateEmbauche
+        - restaurantId
+      type: object
+      properties:
+        nom:
+          maxLength: 100
+          type: string
+          description: Nom de la personne
+        prenom:
+          maxLength: 100
+          type: string
+          description: Prénom de la personne
+        departementCode:
+          $ref: '#/components/schemas/Departement'
+        telephone:
+          maxLength: 20
+          type: string
+          description: Numéro de téléphone de l'employé.
+        dateNaissance:
+          type: string
+          description: Date de naissance
+          format: date-time
+        matricule:
+          maxLength: 10
+          type: string
+          description: Matricule de l'employé
+        dateEmbauche:
+          type: string
+          description: Date d'embauche
+          format: date-time
+        salaire:
+          type: number
+          description: Salaire de l'employé
+        restaurantId:
+          type: integer
+          description: Identifiant du restaurant
+          format: int32
+      description: Détail d'un employé en écriture
+    EmployeRead:
+      required:
+        - id
+        - nom
+        - prenom
+        - dateCreation
+        - matricule
+        - dateEmbauche
+        - restaurantId
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Identifiant de la personne
+          format: int32
+        nom:
+          maxLength: 100
+          type: string
+          description: Nom de la personne
+        prenom:
+          maxLength: 100
+          type: string
+          description: Prénom de la personne
+        departementCode:
+          $ref: '#/components/schemas/Departement'
+        dateCreation:
+          type: string
+          description: Date de création de l'enregistrement
+          format: date-time
+        telephone:
+          maxLength: 20
+          type: string
+          description: Numéro de téléphone de l'employé.
+        dateNaissance:
+          type: string
+          description: Date de naissance
+          format: date-time
+        matricule:
+          maxLength: 10
+          type: string
+          description: Matricule de l'employé
+        dateEmbauche:
+          type: string
+          description: Date d'embauche
+          format: date-time
+        salaire:
+          type: number
+          description: Salaire de l'employé
+        restaurantId:
+          type: integer
+          description: Identifiant du restaurant
+          format: int32
+      description: Détail d'un employé en lecture
+    CategoriePlat:
+      enum:
+        - AUTRE
+        - ENTREE
+        - PRINCIPAL
+        - DESSERT
+        - BOISSON
+      type: string
+      description: Catégorie de plat
+    PlatWrite:
+      required:
+        - nom
+        - prix
+        - disponible
+        - categoriePlatCode
+        - restaurantId
+        - restaurantIdCreateur
+        - dateCreation
+      type: object
+      properties:
+        nom:
+          maxLength: 100
+          type: string
+          description: Nom du plat
+        description:
+          maxLength: 100
+          type: string
+          description: Description du plat
+        prix:
+          type: number
+          description: Prix du plat
+        disponible:
+          type: boolean
+          description: Indique si le plat est disponible
+          default: true
+        categoriePlatCode:
+          $ref: '#/components/schemas/CategoriePlat'
+        restaurantId:
+          type: integer
+          description: Identifiant du restaurant
+          format: int32
+        restaurantIdCreateur:
+          type: integer
+          description: Identifiant du restaurant
+          format: int32
+        dateCreation:
+          type: string
+          description: Date de création de l'enregistrement
+          format: date-time
+      description: Détail d'un plat en écriture
+    PlatRead:
+      required:
+        - id
+        - nom
+        - prix
+        - disponible
+        - categoriePlatCode
+        - restaurantId
+        - restaurantIdCreateur
+        - dateCreation
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Identifiant du plat
+          format: int32
+        nom:
+          maxLength: 100
+          type: string
+          description: Nom du plat
+        description:
+          maxLength: 100
+          type: string
+          description: Description du plat
+        prix:
+          type: number
+          description: Prix du plat
+        disponible:
+          type: boolean
+          description: Indique si le plat est disponible
+          default: true
+        categoriePlatCode:
+          $ref: '#/components/schemas/CategoriePlat'
+        restaurantId:
+          type: integer
+          description: Identifiant du restaurant
+          format: int32
+        restaurantIdCreateur:
+          type: integer
+          description: Identifiant du restaurant
+          format: int32
+        dateCreation:
+          type: string
+          description: Date de création de l'enregistrement
+          format: date-time
+      description: Détail d'un plat en lecture
+    TableItem:
+      required:
+        - id
+        - numero
+        - capacite
+        - disponible
+        - restaurantId
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Identifiant de la table
+          format: int32
+        numero:
+          maxLength: 10
+          type: string
+          description: Numéro de la table
+        capacite:
+          type: integer
+          description: Capacité de la table (nombre de places)
+          format: int32
+        disponible:
+          type: boolean
+          description: Indique si la table est disponible
+          default: true
+        restaurantId:
+          type: integer
+          description: Identifiant du restaurant
+          format: int32
+      description: Détail d'une table en liste
+    RestaurantWrite:
+      required:
+        - nom
+        - menus
+        - plats
+        - avisClients
+        - tables
+      type: object
+      properties:
+        nom:
+          maxLength: 100
+          type: string
+          description: Nom du restaurant
+        adresse:
+          maxLength: 100
+          type: string
+          description: Adresse du restaurant
+        telephone:
+          maxLength: 20
+          type: string
+          description: Numéro de téléphone
+        menus:
+          type: integer
+          description: Identifiant du menu
+          format: int32
+        plats:
+          type: integer
+          description: Identifiant du plat
+          format: int32
+        promotions:
+          type: string
+          description: Plat concerné par la promotion.
+        avisClients:
+          type: integer
+          description: Identifiant de l'avis
+          format: int32
+        tables:
+          type: array
+          items:
+            $ref: '#/components/schemas/TableItem'
+      description: Détail d'un restaurant en écriture
+    RestaurantRead:
+      required:
+        - id
+        - nom
+        - menus
+        - plats
+        - avisClients
+        - dateCreation
+        - tables
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Identifiant du restaurant
+          format: int32
+        nom:
+          maxLength: 100
+          type: string
+          description: Nom du restaurant
+        adresse:
+          maxLength: 100
+          type: string
+          description: Adresse du restaurant
+        telephone:
+          maxLength: 20
+          type: string
+          description: Numéro de téléphone
+        menus:
+          type: integer
+          description: Identifiant du menu
+          format: int32
+        plats:
+          type: integer
+          description: Identifiant du plat
+          format: int32
+        promotions:
+          type: string
+          description: Plat concerné par la promotion.
+        avisClients:
+          type: integer
+          description: Identifiant de l'avis
+          format: int32
+        dateCreation:
+          type: string
+          description: Date de création de l'enregistrement
+          format: date-time
+        tables:
+          type: array
+          items:
+            $ref: '#/components/schemas/TableItem'
+      description: Détail d'un restaurant en lecture
+    TableWrite:
+      required:
+        - numero
+        - capacite
+        - disponible
+        - restaurantId
+      type: object
+      properties:
+        numero:
+          maxLength: 10
+          type: string
+          description: Numéro de la table
+        capacite:
+          type: integer
+          description: Capacité de la table (nombre de places)
+          format: int32
+        disponible:
+          type: boolean
+          description: Indique si la table est disponible
+          default: true
+        restaurantId:
+          type: integer
+          description: Identifiant du restaurant
+          format: int32
+      description: Détail d'une table en écriture
+    TableRead:
+      required:
+        - id
+        - numero
+        - capacite
+        - disponible
+        - restaurantId
+        - dateCreation
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Identifiant de la table
+          format: int32
+        numero:
+          maxLength: 10
+          type: string
+          description: Numéro de la table
+        capacite:
+          type: integer
+          description: Capacité de la table (nombre de places)
+          format: int32
+        disponible:
+          type: boolean
+          description: Indique si la table est disponible
+          default: true
+        restaurantId:
+          type: integer
+          description: Identifiant du restaurant
+          format: int32
+        dateCreation:
+          type: string
+          description: Date de création de l'enregistrement
+          format: date-time
+      description: Détail d'une table en lecture
+    MenuWrite:
+      required:
+        - nom
+        - prix
+        - disponible
+        - restaurantId
+        - categoriesPlat
+      type: object
+      properties:
+        nom:
+          maxLength: 100
+          type: string
+          description: Nom du menu
+        description:
+          maxLength: 100
+          type: string
+          description: Description du menu
+        prix:
+          type: number
+          description: Prix du menu
+        disponible:
+          type: boolean
+          description: Indique si le menu est disponible
+          default: true
+        dateDebut:
+          type: string
+          description: Date de début de validité du menu
+          format: date-time
+        dateFin:
+          type: string
+          description: Date de fin de validité du menu
+          format: date-time
+        restaurantId:
+          type: integer
+          description: Identifiant du restaurant
+          format: int32
+        categoriesPlat:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoriePlat'
+      description: Détail d'un menu en écriture
+    Region:
+      enum:
+        - IDF
+      type: string
+      description: Région
+    PlatItem:
+      required:
+        - id
+        - nom
+        - prix
+        - disponible
+        - categoriePlatCode
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Identifiant du plat
+          format: int32
+        nom:
+          maxLength: 100
+          type: string
+          description: Nom du plat
+        prix:
+          type: number
+          description: Prix du plat
+        disponible:
+          type: boolean
+          description: Indique si le plat est disponible
+          default: true
+        categoriePlatCode:
+          $ref: '#/components/schemas/CategoriePlat'
+      description: Détail d'un plat en liste
+    MenuRead:
+      required:
+        - id
+        - nom
+        - prix
+        - disponible
+        - restaurantId
+        - dateCreation
+        - categoriesPlat
+        - plats
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Identifiant du menu
+          format: int32
+        nom:
+          maxLength: 100
+          type: string
+          description: Nom du menu
+        description:
+          maxLength: 100
+          type: string
+          description: Description du menu
+        prix:
+          type: number
+          description: Prix du menu
+        disponible:
+          type: boolean
+          description: Indique si le menu est disponible
+          default: true
+        dateDebut:
+          type: string
+          description: Date de début de validité du menu
+          format: date-time
+        dateFin:
+          type: string
+          description: Date de fin de validité du menu
+          format: date-time
+        restaurantId:
+          type: integer
+          description: Identifiant du restaurant
+          format: int32
+        dateCreation:
+          type: string
+          description: Date de création de l'enregistrement
+          format: date-time
+        categoriesPlat:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoriePlat'
+        plats:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlatItem'
+      description: Détail d'un menu en lecture
+    CommandeItem:
+      required:
+        - id
+        - dateCommande
+        - montantTotal
+        - statutCommande
+        - clientId
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Identifiant de la commande
+          format: int32
+        dateCommande:
+          type: string
+          description: Date et heure de la commande
+          format: date-time
+        montantTotal:
+          type: number
+          description: Montant total de la commande
+        statutCommande:
+          $ref: '#/components/schemas/StatutCommande'
+        clientId:
+          type: integer
+          description: Identifiant de la personne
+          format: int32
+      description: Détail d'une commande en liste
+    CommandeDeleteResult:
+      required:
+        - id
+        - dateCommande
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Identifiant de la commande
+          format: int32
+        dateCommande:
+          type: string
+          description: Date et heure de la commande
+          format: date-time
+      description: Résultat de suppression d'une commande
+    AvisClientRead:
+      required:
+        - id
+        - note
+        - dateAvis
+        - approuve
+        - clientId
+        - restaurantId
+        - dateCreation
+        - nombreVues
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Identifiant de l'avis
+          format: int32
+        note:
+          type: integer
+          description: Note sur 5
+          format: int32
+        commentaire:
+          maxLength: 100
+          type: string
+          description: Commentaire de l'avis
+        dateAvis:
+          type: string
+          description: Date de l'avis
+          format: date-time
+        approuve:
+          type: boolean
+          description: Indique si l'avis est approuvé par le restaurant
+          default: false
+        clientId:
+          type: integer
+          description: Identifiant de la personne
+          format: int32
+        restaurantId:
+          type: integer
+          description: Identifiant du restaurant
+          format: int32
+        dateCreation:
+          type: string
+          description: Date de création de l'enregistrement
+          format: date-time
+        nombreVues:
+          type: integer
+          description: Nombre de vues de l'avis (calculé)
+          format: int32
+          default: 0
+      description: Détail d'un avis en lecture
+    ClientAvecCommandes:
+      required:
+        - id
+        - nom
+        - prenom
+        - dateCreation
+        - avisClients
+        - commandeId
+        - commandeDateCommande
+        - commandeMontantTotal
+        - commandeClientId
+        - commandeStatutCommande
+        - commandeLignes
+        - commandeDateCreation
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Identifiant de la personne
+          format: int32
+        nom:
+          maxLength: 100
+          type: string
+          description: Nom de la personne
+        prenom:
+          maxLength: 100
+          type: string
+          description: Prénom de la personne
+        departementCode:
+          $ref: '#/components/schemas/Departement'
+        dateCreation:
+          type: string
+          description: Date de création de l'enregistrement
+          format: date-time
+        email:
+          maxLength: 100
+          type: string
+          description: Adresse email du client
+        swileCardId:
+          type: integer
+          description: Identifiant de la carte Swile
+          format: int32
+        avisClients:
+          type: integer
+          description: Identifiant de l'avis
+          format: int32
+        commandeId:
+          type: array
+          items:
+            type: integer
+            description: Liste des commandes du client
+            format: int32
+        commandeDateCommande:
+          type: array
+          items:
+            type: string
+            description: Liste des commandes du client
+            format: date-time
+        commandeDateLivraison:
+          type: array
+          items:
+            type: string
+            description: Liste des commandes du client
+            format: date-time
+        commandeMontantTotal:
+          type: array
+          items:
+            type: number
+            description: Liste des commandes du client
+        commandeClientId:
+          type: integer
+          description: Identifiant de la personne
+          format: int32
+        commandeTableId:
+          type: integer
+          description: Identifiant de la table
+          format: int32
+        commandeReservationId:
+          type: integer
+          description: Identifiant de la réservation
+          format: int32
+        commandeStatutCommande:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatutCommande'
+        commandeAvisClientId:
+          type: integer
+          description: Identifiant de l'avis
+          format: int32
+        commandeLignes:
+          type: integer
+          description: Identifiant de la ligne
+          format: int32
+        commandeDateCreation:
+          type: array
+          items:
+            type: string
+            description: Liste des commandes du client
+            format: date-time
+      description: Client avec la liste de ses commandes
+    PersonneItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Identifiant de l'employé
+          format: int32
+        nom:
+          maxLength: 100
+          type: string
+          description: Nom de l'employé
+        prenom:
+          maxLength: 100
+          type: string
+          description: Prénom de l'employé
+      description: Détail d'une personne en liste.
+    ClientItem:
+      allOf:
+        - $ref: '#/components/schemas/PersonneItem'
+        - type: object
+          properties:
+            nomComplet:
+              maxLength: 100
+              type: string
+              description: Nom complet du client (calculé)
+              readOnly: true
+          description: Détail d'un client en liste
+    StatistiquesRestaurant:
+      required:
+        - restaurantId
+        - nombreCommandes
+        - chiffreAffaires
+        - nombreClients
+      type: object
+      properties:
+        restaurantId:
+          type: integer
+          description: Identifiant du restaurant
+          format: int32
+        nombreCommandes:
+          type: integer
+          description: Nombre total de commandes
+          format: int32
+          default: 0
+        chiffreAffaires:
+          type: number
+          description: Chiffre d'affaires total
+          default: 0
+        nombreClients:
+          type: integer
+          description: Nombre de clients uniques
+          format: int32
+          default: 0
+        noteMoyenne:
+          type: number
+          description: Note moyenne des avis
+      description: Statistiques d'un restaurant
+    RestaurantItem:
+      required:
+        - id
+        - nom
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Identifiant du restaurant
+          format: int32
+        nom:
+          maxLength: 100
+          type: string
+          description: Nom du restaurant
+        adresse:
+          maxLength: 100
+          type: string
+          description: Adresse du restaurant
+        telephone:
+          maxLength: 20
+          type: string
+          description: Numéro de téléphone
+          default: XX.XX.XX.XX.XX
+      description: Détail d'un restaurant en liste
+    PromotionWrite:
+      required:
+        - libelle
+        - pourcentageReduction
+        - dateDebut
+        - dateFin
+        - active
+      type: object
+      properties:
+        libelle:
+          maxLength: 100
+          type: string
+          description: Libellé de la promotion
+        pourcentageReduction:
+          type: integer
+          description: Pourcentage de réduction (0-100)
+          format: int32
+        dateDebut:
+          type: string
+          description: Date de début de la promotion
+          format: date-time
+        dateFin:
+          type: string
+          description: Date de fin de la promotion
+          format: date-time
+        active:
+          type: boolean
+          description: Indique si la promotion est active
+          default: true
+        restaurantId:
+          type: integer
+          description: Identifiant du restaurant
+          format: int32
+      description: Détail d'une promotion en écriture
+    PromotionRead:
+      required:
+        - platId
+        - libelle
+        - pourcentageReduction
+        - dateDebut
+        - dateFin
+        - active
+        - dateCreation
+      type: object
+      properties:
+        platId:
+          type: integer
+          description: Identifiant du plat
+          format: int32
+        libelle:
+          maxLength: 100
+          type: string
+          description: Libellé de la promotion
+        pourcentageReduction:
+          type: integer
+          description: Pourcentage de réduction (0-100)
+          format: int32
+        dateDebut:
+          type: string
+          description: Date de début de la promotion
+          format: date-time
+        dateFin:
+          type: string
+          description: Date de fin de la promotion
+          format: date-time
+        active:
+          type: boolean
+          description: Indique si la promotion est active
+          default: true
+        restaurantId:
+          type: integer
+          description: Identifiant du restaurant
+          format: int32
+        dateCreation:
+          type: string
+          description: Date de création de l'enregistrement
+          format: date-time
+      description: Détail d'une promotion en lecture
+    RestaurantAvecStatistiques:
+      required:
+        - id
+        - nom
+        - menus
+        - plats
+        - avisClients
+        - tableIds
+        - dateCreation
+        - tables
+        - nombrePlats
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Identifiant du restaurant
+          format: int32
+        nom:
+          maxLength: 100
+          type: string
+          description: Nom du restaurant
+        adresse:
+          maxLength: 100
+          type: string
+          description: Adresse du restaurant
+        telephone:
+          maxLength: 20
+          type: string
+          description: Numéro de téléphone
+          default: XX.XX.XX.XX.XX
+        menus:
+          type: integer
+          description: Identifiant du menu
+          format: int32
+        plats:
+          type: integer
+          description: Identifiant du plat
+          format: int32
+        promotions:
+          type: string
+          description: Plat concerné par la promotion.
+        avisClients:
+          type: integer
+          description: Identifiant de l'avis
+          format: int32
+        tableIds:
+          type: integer
+          description: Identifiant de la table
+          format: int32
+        dateCreation:
+          type: string
+          description: Date de création de l'enregistrement
+          format: date-time
+        tables:
+          type: array
+          items:
+            $ref: '#/components/schemas/TableRead'
+        nombrePlats:
+          type: integer
+          description: Nombre de plats du restaurant
+          format: int32
+          default: 0
+        noteMoyenne:
+          type: number
+          description: Note moyenne des avis clients
+      description: Restaurant avec ses statistiques
+tags:
+  - name: Personne
+  - name: Commande
+  - name: Menu
+  - name: Restaurant

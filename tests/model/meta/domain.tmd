@@ -17,6 +17,8 @@ domain:
     type: Integer
   sql:
     type: int
+  openapi:
+    type: int32
 ---
 domain:
   name: DO_SEQ_ID
@@ -35,6 +37,8 @@ domain:
     type: Integer
   sql:
     type: int
+  openapi:
+    type: int32
 ---
 domain:
   name: DO_ID_2
@@ -52,6 +56,8 @@ domain:
     type: Integer
   sql:
     type: int
+  openapi:
+    type: int32
 ---
 domain:
   name: DO_LIBELLE
@@ -67,6 +73,8 @@ domain:
     type: String
   sql:
     type: varchar
+  openapi:
+    type: string
 ---
 domain:
   name: DO_PRIX
@@ -86,6 +94,8 @@ domain:
       template: new BigDecimal({value})
   sql:
     type: decimal
+  openapi:
+    type: number
 ---
 domain:
   name: DO_QUANTITE
@@ -100,6 +110,8 @@ domain:
     type: Integer
   sql:
     type: int
+  openapi:
+    type: int32
 ---
 domain:
   name: DO_DATE_HEURE
@@ -118,6 +130,8 @@ domain:
       - java.time.LocalDateTime
   sql:
     type: timestamp
+  openapi:
+    type: date-time
 ---
 domain:
   name: DO_TELEPHONE
@@ -134,6 +148,8 @@ domain:
     type: String
   sql:
     type: varchar
+  openapi:
+    type: string
 ---
 domain:
   name: DO_CODE
@@ -149,6 +165,8 @@ domain:
     type: String
   sql:
     type: varchar
+  openapi:
+    type: string
 ---
 domain:
   name: DO_BOOLEEN
@@ -162,6 +180,8 @@ domain:
   java:
     type: Boolean
   sql:
+    type: boolean
+  openapi:
     type: boolean
 ---
 domain:
@@ -197,6 +217,8 @@ domain:
     type: byte[]
   sql:
     type: blob
+  openapi:
+    type: binary
 ---
 converter:
   from:
