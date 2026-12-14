@@ -10,7 +10,7 @@ custom:
   ../../src/Generators/TopModel.Generator.Sql: bc93b263e18fde4f3cb2b1f88d66181a
   ../../src/Generators/TopModel.Generator.Translation: e0a5ed8e49e98f44f08422f843f24739
   ../../src/Generators/TopModel.Generator.Documentation: 569e8ad8d83ee5ea320fcbdf7e4dc9e5
-  ../../src/Generators/TopModel.Generator.OpenApi: 58c648acddbc843128a01bbd2e205391
+  ../../src/Generators/TopModel.Generator.OpenApi: c0f81ae50586f5554c0bc1795cab435f
 generatedFiles:
   - ../output/angular/src/appgenerated/api/restaurant/commande.service.ts
   - ../output/angular/src/appgenerated/api/restaurant/menu.service.ts

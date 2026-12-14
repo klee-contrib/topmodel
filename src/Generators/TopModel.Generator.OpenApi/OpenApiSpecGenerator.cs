@@ -134,9 +134,12 @@ public class OpenApiSpecGenerator(
         return operationId;
     }
 
-    private static (JsonSchemaType? Type, string? Format) MapType(string sqlType)
+    /// <summary>
+    /// Mappe un type de domaine vers un type et un format OpenAPI.
+    /// </summary>
+    private static (JsonSchemaType? Type, string? Format) MapType(string type)
     {
-        return sqlType switch
+        return type switch
         {
             // Types OpenAPI natifs.
             "integer" => (JsonSchemaType.Integer, null),
@@ -147,30 +150,24 @@ public class OpenApiSpecGenerator(
             "object" => (JsonSchemaType.Object, null),
             "null" => (JsonSchemaType.Null, null),
 
-            // Types entiers.
-            "int" or "int2" or "int4" or "serial" or "smallint" => (JsonSchemaType.Integer, "int32"),
-            "int8" or "bigint" or "bigserial" => (JsonSchemaType.Integer, "int64"),
+            // Formats entiers.
+            "int32" => (JsonSchemaType.Integer, "int32"),
+            "int64" => (JsonSchemaType.Integer, "int64"),
 
-            // Types numériques.
-            "decimal" or "numeric" => (JsonSchemaType.Number, null),
-            "double" or "float8" => (JsonSchemaType.Number, "double"),
-            "real" or "float" or "float4" => (JsonSchemaType.Number, "float"),
+            // Formats numériques.
+            "float" => (JsonSchemaType.Number, "float"),
+            "double" => (JsonSchemaType.Number, "double"),
 
-            // Types chaînes.
-            "varchar" or "character varying" or "char" or "character" or "text" or "citext" or "name" => (JsonSchemaType.String, null),
-
-            // Types date/heure.
-            "timestamp" or "timestamptz" or "timestamp without time zone" or "timestamp with time zone" => (JsonSchemaType.String, "date-time"),
+            // Formats de chaînes.
+            "byte" => (JsonSchemaType.String, "byte"),
+            "binary" => (JsonSchemaType.String, "binary"),
             "date" => (JsonSchemaType.String, "date"),
-            "time" or "timetz" or "time without time zone" or "time with time zone" => (JsonSchemaType.String, "time"),
-
-            // Types binaires.
-            "blob" or "bytea" or "binary" or "varbinary" => (JsonSchemaType.String, "binary"),
-
-            // Autres.
-            "bool" => (JsonSchemaType.Boolean, null),
+            "date-time" => (JsonSchemaType.String, "date-time"),
+            "time" => (JsonSchemaType.String, "time"),
+            "password" => (JsonSchemaType.String, "password"),
             "uuid" => (JsonSchemaType.String, "uuid"),
-            "json" or "jsonb" => (JsonSchemaType.Object, null),
+
+            // Type inconnu : chaîne par défaut.
             _ => (JsonSchemaType.String, null),
         };
     }

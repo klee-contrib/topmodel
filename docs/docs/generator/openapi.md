@@ -59,7 +59,7 @@ Les classes de données référencées par les paramètres, corps de requête et
 - les **listes** (`DO_LISTE` et propriétés collection) deviennent des schémas `array` ;
 - les propriétés de longueur limitée reçoivent `maxLength`, et les propriétés `readonly` reçoivent `readOnly`.
 
-> Les types des propriétés sont récupérés via l'implémentation du domain pour le langage de la configuration : `openapi` par défaut, avec repli automatique sur `sql` si le domain n'en définit pas.
+> Les types des propriétés sont récupérés via l'implémentation du domain pour le langage de la configuration : `openapi` par défaut. Les types et formats OpenAPI natifs sont supportés (`integer`, `number`, `string`, `boolean`, `int32`, `int64`, `float`, `double`, `byte`, `binary`, `date`, `date-time`, `time`, `password`, `uuid`).
 
 ## Configuration
 

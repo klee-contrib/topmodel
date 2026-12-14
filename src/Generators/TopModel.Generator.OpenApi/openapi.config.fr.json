@@ -28,12 +28,12 @@
       "oneOf": [
         {
           "type": "string",
-          "description": "Langages de la configuration, appliqués dans l'ordre pour choisir l'implémentation correspondante des domaines, décorateurs et convertisseurs. Le langage `sql` est toujours ajouté en repli pour le mapping des types.\n\n- Valeur par défaut : `openapi`.\n- Variables par tag : **oui**.",
+          "description": "Langages de la configuration, appliqués dans l'ordre pour choisir l'implémentation correspondante des domaines, décorateurs et convertisseurs.\n\n- Valeur par défaut : `openapi`.\n- Variables par tag : **oui**.",
           "default": "openapi"
         },
         {
           "type": "array",
-          "description": "Langages de la configuration, appliqués dans l'ordre pour choisir l'implémentation correspondante des domaines, décorateurs et convertisseurs. Le langage `sql` est toujours ajouté en repli pour le mapping des types.\n\n- Valeur par défaut : `openapi`.\n- Variables par tag : **oui**.",
+          "description": "Langages de la configuration, appliqués dans l'ordre pour choisir l'implémentation correspondante des domaines, décorateurs et convertisseurs.\n\n- Valeur par défaut : `openapi`.\n- Variables par tag : **oui**.",
           "items": {
             "type": "string"
           }

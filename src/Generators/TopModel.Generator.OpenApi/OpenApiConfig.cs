@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Logging;
 using TopModel.Core.FileModel;
 using TopModel.Generator.Core;
 using TopModel.Utils;
@@ -82,21 +81,6 @@ public class OpenApiConfig : GeneratorConfigBase
                 file?.Name.Split('/')[^1].ToKebabCase()
             )
         ).Replace('\\', '/');
-    }
-
-    /// <summary>
-    /// Initialise les variables, en ajoutant le repli "sql" au langage de la configuration pour le mapping des types.
-    /// </summary>
-    /// <inheritdoc cref="GeneratorConfigBase.InitVariables" />
-    public override void InitVariables(string app, int number, ILogger? logger = null)
-    {
-        base.InitVariables(app, number, logger);
-
-        // Si aucun domaine n'a d'implémentation "openapi", on se replie sur l'implémentation "sql" pour le mapping des types.
-        if (!Language.Contains("sql"))
-        {
-            Language.Add("sql");
-        }
     }
 
     /// <summary>

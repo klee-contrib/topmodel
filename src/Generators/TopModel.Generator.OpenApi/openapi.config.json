@@ -28,12 +28,12 @@
       "oneOf": [
         {
           "type": "string",
-          "description": "Configuration languages, applied in order to select the corresponding domain, decorator, and converter implementation. The `sql` language is always appended as a fallback for type mapping.\n\n- Default: `openapi`.\n- Per-tag variables: **yes**.",
+          "description": "Configuration languages, applied in order to select the corresponding domain, decorator, and converter implementation.\n\n- Default: `openapi`.\n- Per-tag variables: **yes**.",
           "default": "openapi"
         },
         {
           "type": "array",
-          "description": "Configuration languages, applied in order to select the corresponding domain, decorator, and converter implementation. The `sql` language is always appended as a fallback for type mapping.\n\n- Default: `openapi`.\n- Per-tag variables: **yes**.",
+          "description": "Configuration languages, applied in order to select the corresponding domain, decorator, and converter implementation.\n\n- Default: `openapi`.\n- Per-tag variables: **yes**.",
           "items": {
             "type": "string"
           }

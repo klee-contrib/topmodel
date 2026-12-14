@@ -4,11 +4,17 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.OpenApi.YamlReader" />
     <PackageReference Include="MSTest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\TopModel.ModelGenerator\TopModel.ModelGenerator.csproj" />
     <ProjectReference Include="..\..\Utils\TopModel.Utils.Tests\TopModel.Utils.Tests.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\..\..\tests\output\openapi\openapi.yaml" Link="openapi.yaml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
   <ItemGroup>
     <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
