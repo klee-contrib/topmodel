@@ -18,6 +18,7 @@ public enum CoreMessage
     NoWatchersRegistered,
     NoYamlDocument,
     ParentAssociationComment,
+    ParameterValueInvalid,
     PropertyInvalidForAlias,
     PropertyInvalidForClass,
     PropertyInvalidForDataFlow,

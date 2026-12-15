@@ -62,7 +62,7 @@ public class EndpointLoader(FileChecker fileChecker, PropertyLoader propertyLoad
                                 var decorator = new DecoratorReference(prop)
                                 {
                                     ParameterReferences = fileChecker.Deserialize<
-                                        Dictionary<ParameterReference, StringWithVariables>
+                                        Dictionary<ParameterReference, ParameterValueLocation>
                                     >(parser),
                                 };
 
@@ -85,7 +85,7 @@ public class EndpointLoader(FileChecker fileChecker, PropertyLoader propertyLoad
                                 var annotation = new AnnotationReference(prop)
                                 {
                                     ParameterReferences = fileChecker.Deserialize<
-                                        Dictionary<ParameterReference, StringWithVariables>
+                                        Dictionary<ParameterReference, ParameterValueLocation>
                                     >(parser),
                                 };
 
@@ -114,7 +114,7 @@ public class EndpointLoader(FileChecker fileChecker, PropertyLoader propertyLoad
                                 var annotation = new AnnotationReference(prop)
                                 {
                                     ParameterReferences = fileChecker.Deserialize<
-                                        Dictionary<ParameterReference, StringWithVariables>
+                                        Dictionary<ParameterReference, ParameterValueLocation>
                                     >(parser),
                                 };
 

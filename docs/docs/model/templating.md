@@ -54,7 +54,7 @@ Permet de généraliser le comportement du décorateur `MonInterface` à toutes 
 
 ### Variables disponibles dans tous les cas
 
-- Les paramètres de l'annotation, du décorateur ou du domaine.
+- Les paramètres de l'annotation, du décorateur ou du domaine. Si une liste est passée comme valeur du paramètre, `{param}` affiche tous ses éléments séparés par `, ` et ses éléments sont accessibles par leur index, par exemple `{param[0]}` (qui sera également résolu comme la valeur du paramètre si on ne passe pas de liste), `{param[1]}`... Un index hors limites pour un paramètre connu renvoie une chaîne vide.
 - N'importe quelle variable définie dans la configuration (dans `variables` ou `tagVariables`).
 
 ### Variables disponibles pour une classe
@@ -134,6 +134,9 @@ Actuellement, voici les transformations gérées par `TopModel` :
 | `pascal`   | PascalCase                      |
 | `lower`    | lowercase                       |
 | `upper`    | UPPERCASE                       |
+| `dquote`   | "dquote"                        |
+| `squote`   | 'squote'                        |
+| `trim`     | (retire les espaces)            |
 | `path`     | `My.Module` => `My/Module`      |
 | `flat`     | `My.Module` => `MyModule`       |
 | `head`     | `My.Module` => `My`             |
@@ -147,4 +150,4 @@ Exemples :
 - `{variable:tail:path:upper}` pour `My.Top.Module` donnera `TOP/MODULE`
 - `{variable:path:snake}` pour `My.TopModule` donnera `my/top-module`
 
-_Remarque : Les transformations de casse (`kebab`, `camel`, `constant`...) sont appliquées sur chaque section de la valeur délimitée par un `.`, un `/` ou un `\`, ce qui permet notamment de gérer correctement le deuxième exemple._
+_Remarque : Les transformations de casse (`kebab`, `camel`, `constant`...) sont appliquées sur chaque section de la valeur délimitée par un `.`, un `/`, un `\` ou une virgule, ce qui permet notamment de gérer correctement le deuxième exemple. Les espaces autour des sections sont conservés, mais exclus de la transformation._

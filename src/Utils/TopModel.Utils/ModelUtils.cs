@@ -29,10 +29,26 @@ public static class ModelUtils
     /// </summary>
     /// <param name="value">Le texte en entrée.</param>
     /// <param name="transform">La transformation.</param>
+    /// <param name="isTrim">Précise si la transformation est un trim.</param>
     /// <returns>Le texte en sortie.</returns>
-    public static string ApplyTransform(this string value, Func<string, string> transform)
+    public static string ApplyTransform(this string value, Func<string, string> transform, bool isTrim = false)
     {
-        return Regex.Replace(value, @"[^./\\]+", match => transform(match.Value));
+        return Regex.Replace(value, @"[^.,/\\]+", match =>
+        {
+            var trimmed = match.Value.Trim();
+            if (isTrim)
+            {
+                return trimmed;
+            }
+
+            if (trimmed.Length == 0)
+            {
+                return match.Value;
+            }
+
+            var start = match.Value.Length - match.Value.TrimStart().Length;
+            return match.Value[..start] + transform(trimmed) + match.Value[(start + trimmed.Length)..];
+        });
     }
 
     public static void CombinePath<T>(string directoryName, T classe, Expression<Func<T, string?>> getter)

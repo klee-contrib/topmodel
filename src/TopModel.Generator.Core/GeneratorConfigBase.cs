@@ -806,7 +806,7 @@ public abstract class GeneratorConfigBase : WatcherConfigBase
     private IEnumerable<(string Annotation, IEnumerable<string> Imports)> GetDecoratorAnnotations(
         IPropertyContainer container,
         Decorator decorator,
-        IDictionary<string, string> parameters,
+        IDictionary<string, ParameterValue> parameters,
         IEnumerable<Annotation> excludedAnnotations,
         string tag
     )
@@ -865,7 +865,7 @@ public abstract class GeneratorConfigBase : WatcherConfigBase
         Func<DecoratorImplementation, StringWithVariables?> getter,
         IPropertyContainer container,
         Decorator decorator,
-        IDictionary<string, string> parameters,
+        IDictionary<string, ParameterValue> parameters,
         string tag
     )
     {
@@ -903,7 +903,7 @@ public abstract class GeneratorConfigBase : WatcherConfigBase
         Func<DecoratorImplementation, IEnumerable<StringWithVariables>> getter,
         IPropertyContainer container,
         Decorator decorator,
-        IDictionary<string, string> parameters,
+        IDictionary<string, ParameterValue> parameters,
         string tag
     )
     {

@@ -143,7 +143,7 @@ internal class DecoratorResolver(
                                     targetDecorator,
                                     decoratorRef.ParameterReferences.ToDictionary(
                                         pr => pr.Key.Value,
-                                        pr => pr.Value.Value
+                                        pr => ParameterValue.FromLocation(pr.Value)
                                     )
                                 )
                             );

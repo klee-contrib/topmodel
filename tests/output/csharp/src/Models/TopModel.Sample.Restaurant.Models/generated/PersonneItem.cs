@@ -20,11 +20,13 @@ public abstract partial record PersonneItem
     /// Nom de l'employé.
     /// </summary>
     [StringLength(100)]
+    [Display(Name = "Nom,")]
     public string? Nom { get; set; }
 
     /// <summary>
     /// Prénom de l'employé.
     /// </summary>
     [StringLength(100)]
+    [Display(Name = ",Prenom")]
     public string? Prenom { get; set; }
 }

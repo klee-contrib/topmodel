@@ -165,6 +165,9 @@
   <data name="ParentAssociationComment" xml:space="preserve">
     <value>Association vers la clé primaire de la classe parente</value>
   </data>
+  <data name="ParameterValueInvalid" xml:space="preserve">
+    <value>La valeur d'un paramètre doit être un scalaire ou une séquence de scalaires.</value>
+  </data>
   <data name="PropertyInvalidForAlias" xml:space="preserve">
     <value>Propriété '{0}' inconnue pour un alias.</value>
   </data>

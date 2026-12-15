@@ -176,7 +176,7 @@ public class AnnotationResolver(
                     )
                 )
                 {
-                    annotationsToResolve.Add(new(annotation, new Dictionary<string, string>()));
+                    annotationsToResolve.Add(new(annotation, new Dictionary<string, ParameterValue>()));
                 }
             }
 
@@ -273,7 +273,10 @@ public class AnnotationResolver(
                         annotationsToResolve.Add(
                             new(
                                 annotation,
-                                annotationRef.ParameterReferences.ToDictionary(pr => pr.Key.Value, pr => pr.Value.Value)
+                                annotationRef.ParameterReferences.ToDictionary(
+                                    pr => pr.Key.Value,
+                                    pr => ParameterValue.FromLocation(pr.Value)
+                                )
                             )
                         );
                     }

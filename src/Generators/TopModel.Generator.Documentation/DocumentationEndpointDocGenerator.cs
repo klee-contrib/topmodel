@@ -75,7 +75,14 @@ public class DocumentationEndpointDocGenerator(
                         ", ",
                         endpoint
                             .Annotations.Where(a => authorizationAnnotations.Contains(a.Annotation.Name))
-                            .SelectMany(a => a.Parameters.Select(p => p.Value))
+                            .SelectMany(a => a.Parameters.Values)
+                            .SelectMany(p =>
+                                p switch
+                                {
+                                    string text => new[] { text }.AsEnumerable(),
+                                    IList<string> items => items.AsEnumerable(),
+                                }
+                            )
                     )
                 );
             }

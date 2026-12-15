@@ -2,6 +2,15 @@
   "$id": "topmodel.json",
   "$schema": "http://json-schema.org/draft-07/schema#",
   "definitions": {
+    "parameterValue": {
+      "oneOf": [
+        { "type": ["string", "boolean", "integer", "number"] },
+        {
+          "type": "array",
+          "items": { "type": ["string", "boolean", "integer", "number"] }
+        }
+      ]
+    },
     "domain": {
       "oneOf": [
         {
@@ -22,7 +31,7 @@
               "type": "object",
               "description": "Domain parameters.",
               "additionalProperties": {
-                "type": "string"
+                "$ref": "#/definitions/parameterValue"
               }
             }
           }
@@ -42,7 +51,7 @@
             "type": "object",
             "description": "Annotation parameters",
             "additionalProperties": {
-              "type": "string"
+              "$ref": "#/definitions/parameterValue"
             }
           }
         }
@@ -61,7 +70,7 @@
             "type": "object",
             "description": "Decorator parameters",
             "additionalProperties": {
-              "type": "string"
+              "$ref": "#/definitions/parameterValue"
             }
           }
         }
@@ -624,7 +633,7 @@
           "description": "Whether the parameter is required."
         },
         "defaultValue": {
-          "type": "string",
+          "type": ["string", "boolean", "integer", "number"],
           "description": "Default parameter value. If omitted, the value is an empty string."
         }
       }
@@ -1199,13 +1208,7 @@
             "type": {
               "type": "string",
               "description": "Data flow type.",
-              "enum": [
-                "insert",
-                "replace",
-                "hardReplace",
-                "merge",
-                "mergeDisable"
-              ]
+              "enum": ["insert", "replace", "hardReplace", "merge", "mergeDisable"]
             },
             "dependsOn": {
               "type": "array",
@@ -1221,13 +1224,7 @@
               "items": {
                 "type": "string",
                 "description": "Hook name",
-                "enum": [
-                  "beforeFlow",
-                  "afterSource",
-                  "map",
-                  "beforeTarget",
-                  "afterFlow"
-                ]
+                "enum": ["beforeFlow", "afterSource", "map", "beforeTarget", "afterFlow"]
               }
             },
             "activeProperty": {

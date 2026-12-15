@@ -84,7 +84,7 @@ public interface CommandeController {
 	 *
 	 * @return Fichier CSV des commandes.
 	 */
-	@PreAuthorize("isAuthenticated()")
+	@PreAuthorize("hasAnyRole('ADMIN')")
 	@Operation(description = "Exporte les commandes au format CSV")
 	@GetMapping(path = "commandes/export", produces = "application/octet-stream")
 	byte[] exportCommandes(@Parameter(description = "Date et heure de la commande") @RequestParam(value = "dateDebut", required = true) LocalDateTime dateDebut, @Parameter(description = "Date et heure de la commande") @RequestParam(value = "dateFin", required = true) LocalDateTime dateFin);

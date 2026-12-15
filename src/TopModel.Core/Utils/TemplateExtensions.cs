@@ -13,7 +13,7 @@ public static class TemplateExtensions
             return template.ParseTemplate(
                 p,
                 p.Domain?.TemplateParameters ?? [],
-                p.Domain?.Parameters ?? new Dictionary<string, string>(),
+                p.Domain?.Parameters ?? new Dictionary<string, ParameterValue>(),
                 config,
                 tag
             );
@@ -22,7 +22,7 @@ public static class TemplateExtensions
         public string ParseTemplate(
             IProperty p,
             IList<TemplateParameter> templateParameters,
-            IDictionary<string, string> parameterValues,
+            IDictionary<string, ParameterValue> parameterValues,
             WatcherConfigBase config,
             string tag
         )
@@ -47,7 +47,7 @@ public static class TemplateExtensions
         public string ParseTemplate(
             IPropertyContainer c,
             IList<TemplateParameter> templateParameters,
-            IDictionary<string, string> parameterValues,
+            IDictionary<string, ParameterValue> parameterValues,
             WatcherConfigBase config,
             string tag
         )
@@ -86,6 +86,37 @@ public static class TemplateExtensions
             }
 
             return result;
+        }
+    }
+
+    extension(ParameterValue value)
+    {
+        public ParameterValue ParseTemplate(IProperty property, WatcherConfigBase config, string tag)
+        {
+            return value switch
+            {
+                string text => new(text.ParseTemplate(property, config, tag)),
+                IList<string> items => new(items.Select(item => item.ParseTemplate(property, config, tag)).ToList()),
+            };
+        }
+
+        public ParameterValue ParseTemplate(
+            IPropertyContainer container,
+            IList<TemplateParameter> templateParameters,
+            IDictionary<string, ParameterValue> parameterValues,
+            WatcherConfigBase config,
+            string tag
+        )
+        {
+            return value switch
+            {
+                string text => new(text.ParseTemplate(container, templateParameters, parameterValues, config, tag)),
+                IList<string> items => new(
+                    items
+                        .Select(item => item.ParseTemplate(container, templateParameters, parameterValues, config, tag))
+                        .ToList()
+                ),
+            };
         }
     }
 
@@ -129,7 +160,7 @@ public static class TemplateExtensions
         private string ResolveVariable(
             IPropertyContainer container,
             IList<TemplateParameter> templateParameters,
-            IDictionary<string, string> parameterValues,
+            IDictionary<string, ParameterValue> parameterValues,
             WatcherConfigBase config,
             string tag
         )
@@ -145,7 +176,7 @@ public static class TemplateExtensions
         private string ResolveVariable(
             IProperty p,
             IList<TemplateParameter> templateParameters,
-            IDictionary<string, string> parameterValues,
+            IDictionary<string, ParameterValue> parameterValues,
             WatcherConfigBase config,
             string tag
         )
@@ -223,7 +254,7 @@ public static class TemplateExtensions
         private string ResolveVariable(
             Class c,
             IList<TemplateParameter> templateParameters,
-            IDictionary<string, string> parameterValues,
+            IDictionary<string, ParameterValue> parameterValues,
             WatcherConfigBase config,
             string tag
         )
@@ -309,7 +340,7 @@ public static class TemplateExtensions
         private string ResolveVariable(
             Endpoint e,
             IList<TemplateParameter> templateParameters,
-            IDictionary<string, string> parameterValues,
+            IDictionary<string, ParameterValue> parameterValues,
             WatcherConfigBase config,
             string tag
         )
@@ -385,18 +416,32 @@ public static class TemplateExtensions
 
         private string? TryResolveParameters(
             IList<TemplateParameter> templateParameters,
-            IDictionary<string, string> parameterValues
+            IDictionary<string, ParameterValue> parameterValues
         )
         {
-            foreach (var parameter in templateParameters)
+            var indexed = Regex.Match(input, @"^(.*?)\[([0-9]+)\]$");
+            var parameter = templateParameters.FirstOrDefault(p => p.Name == input)
+                ?? (indexed.Success ? templateParameters.FirstOrDefault(p => p.Name == indexed.Groups[1].Value) : null);
+            if (parameter == null)
             {
-                if (input == parameter.Name)
-                {
-                    return parameterValues.TryGetValue(parameter.Name, out var value) ? value : parameter.DefaultValue;
-                }
+                return null;
             }
 
-            return null;
+            var hasIndex = input != parameter.Name;
+            int? index = hasIndex && int.TryParse(indexed.Groups[2].Value, out var parsedIndex) ? parsedIndex : null;
+            if (!parameterValues.TryGetValue(parameter.Name, out var value))
+            {
+                return !hasIndex || index == 0 ? parameter.DefaultValue : string.Empty;
+            }
+
+            return value switch
+            {
+                string text when !hasIndex || index == 0 => text,
+                IList<string> items when !hasIndex => string.Join(", ", items),
+                IList<string> items when index is int listIndex && listIndex < items.Count => items[listIndex],
+                IList<string> => string.Empty,
+                string => string.Empty,
+            };
         }
     }
 
@@ -428,6 +473,19 @@ public static class TemplateExtensions
                         break;
                     case "upper":
                         value = value.ApplyTransform(v => v.ToUpper());
+                        break;
+                    case "dquote":
+                        value = value.ApplyTransform(v =>
+                            v.Length >= 2 && v[0] == '"' && v[^1] == '"' ? v : $"\"{v}\""
+                        );
+                        break;
+                    case "squote":
+                        value = value.ApplyTransform(v =>
+                            v.Length >= 2 && v[0] == '\'' && v[^1] == '\'' ? v : $"'{v}'"
+                        );
+                        break;
+                    case "trim":
+                        value = value.ApplyTransform(v => v.Trim(), isTrim: true);
                         break;
                     case "flat":
                         value = value.ToFlat();
