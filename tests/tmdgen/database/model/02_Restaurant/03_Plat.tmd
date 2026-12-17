@@ -196,6 +196,10 @@ class:
     - name: PprVegetarien
       domain: DO_BOOLEAN
       comment: Si le plat est végétarien.
+
+    - association: CategoriePlat
+      comment: Catégorie du plat originale.
+      role: Original
 ---
 class:
   name: Table

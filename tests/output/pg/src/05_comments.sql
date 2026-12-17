@@ -212,6 +212,7 @@ comment on column plat.lie_id_createur is 'Restaurant qui a créé ce plat';
 comment on column plat.pla_date_creation is 'Date de création de l''enregistrement';
 comment on column plat.pbo_volume is 'Volume de la boisson';
 comment on column plat.ppr_vegetarien is 'Si le plat est végétarien.';
+comment on column plat.cat_code_original is 'Catégorie du plat originale.';
 
 /**
   * Commentaires pour la table prestataire

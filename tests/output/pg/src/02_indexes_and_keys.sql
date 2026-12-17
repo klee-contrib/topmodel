@@ -394,6 +394,20 @@ alter table plat
 		references lieu (lie_id);
 
 /**
+  * Création de l'index de clef étrangère pour plat.cat_code_original
+ **/
+create index idx_ppr_cat_code_original_fk on plat (
+	cat_code_original ASC
+);
+
+/**
+  * Génération de la contrainte de clef étrangère pour plat.cat_code_original
+ **/
+alter table plat
+	add constraint fk_plat_principal_cat_code_original foreign key (cat_code_original)
+		references categorie_plat (cat_code);
+
+/**
   * Génération de la contrainte de clef étrangère pour promotion.pla_id
  **/
 alter table promotion

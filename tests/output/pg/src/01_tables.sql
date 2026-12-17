@@ -263,6 +263,7 @@ create table plat (
 	pla_date_creation timestamp not null,
 	pbo_volume int,
 	ppr_vegetarien boolean,
+	cat_code_original varchar(10),
 	constraint pk_plat primary key (pla_id)
 );
 

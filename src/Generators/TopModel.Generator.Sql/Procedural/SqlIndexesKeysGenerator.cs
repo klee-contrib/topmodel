@@ -59,14 +59,18 @@ public class SqlIndexesKeysGenerator(ILogger<SqlIndexesKeysGenerator> logger, IF
             Config.GetMessage(SqlMessage.SqlIndexesHeader)
         );
 
-        foreach (var fkProperty in classes.OrderBy(c => c.SqlName).SelectMany(GetForeignKeys))
+        foreach (
+            var (classe, fkProperty) in classes
+                .OrderBy(c => c.SqlName)
+                .SelectMany(classe => GetForeignKeys(classe).Select(fk => (classe, fk)))
+        )
         {
-            if (fkProperty.Class.PrimaryKey.Count() != 1 || fkProperty.Class.PrimaryKey.Single() != fkProperty)
+            if (classe.PrimaryKey.Count() != 1 || classe.PrimaryKey.Single() != fkProperty)
             {
-                WriteForeignKeyIndex(fkProperty, writer, tag);
+                WriteForeignKeyIndex(classe, fkProperty, writer, tag);
             }
 
-            WriteForeignKeyConstraint(fkProperty, writer, tag);
+            WriteForeignKeyConstraint(classe, fkProperty, writer, tag);
         }
 
         foreach (var classe in classes.Where(c => c.Indexes.Count > 0).OrderBy(c => c.SqlName))
@@ -96,11 +100,16 @@ public class SqlIndexesKeysGenerator(ILogger<SqlIndexesKeysGenerator> logger, IF
     /// <summary>
     /// Ecrit la contrainte de clé étrangère.
     /// </summary>
+    /// <param name="classe">Classe portant la table.</param>
     /// <param name="sourceProperty">Propriété portant la clé étrangère.</param>
     /// <param name="writer">Writer.</param>
     /// <param name="tag">Tag.</param>
-    /// <param name="classe">Classe portant la table (par défaut, celle de la propriété).</param>
-    protected virtual void WriteForeignKeyConstraint(IProperty sourceProperty, IFileWriter writer, string tag)
+    protected virtual void WriteForeignKeyConstraint(
+        Class classe,
+        IProperty sourceProperty,
+        IFileWriter writer,
+        string tag
+    )
     {
         var targetProperty = sourceProperty.AssociationProperty!;
         var association = sourceProperty.Association!;
@@ -116,12 +125,12 @@ public class SqlIndexesKeysGenerator(ILogger<SqlIndexesKeysGenerator> logger, IF
             "  * "
                 + Config.GetMessage(
                     SqlMessage.ForeignKeyConstraintCreation,
-                    Config.GetSqlName(sourceProperty.Class, tag, noQuote: true),
+                    Config.GetSqlName(classe, tag, noQuote: true),
                     Config.GetSqlName(sourceProperty, tag, noQuote: true)
                 )
         );
         writer.WriteLine(" **/");
-        writer.WriteLine("alter table " + Config.GetSqlName(sourceProperty.Class, tag));
+        writer.WriteLine("alter table " + Config.GetSqlName(classe, tag));
 
         writer.WriteLine(
             $"\tadd constraint {Config.GetSqlForeignKeyName(sourceProperty, tag)} foreign key ({Config.GetSqlName(sourceProperty, tag)})"
@@ -145,11 +154,11 @@ public class SqlIndexesKeysGenerator(ILogger<SqlIndexesKeysGenerator> logger, IF
     /// <summary>
     /// Ecrit l'index associé à la clé étrangère.
     /// </summary>
+    /// <param name="classe">Classe portant la table.</param>
     /// <param name="property">Propriété portant la clé étrangère.</param>
     /// <param name="writer">Writer.</param>
     /// <param name="tag">Tag.</param>
-    /// <param name="classe">Classe portant la table (par défaut, celle de la propriété).</param>
-    protected virtual void WriteForeignKeyIndex(IProperty property, IFileWriter writer, string tag)
+    protected virtual void WriteForeignKeyIndex(Class classe, IProperty property, IFileWriter writer, string tag)
     {
         writer.WriteLine();
         writer.WriteLine("/**");
@@ -157,13 +166,13 @@ public class SqlIndexesKeysGenerator(ILogger<SqlIndexesKeysGenerator> logger, IF
             "  * "
                 + Config.GetMessage(
                     SqlMessage.ForeignKeyIndexCreation,
-                    Config.GetSqlName(property.Class, tag, noQuote: true),
+                    Config.GetSqlName(classe, tag, noQuote: true),
                     Config.GetSqlName(property, tag, noQuote: true)
                 )
         );
         writer.WriteLine(" **/");
         writer.WriteLine(
-            $"create index {Config.GetSqlIndexForeignKeyName(property, tag)} on {Config.GetSqlName(property.Class, tag)} ("
+            $"create index {Config.GetSqlIndexForeignKeyName(property, tag)} on {Config.GetSqlName(classe, tag)} ("
         );
         writer.WriteLine("\t" + Config.GetSqlName(property, tag) + " ASC");
         writer.WriteLine($"){Config.GetTablespaceDeclaration(Config.IndexTablespace)}{Config.BatchSeparator}");

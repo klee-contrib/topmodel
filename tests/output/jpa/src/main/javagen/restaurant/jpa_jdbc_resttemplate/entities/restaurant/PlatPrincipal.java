@@ -25,6 +25,13 @@ public class PlatPrincipal extends Plat {
 	private Boolean vegetarien;
 
 	/**
+	 * Catégorie du plat originale.
+	 */
+	@NotNull
+	@Column("cat_code_original")
+	private String categoriePlatOriginal;
+
+	/**
 	 * Accesseur de 'vegetarien'.
 	 *
 	 * @return Valeur de {@link #vegetarien vegetarien}.
@@ -34,10 +41,27 @@ public class PlatPrincipal extends Plat {
 	}
 
 	/**
+	 * Accesseur de 'categoriePlatOriginal'.
+	 *
+	 * @return Valeur de {@link #categoriePlatOriginal categoriePlatOriginal}.
+	 */
+	public String getCategoriePlatOriginal() {
+		return this.categoriePlatOriginal;
+	}
+
+	/**
 	 * Définit la valeur de {@link #vegetarien vegetarien}.
 	 * @param vegetarien Valeur à définir.
 	 */
 	public void setVegetarien(Boolean vegetarien) {
 		this.vegetarien = vegetarien;
+	}
+
+	/**
+	 * Définit la valeur de {@link #categoriePlatOriginal categoriePlatOriginal}.
+	 * @param categoriePlatOriginal Valeur à définir.
+	 */
+	public void setCategoriePlatOriginal(String categoriePlatOriginal) {
+		this.categoriePlatOriginal = categoriePlatOriginal;
 	}
 }

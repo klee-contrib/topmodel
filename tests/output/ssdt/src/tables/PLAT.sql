@@ -18,10 +18,12 @@ create table PLAT (
 	PLA_DATE_CREATION timestamp not null,
 	PBO_VOLUME int,
 	PPR_VEGETARIEN boolean,
+	CAT_CODE_ORIGINAL varchar(10),
 	constraint PK_PLAT primary key clustered (PLA_ID asc),
 	constraint FK_PLAT_CAT_CODE foreign key (CAT_CODE) references CATEGORIE_PLAT (CAT_CODE),
 	constraint FK_PLAT_LIE_ID foreign key (LIE_ID) references LIEU (LIE_ID),
-	constraint FK_PLAT_LIE_ID_CREATEUR foreign key (LIE_ID_CREATEUR) references LIEU (LIE_ID))
+	constraint FK_PLAT_LIE_ID_CREATEUR foreign key (LIE_ID_CREATEUR) references LIEU (LIE_ID),
+	constraint FK_PLAT_PRINCIPAL_CAT_CODE_ORIGINAL foreign key (CAT_CODE_ORIGINAL) references CATEGORIE_PLAT (CAT_CODE))
 go
 
 /**
@@ -43,6 +45,11 @@ go
 /* Index sur la colonne de clé étrangère PLAT.LIE_ID_CREATEUR */
 create nonclustered index IDX_PLA_LIE_ID_CREATEUR_FK
 	on PLAT (LIE_ID_CREATEUR asc)
+go
+
+/* Index sur la colonne de clé étrangère PLAT.CAT_CODE_ORIGINAL */
+create nonclustered index IDX_PPR_CAT_CODE_ORIGINAL_FK
+	on PLAT (CAT_CODE_ORIGINAL asc)
 go
 
 /**
@@ -71,4 +78,6 @@ go
 execute sp_addextendedproperty 'MS_Description', 'Volume de la boisson', 'SCHEMA', 'dbo', 'TABLE', 'PLAT', 'COLUMN', 'PBO_VOLUME'
 go
 execute sp_addextendedproperty 'MS_Description', 'Si le plat est végétarien.', 'SCHEMA', 'dbo', 'TABLE', 'PLAT', 'COLUMN', 'PPR_VEGETARIEN'
+go
+execute sp_addextendedproperty 'MS_Description', 'Catégorie du plat originale.', 'SCHEMA', 'dbo', 'TABLE', 'PLAT', 'COLUMN', 'CAT_CODE_ORIGINAL'
 go

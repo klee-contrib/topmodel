@@ -22,4 +22,10 @@ public partial record PlatPrincipal : Plat
     [Column("ppr_vegetarien")]
     [Required]
     public bool? Vegetarien { get; set; }
+
+    /// <summary>
+    /// Catégorie du plat originale.
+    /// </summary>
+    [Required]
+    public CategoriePlat? CategoriePlatOriginal { get; set; }
 }

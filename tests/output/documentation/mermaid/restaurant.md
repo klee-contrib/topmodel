@@ -110,6 +110,7 @@ class PlatBoisson{
 class PlatPrincipal{
  DO_BOOLEEN Vegetarien
 }
+PlatPrincipal "1" --> "0..*" CategoriePlat : Original
 %% Promotion sur un plat
 class Promotion{
  DO_LIBELLE Libelle

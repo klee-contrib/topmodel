@@ -135,6 +135,10 @@ class:
       domain: DO_BOOLEEN
       required: true
       comment: Si le plat est végétarien.
+    - association: CategoriePlat
+      role: Original
+      required: true
+      comment: Catégorie du plat originale.
 ---
 class:
   name: PlatDessert

@@ -181,6 +181,7 @@ public partial class TopModelSampleDbContext
 
         var platPrincipal = modelBuilder.Entity<PlatPrincipal>();
         platPrincipal.Property(p => p.Vegetarien).HasComment("Si le plat est végétarien.");
+        platPrincipal.Property("CategoriePlatCodeOriginal").HasComment("Catégorie du plat originale.");
 
         var prestataire = modelBuilder.Entity<Prestataire>();
         prestataire.ToTable(t => t.HasComment("Prestaire du restaurant"));

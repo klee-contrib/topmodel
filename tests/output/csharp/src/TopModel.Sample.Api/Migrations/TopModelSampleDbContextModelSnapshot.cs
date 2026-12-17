@@ -17,7 +17,7 @@ partial class TopModelSampleDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261211092827_clic";
+    public override string LastMigrationId => "20261217140956_clic";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1620,10 +1620,19 @@ partial class TopModelSampleDbContextModelSnapshot : ModelSnapshot
             {
                 b.HasBaseType("TopModel.Sample.Clients.Db.Models.Restaurant.Plat");
 
+                b.Property<string>("CategoriePlatCodeOriginal")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)")
+                    .HasColumnName("cat_code_original")
+                    .HasComment("Catégorie du plat originale.");
+
                 b.Property<bool>("Vegetarien")
                     .HasColumnType("boolean")
                     .HasColumnName("ppr_vegetarien")
                     .HasComment("Si le plat est végétarien.");
+
+                b.HasIndex("CategoriePlatCodeOriginal");
 
                 b.ToTable("plat");
 
@@ -1965,6 +1974,17 @@ partial class TopModelSampleDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("Restaurant");
+            });
+
+        modelBuilder.Entity("TopModel.Sample.Clients.Db.Models.Restaurant.PlatPrincipal", b =>
+            {
+                b.HasOne("TopModel.Sample.Restaurant.Models.CategoriePlat", "CategoriePlatOriginal")
+                    .WithMany()
+                    .HasForeignKey("CategoriePlatCodeOriginal")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("CategoriePlatOriginal");
             });
 
         modelBuilder.Entity("TopModel.Sample.Clients.Db.Models.Restaurant.Commande", b =>

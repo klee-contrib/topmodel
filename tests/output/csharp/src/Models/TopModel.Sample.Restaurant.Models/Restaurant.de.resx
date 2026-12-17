@@ -381,6 +381,9 @@
   <data name="restaurant.platBoisson.volume" xml:space="preserve">
     <value>Volume</value>
   </data>
+  <data name="restaurant.platPrincipal.categoriePlatCodeOriginal" xml:space="preserve">
+    <value>CategoriePlatOriginal</value>
+  </data>
   <data name="restaurant.platPrincipal.vegetarien" xml:space="preserve">
     <value>Vegetarien</value>
   </data>

@@ -14,5 +14,9 @@ public class PlatPrincipal_ extends Plat_ {
 
 	public static volatile SingularAttribute<PlatPrincipal, Boolean> vegetarien;
 
+	public static volatile SingularAttribute<PlatPrincipal, CategoriePlat> categoriePlatOriginal;
+
 	public static final String VEGETARIEN = "vegetarien";
+
+	public static final String CATEGORIE_PLAT_ORIGINAL = "categoriePlatOriginal";
 }

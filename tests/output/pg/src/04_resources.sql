@@ -299,8 +299,11 @@ insert into translation(tra_resource_key, tra_lang, tra_value) values('restauran
 
 /**		Initialisation des traductions des propriétés de la table plat_principal		**/
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.platPrincipal.vegetarien', 'fr', 'Vegetarien');
+insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.platPrincipal.categoriePlatCodeOriginal', 'fr', 'CategoriePlatOriginal');
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.platPrincipal.vegetarien', 'de', 'Vegetarien');
+insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.platPrincipal.categoriePlatCodeOriginal', 'de', 'CategoriePlatOriginal');
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.platPrincipal.vegetarien', 'en', 'Vegetarien');
+insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.platPrincipal.categoriePlatCodeOriginal', 'en', 'CategoriePlatOriginal');
 
 /**		Initialisation des traductions des propriétés de la table promotion		**/
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.promotion.platId', 'fr', 'Plat');
