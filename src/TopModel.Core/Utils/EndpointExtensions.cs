@@ -31,7 +31,7 @@ public static class EndpointExtensions
             return property.NameCamel;
         }
 
-        var trigram = alp.Trigram?.ToLower() ?? alp.FinalTrigram?.ToLower() ?? alp.Property.Class.NameCamel;
+        var trigram = alp.Trigram?.ToLower() ?? alp.FinalTrigram?.ToLower() ?? alp.Property.Class?.NameCamel;
 
         if (string.IsNullOrWhiteSpace(trigram))
         {

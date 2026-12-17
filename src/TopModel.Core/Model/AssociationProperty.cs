@@ -13,7 +13,7 @@ internal class AssociationProperty(Declaration declaration) : IProperty
 
     public LocatedString? Trigram { get; set; }
 
-    public string? FinalTrigram => Trigram ?? Property.FinalTrigram ?? Class?.Trigram;
+    public string? FinalTrigram => Trigram ?? Property?.FinalTrigram ?? Class?.Trigram;
 
     public virtual LocatedString? ClassName { get; set; }
 
