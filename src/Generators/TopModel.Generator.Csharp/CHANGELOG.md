@@ -1,5 +1,11 @@
 # Changelog C#
 
+## 5.1.1
+
+- [`8819567`](https://github.com/klee-contrib/topmodel/commit/8819567d9275156491c8f75dc45249a00cf33101) - [C#] Fix annotation `[Key]` désormais posée pour `ReferenceKey`
+
+  L'évol précédente avait impacté la génération de l'annotation pour ne la mettre que sur les classes persistées (alors qu'avant elle était aussi sur tous les alias de PK simples). Ce correctif clarifie cette génération pour la mettre sur la `ReferenceKey` de la propriété (la clé d'une classe de référence, donc une clé primaire simple, aliasée ou non, ou la première propriété unique d'une classe non persistée), ce qui est cohérent avec son usage effectif dans le code.
+
 ## 5.1.0
 
 - [`ba5a50d`](https://github.com/klee-contrib/topmodel/commit/ba5a50d5d2dcc4bf55fe23378a40cee3ae0b7158) - [C#] `noSchemaAttributes` et retrait de `useEFMigrations`
