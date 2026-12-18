@@ -45,6 +45,7 @@ public partial record TypeFacture
     /// <summary>
     /// Code du type de facture.
     /// </summary>
+    [Key]
     public Codes? Code { get; init; }
 
     /// <summary>

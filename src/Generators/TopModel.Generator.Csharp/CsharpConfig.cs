@@ -666,19 +666,16 @@ public class CsharpConfig : GeneratorConfigBase
 
     public virtual bool HasDatabaseGeneratedNoneAnnotation(IProperty property, string type)
     {
-        return HasKeyAnnotation(property, type)
+        return HasKeyAnnotation(property)
             && DbContextPath != null
             && (type == "int" || type == "int?" || type == "Guid" || type == "Guid?")
             && property.GeneratedValue == null
             && property.Association == null;
     }
 
-    public virtual bool HasKeyAnnotation(IProperty property, string tag)
+    public virtual bool HasKeyAnnotation(IProperty property)
     {
-        return IsPersistent(property.Class, tag)
-            && property.PrimaryKey
-            && property.Class.PrimaryKey.Count() == 1
-            && !UseClassForAssociation(property);
+        return property == property.Class.ReferenceKey && !UseClassForAssociation(property);
     }
 
     public virtual bool HasNotMappedAnnotation(IProperty property, string tag)

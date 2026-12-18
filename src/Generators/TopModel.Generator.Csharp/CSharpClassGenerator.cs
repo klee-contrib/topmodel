@@ -417,7 +417,7 @@ public class CSharpClassGenerator(ILogger<CSharpClassGenerator> logger, IFileWri
                 w.WriteAttribute(1, "NotMapped");
             }
 
-            var isPk = Config.HasKeyAnnotation(property, tag);
+            var isPk = Config.HasKeyAnnotation(property);
 
             if (isPk && !Config.NoSchemaAttributes)
             {
