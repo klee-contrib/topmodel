@@ -124,6 +124,19 @@ _Remarque : les décorateurs d'endpoints ne fonctionnent que pour la génératio
 
 _Remarque 2 : `extends`, `implements` et `generateInterface` ne sont évidemment pas utilisés lorsqu'un endpoint est décoré_
 
+## Ciblage des décorateurs
+
+Par défaut, un décorateur peut se poser sur n'importe quel objet de modèle.
+
+Via la propriété `target` (qui est une liste) sur le décorateur, il est possible de restreindre les objets cibles possibles parmi la liste suivante :
+
+- `class` : une classe
+- `enum-class` : une classe déclarée explicitement avec `enum: class` ou `enum: true` (les enums déduits automatiquement sont exclus)
+- `reference-class` : une classe de référence (avec `reference: true`)
+- `endpoint` : un endpoint
+
+Lorsqu'un décorateur est posé sur un autre décorateur, les cibles du décorateur cible doivent être incluses dans les cibles du décorateur source (on peut par exemple poser un décorateur `class` sur un décorateur `enum-class` mais pas un décorateur `endpoint` sur un décorateur sans cible).
+
 ## Templating et paramètres
 
 Comme pour les domaines et les annotations, il est possible d'utiliser du [templating](/model/templating) dans les annotations, et de définir des paramètres :

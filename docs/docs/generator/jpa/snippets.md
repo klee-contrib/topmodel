@@ -101,7 +101,7 @@ annotation:
   name: HasAuthority
   description: Droit nécessaire pour pouvoir accéder au endpoint.
   target:
-    - server-endpoint
+    - endpoint
   parameters:
     - name: authority
       required: true
@@ -110,6 +110,8 @@ annotation:
     - text: '@PreAuthorize("hasAuthority(''{authority}'')")'
       imports:
         - org.springframework.security.access.prepost.PreAuthorize
+      when:
+        - server-endpoint
 ```
 
 ## Domains

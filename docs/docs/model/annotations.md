@@ -173,18 +173,16 @@ Il est interdit de déclarer plusieurs fois la même annotation sur un objet. En
 
 Par défaut, une annotation peut se poser sur n'importe quel objet de modèle.
 
-Via la propriété `target` (qui est une liste) sur l'annotation, il est possible de restreindre les objets possibles parmi la liste suivante :
+Via la propriété `target` (qui est une liste) sur l'annotation, il est possible de restreindre les objets cibles possibles parmi la liste suivante :
 
-- `class`
-- `endpoint`
-- `client-endpoint`
-- `server-endpoint`
-- `property`
-- `association-property`
-- `composition-property`
-- `regular-property`
-
-L'objet cible devra être de l'un des types listés pour que l'annotation puisse être posée (les différents types de propriétés sont en revanche posables sur toutes les propriétés, mais la génération ne sera quand même faite que pour le bon type), avec `class` et les `endpoints` possibles pour un décorateur et les `properties` pour un domaine.
+- `class` : une classe ou un décorateur ciblant une classe
+- `enum-class` : une classe déclarée explicitement avec `enum: class` ou `enum: true` (les enums déduits automatiquement sont exclus), ou un décorateur `enum-class`
+- `reference-class` : une classe de référence (avec `reference: true`), ou un décorateur `reference-class`
+- `endpoint` : un endpoint ou un décorateur `endpoint`
+- `property` : une propriété ou un domaine
+- `association-property` : une propriété ou un domaine, mais les implémentations ne seront posées dans le code généré que pour une association
+- `composition-property` : une propriété ou un domaine, mais les implémentations ne seront posées dans le code généré que pour une composition
+- `regular-property` : une propriété ou un domaine, mais les implémentations ne seront posées dans le code généré que si ce n'est ni une association, ni une composition
 
 ### `when`
 
@@ -192,6 +190,8 @@ En plus de la `target`, il est possible d'ajouter des conditions de génération
 
 - `class-property` : la propriété doit être une propriété de classe.
 - `endpoint-param` : la propriété doit être un paramètre d'endpoint.
+- `client-endpoint` : l'objet doit être un (ou dans un) endpoint généré en mode client.
+- `server-endpoint` : l'objet doit être un (ou dans un) endpoint généré en mode serveur.
 - `non-persisted` : l'objet ne doit pas être une classe [persisté]e(/model/classes#classe-persistée). (Ca peut être un endpoint par exemple).
 - `persisted` : l'objet doit être [persisté](/model/classes#classe-persistée).
 - `primary-key` : la propriété doit faire partie de la clé primaire de sa classe, **et ne doit pas être une [association](/model/properties#association)**.

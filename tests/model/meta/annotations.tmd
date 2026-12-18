@@ -64,24 +64,28 @@ annotation:
   name: Authenticated
   description: Marque un endpoint comme nécessitant une authentification
   target:
-    - server-endpoint
+    - endpoint
 
   java:
     - text: '@PreAuthorize("isAuthenticated()")'
       imports:
         - org.springframework.security.access.prepost.PreAuthorize
+      when:
+        - server-endpoint
 
   csharp:
     - text: "Authorize"
       imports:
         - Microsoft.AspNetCore.Authorization
+      when:
+        - server-endpoint
 ---
 # Annotation pour les endpoints nécessitant un rôle spécifique
 annotation:
   name: RoleRequired
   description: Marque un endpoint comme nécessitant un rôle spécifique
   target:
-    - server-endpoint
+    - endpoint
   parameters:
     - name: roles
       comment: Noms des rôles requis
@@ -91,11 +95,15 @@ annotation:
     - text: 'PreAuthorize("hasAnyRole({roles:squote})")'
       imports:
         - org.springframework.security.access.prepost.PreAuthorize
+      when:
+        - server-endpoint
 
   csharp:
     - text: 'Authorize(Roles = "{roles:trim}")'
       imports:
         - Microsoft.AspNetCore.Authorization
+      when:
+        - server-endpoint
 ---
 annotation:
   name: Display

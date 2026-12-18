@@ -15,7 +15,7 @@ public class Decorator(Declaration declaration) : IParameterContainer, IProperty
 
     public string Description { get; internal set; } = null!;
 
-    public Target? Target { get; internal set; }
+    public IList<Target> Target { get; internal set; } = [];
 
     public IDictionary<string, DecoratorImplementation> Implementations { get; internal set; } =
         new Dictionary<string, DecoratorImplementation>();

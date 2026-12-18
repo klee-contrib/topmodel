@@ -33,7 +33,7 @@ public class DecoratorLoader(FileChecker fileChecker, PropertyLoader propertyLoa
                     decorator.PropertySourceOrder = fileChecker.Deserialize<IList<PropertySource>>(parser);
                     break;
                 case "target":
-                    decorator.Target = value!.Value.ParseEnum<Target>();
+                    decorator.Target = fileChecker.Deserialize<IList<Target>>(parser);
                     break;
                 case "decorators":
                     parser.ConsumeSequence(() =>

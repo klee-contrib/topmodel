@@ -29,6 +29,18 @@ public enum AnnotationConstraint
     EndpointParam,
 
     /// <summary>
+    /// Endpoint généré en mode client.
+    /// </summary>
+    [EnumMember(Value = "client-endpoint")]
+    ClientEndpoint,
+
+    /// <summary>
+    /// Endpoint généré en mode serveur.
+    /// </summary>
+    [EnumMember(Value = "server-endpoint")]
+    ServerEndpoint,
+
+    /// <summary>
     /// Clé primaire (hors association).
     /// </summary>
     [EnumMember(Value = "primary-key")]

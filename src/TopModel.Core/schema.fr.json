@@ -715,9 +715,9 @@
                 "type": "string",
                 "enum": [
                   "class",
+                  "enum-class",
+                  "reference-class",
                   "endpoint",
-                  "client-endpoint",
-                  "server-endpoint",
                   "property",
                   "regular-property",
                   "association-property",
@@ -760,6 +760,8 @@
                       "persisted",
                       "class-property",
                       "endpoint-param",
+                      "client-endpoint",
+                      "server-endpoint",
                       "primary-key"
                     ]
                   }
@@ -1303,9 +1305,12 @@
               }
             },
             "target": {
-              "type": "string",
-              "description": "Si renseigné, limite l'usage de ce décorateur aux classes ou aux endpoints.",
-              "enum": ["class", "endpoint"]
+              "type": "array",
+              "description": "Si renseigné, limite les objets cibles possibles pour ce décorateur à ceux listés ici.",
+              "items": {
+                "type": "string",
+                "enum": ["class", "enum-class", "reference-class", "endpoint"]
+              }
             },
             "decorators": {
               "type": "array",

@@ -771,16 +771,9 @@ public abstract class GeneratorConfigBase : WatcherConfigBase
                 || annotation.Target.Any(t =>
                     t switch
                     {
-                        Target.Class => container is Class,
+                        { IsClass: true } => container is Class classe && t.Matches(classe),
                         Target.Endpoint => container is Endpoint,
-                        Target.ClientEndpoint => container is Endpoint
-                            && GetApiGenerationMode(tag) == ApiGenerationMode.Client,
-                        Target.ServerEndpoint => container is Endpoint
-                            && GetApiGenerationMode(tag) == ApiGenerationMode.Server,
-                        Target.Property => container is IProperty,
-                        Target.AssociationProperty => container is IProperty { Association: not null },
-                        Target.CompositionProperty => container is IProperty { Composition: not null },
-                        Target.RegularProperty => container is IProperty { Association: null, Composition: null },
+                        { IsProperty: true } => container is IProperty property && t.Matches(property),
                         _ => true,
                     }
                 )
@@ -797,6 +790,14 @@ public abstract class GeneratorConfigBase : WatcherConfigBase
                     AnnotationConstraint.ClassProperty => container is IProperty { Class: not null },
                     AnnotationConstraint.EndpointParam => container is IProperty { Endpoint: Endpoint e } p
                         && GetParams(e).Contains(p),
+                    AnnotationConstraint.ClientEndpoint => (
+                        container is Endpoint || container is IProperty { Endpoint: not null }
+                    )
+                        && GetApiGenerationMode(tag) == ApiGenerationMode.Client,
+                    AnnotationConstraint.ServerEndpoint => (
+                        container is Endpoint || container is IProperty { Endpoint: not null }
+                    )
+                        && GetApiGenerationMode(tag) == ApiGenerationMode.Server,
                     AnnotationConstraint.PrimaryKey => container is IProperty { PrimaryKey: true, Association: null },
                     _ => true,
                 }

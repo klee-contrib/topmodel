@@ -25,27 +25,19 @@ public class AnnotationResolver(
             {
                 Variable? variable = null;
 
-                if (
-                    annotation.Target.Count == 0
-                    || annotation.Target.Contains(Target.Property)
-                    || annotation.Target.Contains(Target.AssociationProperty)
-                    || annotation.Target.Contains(Target.CompositionProperty)
-                    || annotation.Target.Contains(Target.RegularProperty)
-                )
+                if (annotation.Target.Count == 0 || annotation.Target.Any(t => t.IsProperty))
                 {
                     varName.Value.TryGetPropertyVariable(config, annotation.TemplateParameters, out variable);
                 }
 
-                if (annotation.Target.Count == 0 || annotation.Target.Contains(Target.Class))
+                if (variable == null && (annotation.Target.Count == 0 || annotation.Target.Any(t => t.IsClass)))
                 {
                     varName.Value.TryGetClassVariable(config, annotation.TemplateParameters, out variable);
                 }
 
                 if (
-                    annotation.Target.Count == 0
-                    || annotation.Target.Contains(Target.Endpoint)
-                    || annotation.Target.Contains(Target.ClientEndpoint)
-                    || annotation.Target.Contains(Target.ServerEndpoint)
+                    variable == null
+                    && (annotation.Target.Count == 0 || annotation.Target.Any(t => t == Target.Endpoint))
                 )
                 {
                     varName.Value.TryGetEndpointVariable(config, annotation.TemplateParameters, out variable);
@@ -151,13 +143,8 @@ public class AnnotationResolver(
                     && !annotationsToResolve.Any(a => a.Annotation == annotation)
                     && (
                         annotation.Target.Count == 0 && container is not Decorator and not Domain and not AliasProperty
-                        || container is Class && annotation.Target.Contains(Target.Class)
-                        || container is Endpoint
-                            && (
-                                annotation.Target.Contains(Target.Endpoint)
-                                || annotation.Target.Contains(Target.ClientEndpoint)
-                                || annotation.Target.Contains(Target.ServerEndpoint)
-                            )
+                        || container is Class classe && annotation.Target.Any(t => t.Matches(classe))
+                        || container is Endpoint && annotation.Target.Any(t => t == Target.Endpoint)
                         || container is AssociationProperty or ReverseAssociationDefinition
                             && (
                                 annotation.Target.Contains(Target.Property)
@@ -238,19 +225,11 @@ public class AnnotationResolver(
                     if (
                         annotation.Target.Any()
                         && (
-                            container is Class or Decorator { Target: Target.Class }
-                                && !annotation.Target.Contains(Target.Class)
-                                && !isProperty
-                            || container is Endpoint or Decorator { Target: Target.Endpoint }
-                                && !annotation.Target.Contains(Target.Endpoint)
-                                && !annotation.Target.Contains(Target.ClientEndpoint)
-                                && !annotation.Target.Contains(Target.ServerEndpoint)
-                                && !isProperty
+                            !isProperty && container is Class classe && !annotation.Target.Any(t => t.Matches(classe))
+                            || !isProperty && container is Endpoint && !annotation.Target.Any(t => t == Target.Endpoint)
+                            || !isProperty && container is Decorator decorator && !annotation.Target.Matches(decorator)
                             || (container is Domain or IProperty or ReverseAssociationDefinition || isProperty)
-                                && !annotation.Target.Contains(Target.Property)
-                                && !annotation.Target.Contains(Target.AssociationProperty)
-                                && !annotation.Target.Contains(Target.CompositionProperty)
-                                && !annotation.Target.Contains(Target.RegularProperty)
+                                && !annotation.Target.Any(t => t.IsProperty)
                         )
                     )
                     {

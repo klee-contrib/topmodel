@@ -32,12 +32,12 @@ internal class DecoratorResolver(
             {
                 Variable? variable = null;
 
-                if (decorator.Target != Target.Endpoint)
+                if (decorator.Target.Count == 0 || decorator.Target.Any(t => t.IsClass))
                 {
                     varName.Value.TryGetClassVariable(config, decorator.TemplateParameters, out variable);
                 }
 
-                if (decorator.Target != Target.Class)
+                if (variable == null && (decorator.Target.Count == 0 || decorator.Target.Contains(Target.Endpoint)))
                 {
                     varName.Value.TryGetEndpointVariable(config, decorator.TemplateParameters, out variable);
                 }
@@ -115,11 +115,13 @@ internal class DecoratorResolver(
                             );
                         }
 
-                        var target = targetDecorator.Target;
                         if (
-                            target == Target.Endpoint && container is Class
-                            || target == Target.Class && container is Endpoint
-                            || container is Decorator d && target != null && target != d.Target
+                            targetDecorator.Target.Count > 0
+                            && (
+                                container is Class classe && !targetDecorator.Target.Any(t => t.Matches(classe))
+                                || container is Endpoint && !targetDecorator.Target.Contains(Target.Endpoint)
+                                || container is Decorator d && !targetDecorator.Target.Matches(d)
+                            )
                         )
                         {
                             isError = true;

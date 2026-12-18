@@ -11,22 +11,22 @@ public enum Target
     Class,
 
     /// <summary>
+    /// Classe.
+    /// </summary>
+    [EnumMember(Value = "enum-class")]
+    EnumClass,
+
+    /// <summary>
+    /// Classe.
+    /// </summary>
+    [EnumMember(Value = "reference-class")]
+    ReferenceClass,
+
+    /// <summary>
     /// Endpoint.
     /// </summary>
     [EnumMember(Value = "endpoint")]
     Endpoint,
-
-    /// <summary>
-    /// Endpoint.
-    /// </summary>
-    [EnumMember(Value = "client-endpoint")]
-    ClientEndpoint,
-
-    /// <summary>
-    /// Endpoint.
-    /// </summary>
-    [EnumMember(Value = "server-endpoint")]
-    ServerEndpoint,
 
     /// <summary>
     /// Propriété.
