@@ -891,7 +891,7 @@
             },
             "propertySourceOrder": {
               "type": "array",
-              "description": "Property ordering by source. By default, properties inherited from interfaces and decorators come last.",
+              "description": "Class property ordering by source type. By default, if all interfaces and decorators that specify an order use the same one, that order is used; otherwise, properties from interfaces come last, followed by properties from decorators.",
               "minItems": 2,
               "maxItems": 3,
               "uniqueItems": true,
@@ -1300,7 +1300,7 @@
             },
             "propertySourceOrder": {
               "type": "array",
-              "description": "Decorator property ordering by source. By default, properties from other decorators come last.",
+              "description": "Decorator property ordering by source type. By default, if all other decorators that specify an order use the same one, that order is used; otherwise, properties from other decorators come last.",
               "minItems": 2,
               "maxItems": 2,
               "uniqueItems": true,
@@ -1587,7 +1587,7 @@
             },
             "propertySourceOrder": {
               "type": "array",
-              "description": "Endpoint parameter ordering by source. By default, properties from decorators come last.",
+              "description": "Endpoint parameter ordering by source type. By default, if all decorators that specify an order use the same one, that order is used; otherwise, properties from decorators come last.",
               "minItems": 2,
               "maxItems": 2,
               "uniqueItems": true,

@@ -48,5 +48,5 @@ public class PropertyMapping : IPropertyContainer
 
     public IList<AnnotationReference> PropertyAnnotationReferences => throw new NotSupportedException();
 
-    public IList<PropertySource> PropertySourceOrder => [PropertySource.Properties];
+    public IList<PropertySource>? PropertySourceOrder => [PropertySource.Properties];
 }

@@ -65,8 +65,7 @@ public class Endpoint(Declaration declaration) : IPropertyContainer
 
     public IList<AnnotationReference> PropertyAnnotationReferences { get; internal set; } = [];
 
-    public IList<PropertySource> PropertySourceOrder { get; internal set; } =
-    [PropertySource.Params, PropertySource.Decorators];
+    public IList<PropertySource>? PropertySourceOrder { get; internal set; }
 
     internal IProperty? OwnReturns { get; set; }
 

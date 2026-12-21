@@ -891,7 +891,7 @@
             },
             "propertySourceOrder": {
               "type": "array",
-              "description": "Ordre des propriétés de la classe, par source. Par défaut, les propriétés des interfaces puis des décorateurs sont en dernier.",
+              "description": "Ordre des propriétés de la classe, par type de source. Par défaut, si l'ordre spécifié (quand il l'est) par les interfaces et les décorateurs est toujours le même, cet ordre est utilisé, sinonles propriétés des interfaces puis celles des décorateurs sont en dernier.",
               "minItems": 2,
               "maxItems": 3,
               "uniqueItems": true,
@@ -1300,7 +1300,7 @@
             },
             "propertySourceOrder": {
               "type": "array",
-              "description": "Ordre des propriétés du décorateur, par source. Par défaut, les propriétés des autres décorateurs sont en dernier.",
+              "description": "Ordre des propriétés du décorateur, par type de source. Par défaut, si l'ordre spécifié (quand il l'est) par les autres décorateurs est toujours le même, cet ordre est utilisé, sinon les propriétés des autres décorateurs sont en dernier.",
               "minItems": 2,
               "maxItems": 2,
               "uniqueItems": true,
@@ -1587,7 +1587,7 @@
             },
             "propertySourceOrder": {
               "type": "array",
-              "description": "Ordre des paramètres de l'endpoint, par source. Par défaut, les propriétés de décorateurs sont en dernier.",
+              "description": "Ordre des paramètres de l'endpoint, par type de source. Par défaut, si l'ordre spécifié (quand il l'est) par les décorateurs est toujours le même, cet ordre est utilisé, les propriétés de décorateurs sont en dernier.",
               "minItems": 2,
               "maxItems": 2,
               "uniqueItems": true,

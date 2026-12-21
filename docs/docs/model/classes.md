@@ -86,7 +86,8 @@ Une interface (`type: interface`) dans TopModel est une classe sans implémentat
 
 De plus, les autres classes du modèle pourront **implémenter cette interface**, en la listant dans `implements`. Cela aura pour effet de **recopier les propriétés** de cette interface dans la classe cible (à l'image d'un [décorateur](/model/decorators)). Cette interface sera aussi implémentée dans le code généré.
 
-Vous pouvez contrôler l'ordre d'insertions des propriétés dans la classe via `sourcePropertyOrder`, entre `properties`, `implements` et `decorators` (qui sont dans cet ordre-là par défaut).
+Vous pouvez définir l’ordre des propriétés de la classe avec `propertySourceOrder`, en ordonnant les sources `properties`, `implements` et `decorators`.
+Si cet ordre n’est pas défini sur la classe, TopModel utilise celui indiqué par ses interfaces et décorateurs, à condition que tous ceux qui en définissent un indiquent le même. Dans les autres cas, l’ordre par défaut est `properties`, puis `implements`, puis `decorators`.
 
 ### Classe abstraite
 

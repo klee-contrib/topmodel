@@ -8,6 +8,7 @@ decorator:
   target:
     - reference-class
   global: true
+  propertySourceOrder: [decorators, properties]
   properties:
     - name: Code
       domain: DO_CODE

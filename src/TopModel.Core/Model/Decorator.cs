@@ -87,8 +87,7 @@ public class Decorator(Declaration declaration) : IParameterContainer, IProperty
 
     public IList<AnnotationReference> PropertyAnnotationReferences { get; internal set; } = [];
 
-    public IList<PropertySource> PropertySourceOrder { get; internal set; } =
-    [PropertySource.Properties, PropertySource.Decorators];
+    public IList<PropertySource>? PropertySourceOrder { get; internal set; }
 
     internal IList<IProperty> OwnProperties { get; } = [];
 

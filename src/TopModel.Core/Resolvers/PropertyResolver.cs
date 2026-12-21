@@ -204,14 +204,16 @@ internal class PropertyResolver(
 
         foreach (var container in sortedContainers)
         {
+            var propertySourceOrder = GetPropertySourceOrder(container);
+
             if (container is Endpoint endpoint)
             {
                 endpoint.Params.Clear();
                 endpoint.Returns = endpoint.OwnReturns;
 
-                foreach (var propertySource in endpoint.PropertySourceOrder)
+                foreach (var propertySource in propertySourceOrder)
                 {
-                    if (propertySource == PropertySource.Params)
+                    if (propertySource is PropertySource.Params or PropertySource.Properties)
                     {
                         endpoint.Params.AddRange(endpoint.OwnParams);
                     }
@@ -238,7 +240,7 @@ internal class PropertyResolver(
                 {
                     if (
                         classe.Implements.SelectMany(i => i.Properties).Any()
-                        && !classe.PropertySourceOrder.Contains(PropertySource.Implements)
+                        && !propertySourceOrder.Contains(PropertySource.Implements)
                     )
                     {
                         yield return ModelError.Error(ErrorType.TMD3023, [classe.Name, "implements"], classe);
@@ -246,14 +248,14 @@ internal class PropertyResolver(
 
                     if (
                         classe.Decorators.SelectMany(i => i.Decorator.Properties).Any()
-                        && !classe.PropertySourceOrder.Contains(PropertySource.Decorators)
+                        && !propertySourceOrder.Contains(PropertySource.Decorators)
                     )
                     {
                         yield return ModelError.Error(ErrorType.TMD3023, [classe.Name, "decorators"], classe);
                     }
                 }
 
-                foreach (var propertySource in container.PropertySourceOrder)
+                foreach (var propertySource in propertySourceOrder)
                 {
                     if (propertySource == PropertySource.Properties)
                     {
@@ -448,6 +450,24 @@ internal class PropertyResolver(
                 cp.DomainReference
             );
         }
+    }
+
+    private static IList<PropertySource> GetPropertySourceOrder(IPropertyContainer container)
+    {
+        var sourceOrders = container
+            .AllDecorators.OfType<IPropertyContainer>()
+            .Concat(container is Class c ? c.Implements : [])
+            .Where(source => source.PropertySourceOrder != null)
+            .Select(source => source.PropertySourceOrder!)
+            .ToList();
+
+        return container.PropertySourceOrder
+            ?? (
+                sourceOrders.Count > 0 && sourceOrders.TrueForAll(order => order.SequenceEqual(sourceOrders[0]))
+                    ? sourceOrders[0]
+                : container is Endpoint ? [PropertySource.Params, PropertySource.Decorators]
+                : [PropertySource.Properties, PropertySource.Implements, PropertySource.Decorators]
+            );
     }
 
     private IEnumerable<ModelError> ResolveAliases(IPropertyContainer container)

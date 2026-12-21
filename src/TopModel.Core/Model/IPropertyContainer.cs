@@ -32,5 +32,5 @@ public interface IPropertyContainer : IAnnotationContainer
 
     bool PreservePropertyCasing { get; }
 
-    IList<PropertySource> PropertySourceOrder { get; }
+    IList<PropertySource>? PropertySourceOrder { get; }
 }

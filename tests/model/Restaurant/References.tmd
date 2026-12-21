@@ -11,7 +11,6 @@ class:
   reference: true
   enum: true
   comment: Statut d'une commande
-  propertySourceOrder: [decorators, properties]
 
   properties:
     - name: Ordre
@@ -33,7 +32,6 @@ class:
   enum: class
   readonly: true
   comment: Catégorie de plat
-  propertySourceOrder: [decorators, properties]
 
   properties:
     - name: Ordre
@@ -61,7 +59,6 @@ class:
   reference: true
   readonly: true
   comment: Département
-  propertySourceOrder: [decorators, properties]
 
   properties:
     - association: Region
@@ -80,7 +77,6 @@ class:
   trigram: REG
   reference: true
   comment: Région
-  propertySourceOrder: [decorators, properties]
 
   properties:
     - name: NomResponsable

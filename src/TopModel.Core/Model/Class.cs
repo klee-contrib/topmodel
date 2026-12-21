@@ -137,8 +137,7 @@ public class Class(Declaration declaration) : IPropertyContainer
     public IDictionary<Declaration, IDictionary<PropertyReference, string>> ValueReferences { get; internal set; } =
         new Dictionary<Declaration, IDictionary<PropertyReference, string>>();
 
-    public IList<PropertySource> PropertySourceOrder { get; internal set; } =
-    [PropertySource.Properties, PropertySource.Implements, PropertySource.Decorators];
+    public IList<PropertySource>? PropertySourceOrder { get; internal set; }
 
     internal LocatedString? EnumOverride { get; set; }
 
