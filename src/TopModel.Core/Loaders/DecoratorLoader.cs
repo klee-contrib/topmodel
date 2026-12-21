@@ -35,6 +35,9 @@ public class DecoratorLoader(FileChecker fileChecker, PropertyLoader propertyLoa
                 case "target":
                     decorator.Target = fileChecker.Deserialize<IList<Target>>(parser);
                     break;
+                case "global":
+                    decorator.Global = value!.Value == "true";
+                    break;
                 case "decorators":
                     parser.ConsumeSequence(() =>
                     {
@@ -56,6 +59,12 @@ public class DecoratorLoader(FileChecker fileChecker, PropertyLoader propertyLoa
                         {
                             decorator.DecoratorReferences.Add(new DecoratorReference(parser.Consume<Scalar>()));
                         }
+                    });
+                    break;
+                case "excludedDecorators":
+                    parser.ConsumeSequence(() =>
+                    {
+                        decorator.ExcludedDecoratorReferences.Add(new DecoratorReference(parser.Consume<Scalar>()));
                     });
                     break;
                 case "annotations":

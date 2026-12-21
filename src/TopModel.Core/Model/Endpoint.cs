@@ -47,6 +47,8 @@ public class Endpoint(Declaration declaration) : IPropertyContainer
 
     public IList<DecoratorInstance> Decorators { get; } = [];
 
+    public IList<DecoratorInstance> ExcludedDecorators { get; } = [];
+
     public IList<AnnotationInstance> Annotations { get; } = [];
 
     public IList<AnnotationInstance> ExcludedAnnotations { get; } = [];
@@ -54,6 +56,8 @@ public class Endpoint(Declaration declaration) : IPropertyContainer
     public IList<AnnotationInstance> PropertyAnnotations { get; } = [];
 
     public IList<DecoratorReference> DecoratorReferences { get; internal set; } = [];
+
+    public IList<DecoratorReference> ExcludedDecoratorReferences { get; internal set; } = [];
 
     public IList<AnnotationReference> AnnotationReferences { get; internal set; } = [];
 

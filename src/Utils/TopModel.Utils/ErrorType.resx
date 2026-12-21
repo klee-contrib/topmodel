@@ -175,7 +175,7 @@
     <value>Cannot find annotation '{0}' in the current file or any of its dependencies.</value>
   </data>
   <data name="TMD2002" xml:space="preserve">
-    <value>Annotation '{0}' is already present in the annotation list of '{1}'.</value>
+    <value>Annotation '{0}' is already applied to '{1}'.</value>
   </data>
   <data name="TMD2004" xml:space="preserve">
     <value>Cannot apply annotation '{0}' to '{1}': the annotation does not target this type of object.</value>
@@ -268,13 +268,22 @@
     <value>Cannot find data flow '{0}' in the file or any of its dependencies.</value>
   </data>
   <data name="TMD5001" xml:space="preserve">
-    <value>Decorator '{0}' is already present in the decorator list of '{1}'.</value>
+    <value>Decorator '{0}' is already applied to '{1}'.</value>
   </data>
   <data name="TMD5002" xml:space="preserve">
     <value>Cannot apply decorator '{0}' to '{1}': only an `extends` implementation can be specified.</value>
   </data>
   <data name="TMD5003" xml:space="preserve">
     <value>Cannot apply decorator '{0}' to '{1}': the decorator does not target this type of object.</value>
+  </data>
+  <data name="TMD5004" xml:space="preserve">
+    <value>A global decorator cannot have parameters.</value>
+  </data>
+  <data name="TMD5005" xml:space="preserve">
+    <value>A global decorator cannot exclude decorators, directly or indirectly.</value>
+  </data>
+  <data name="TMD5006" xml:space="preserve">
+    <value>Decorator '{0}' is applied to '{1}' with different parameters.</value>
   </data>
   <data name="TMD6001" xml:space="preserve">
     <value>Domain '{0}' already exists.</value>

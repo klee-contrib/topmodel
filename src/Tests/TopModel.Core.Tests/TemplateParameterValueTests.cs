@@ -8,9 +8,9 @@ using YamlDotNet.Core.Events;
 namespace TopModel.Core.Tests;
 
 [TestClass]
+[DoNotParallelize]
 public class TemplateParameterValueTests
 {
-    private static readonly FileChecker FileChecker = new();
     private readonly Class _class = new(null!)
     {
         ModelFile = new ModelFile { Name = "test", Path = "test.tmd" },
@@ -205,7 +205,7 @@ public class TemplateParameterValueTests
         var parser = new Parser(new StringReader("name: prop\ncomment: Test"));
         parser.Consume<StreamStart>();
         parser.Consume<DocumentStart>();
-        return new PropertyLoader(FileChecker)
+        return new PropertyLoader(TestResolver.FileChecker)
             .Load(parser, _class, new("test", ".", DefaultAssociationUseClass: false, PluralizeTableNames: false))
             .CloneForContainer(_class);
     }

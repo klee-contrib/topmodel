@@ -40,7 +40,7 @@ public class CompletionHandler(LSWorkerStore workerStore, ModelFileCache fileCac
             _ when Is(@"\.endpoint$") => CompletionKind.Endpoint,
             _ when Is(@"(^|\.)tags(\[\d+\])*$") => CompletionKind.Tag,
             _ when Is(@"^uses(\[\d+\])*$") => CompletionKind.File,
-            _ when Is(@"\.(decorator|decorators\[\d+\])$") => CompletionKind.Decorator,
+            _ when Is(@"\.(decorator|(decorators|excludedDecorators)\[\d+\])$") => CompletionKind.Decorator,
             _ when Is(@"\.(annotations|excludedAnnotations|propertyAnnotations)\[\d+\]$") => CompletionKind.Annotation,
             _ when Is(@"\.dependsOn(\[\d+\])*$") => CompletionKind.DataFlow,
 

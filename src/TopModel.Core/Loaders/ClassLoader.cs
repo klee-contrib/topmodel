@@ -115,6 +115,12 @@ public class ClassLoader(FileChecker fileChecker, PropertyLoader propertyLoader)
                         }
                     });
                     break;
+                case "excludedDecorators":
+                    parser.ConsumeSequence(() =>
+                    {
+                        classe.ExcludedDecoratorReferences.Add(new DecoratorReference(parser.Consume<Scalar>()));
+                    });
+                    break;
                 case "annotations":
                     parser.ConsumeSequence(() =>
                     {

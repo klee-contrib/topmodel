@@ -177,6 +177,7 @@ internal class PropertyResolver(
         var sortedContainers = CoreUtils.Sort(containers, container =>
             container
                 .DecoratorReferences.Select(c => containers.FirstOrDefault(d => d.Name == c.Value)!)
+                .Concat(container is Class or Endpoint ? containers.OfType<Decorator>().Where(d => d.Global) : [])
                 .Concat(
                     (container as Class)?.ImplementReferences.Select(c =>
                         containers.FirstOrDefault(d => d.Name == c.Value)!
@@ -216,7 +217,11 @@ internal class PropertyResolver(
                     }
                     else if (propertySource == PropertySource.Decorators)
                     {
-                        foreach (var prop in endpoint.Decorators.SelectMany(d => d.Decorator.Properties))
+                        foreach (
+                            var prop in endpoint
+                                .Decorators.SelectMany(d => d.Decorator.Properties)
+                                .DistinctBy(p => p.SourceProperty ?? p)
+                        )
                         {
                             endpoint.Params.Add(prop.CloneForContainer(endpoint));
                         }
@@ -295,7 +300,11 @@ internal class PropertyResolver(
 
                     if (propertySource == PropertySource.Decorators)
                     {
-                        foreach (var prop in container.Decorators.SelectMany(d => d.Decorator.Properties))
+                        foreach (
+                            var prop in container
+                                .Decorators.SelectMany(d => d.Decorator.Properties)
+                                .DistinctBy(p => p.SourceProperty ?? p)
+                        )
                         {
                             container.Properties.Add(prop.CloneForContainer(container));
                         }

@@ -32,6 +32,10 @@ public class PropertyMapping : IPropertyContainer
 
     public IList<DecoratorReference> DecoratorReferences => throw new NotSupportedException();
 
+    public IList<DecoratorInstance> ExcludedDecorators => throw new NotSupportedException();
+
+    public IList<DecoratorReference> ExcludedDecoratorReferences => throw new NotSupportedException();
+
     public IList<AnnotationInstance> Annotations => throw new NotSupportedException();
 
     public IList<AnnotationReference> AnnotationReferences => throw new NotSupportedException();

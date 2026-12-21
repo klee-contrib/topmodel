@@ -20,6 +20,10 @@ public interface IPropertyContainer : IAnnotationContainer
 
     IList<DecoratorReference> DecoratorReferences { get; }
 
+    IList<DecoratorInstance> ExcludedDecorators { get; }
+
+    IList<DecoratorReference> ExcludedDecoratorReferences { get; }
+
     IList<IProperty> Properties { get; }
 
     IList<AnnotationInstance> PropertyAnnotations { get; }

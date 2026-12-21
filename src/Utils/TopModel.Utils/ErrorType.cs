@@ -289,6 +289,21 @@ public enum ErrorType
     /// </summary>
     TMD5003,
 
+    /// <summary>
+    /// Un décorateur global ne peut pas avoir de paramètres.
+    /// </summary>
+    TMD5004,
+
+    /// <summary>
+    /// Un décorateur global ne peut pas exclure de décorateurs, directement ou indirectement.
+    /// </summary>
+    TMD5005,
+
+    /// <summary>
+    /// Un décorateur est appliqué avec des paramètres différents.
+    /// </summary>
+    TMD5006,
+
     #endregion
 
     #region Erreurs de domaines (6)

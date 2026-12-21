@@ -79,20 +79,6 @@ public class AnnotationResolver(
         {
             var isError = false;
 
-            var annotationsToResolve = container is AliasProperty alp ? alp.OwnAnnotations : container.Annotations;
-            annotationsToResolve.Clear();
-            foreach (
-                var error in ResolveAnnotationReferences(
-                    container,
-                    container.AnnotationReferences,
-                    annotationsToResolve
-                )
-            )
-            {
-                isError = true;
-                yield return error;
-            }
-
             container.ExcludedAnnotations.Clear();
             foreach (
                 var error in ResolveAnnotationReferences(
@@ -106,11 +92,11 @@ public class AnnotationResolver(
                 yield return error;
             }
 
-            var globalExclusions = container.ExcludedAnnotations.Select(a => a.Annotation).ToList();
+            var globalExclusions = container.ExcludedAnnotations.Select(a => a.Annotation).ToHashSet();
 
             void AddDecoratorExclusions(Decorator decorator)
             {
-                globalExclusions.AddRange(decorator.ExcludedAnnotations.Select(a => a.Annotation));
+                globalExclusions.UnionWith(decorator.ExcludedAnnotations.Select(a => a.Annotation));
                 foreach (var subD in decorator.Decorators)
                 {
                     AddDecoratorExclusions(subD.Decorator);
@@ -120,7 +106,7 @@ public class AnnotationResolver(
             switch (container)
             {
                 case IProperty { Domain.ExcludedAnnotations: var dea }:
-                    globalExclusions.AddRange(dea.Select(a => a.Annotation));
+                    globalExclusions.UnionWith(dea.Select(a => a.Annotation));
                     break;
                 case Class c:
                     foreach (var d in c.Decorators)
@@ -136,11 +122,13 @@ public class AnnotationResolver(
                     break;
             }
 
+            var annotationsToResolve = container is AliasProperty alp ? alp.OwnAnnotations : container.Annotations;
+            annotationsToResolve.Clear();
+
             foreach (var annotation in referencedAnnotations.Values.Where(a => a.Global))
             {
                 if (
                     !globalExclusions.Contains(annotation)
-                    && !annotationsToResolve.Any(a => a.Annotation == annotation)
                     && (
                         annotation.Target.Count == 0 && container is not Decorator and not Domain and not AliasProperty
                         || container is Class classe && annotation.Target.Any(t => t.Matches(classe))
@@ -165,6 +153,18 @@ public class AnnotationResolver(
                 {
                     annotationsToResolve.Add(new(annotation, new Dictionary<string, ParameterValue>()));
                 }
+            }
+
+            foreach (
+                var error in ResolveAnnotationReferences(
+                    container,
+                    container.AnnotationReferences,
+                    annotationsToResolve
+                )
+            )
+            {
+                isError = true;
+                yield return error;
             }
 
             if (container is IPropertyContainer pContainer)

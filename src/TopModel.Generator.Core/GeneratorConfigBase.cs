@@ -198,16 +198,27 @@ public abstract class GeneratorConfigBase : WatcherConfigBase
 
         if (container is IPropertyContainer pc)
         {
+            var excludedAnnotations = container.ExcludedAnnotations.Select(e => e.Annotation).ToHashSet();
+
+            void AddDecoratorExclusions(Decorator decorator)
+            {
+                excludedAnnotations.UnionWith(decorator.ExcludedAnnotations.Select(a => a.Annotation));
+                foreach (var subD in decorator.Decorators)
+                {
+                    AddDecoratorExclusions(subD.Decorator);
+                }
+            }
+
+            foreach (var decorator in pc.Decorators)
+            {
+                AddDecoratorExclusions(decorator.Decorator);
+            }
+
+            var visited = new HashSet<Decorator>();
             foreach (
                 var annotation in pc
                     .Decorators.SelectMany(d =>
-                        GetDecoratorAnnotations(
-                            pc,
-                            d.Decorator,
-                            d.Parameters,
-                            container.ExcludedAnnotations.Select(e => e.Annotation),
-                            tag
-                        )
+                        GetDecoratorAnnotations(pc, d.Decorator, d.Parameters, excludedAnnotations, tag, visited)
                     )
                     .Distinct()
             )
@@ -289,21 +300,23 @@ public abstract class GeneratorConfigBase : WatcherConfigBase
 
     public virtual string? GetClassExtends(Class classe, string tag)
     {
+        var visited = new HashSet<Decorator>();
         return GetTypeName(classe.Extends)
             ?? classe
                 .Decorators.SelectMany(d =>
-                    GetDecoratorImplementationValues(i => i.Extends, classe, d.Decorator, d.Parameters, tag)
+                    GetDecoratorImplementationValues(i => i.Extends, classe, d.Decorator, d.Parameters, tag, visited)
                 )
                 .SingleOrDefault(e => e != null);
     }
 
     public virtual IEnumerable<string> GetClassImplements(Class classe, string tag)
     {
+        var visited = new HashSet<Decorator>();
         return classe
             .Implements.Select(i => GetTypeName(i))
             .Concat(
                 classe.Decorators.SelectMany(d =>
-                    GetDecoratorImplementationValues(i => i.Implements, classe, d.Decorator, d.Parameters, tag)
+                    GetDecoratorImplementationValues(i => i.Implements, classe, d.Decorator, d.Parameters, tag, visited)
                 )
             )
             .Distinct();
@@ -356,10 +369,11 @@ public abstract class GeneratorConfigBase : WatcherConfigBase
 
     public virtual IEnumerable<string> GetDecoratorImports(Class classe, string tag)
     {
+        var visited = new HashSet<Decorator>();
         foreach (
             var import in classe
                 .Decorators.SelectMany(d =>
-                    GetDecoratorImplementationValues(i => i.Imports, classe, d.Decorator, d.Parameters, tag)
+                    GetDecoratorImplementationValues(i => i.Imports, classe, d.Decorator, d.Parameters, tag, visited)
                 )
                 .Distinct()
         )
@@ -370,10 +384,11 @@ public abstract class GeneratorConfigBase : WatcherConfigBase
 
     public virtual IEnumerable<string> GetDecoratorImports(Endpoint endpoint, string tag)
     {
+        var visited = new HashSet<Decorator>();
         foreach (
             var import in endpoint
                 .Decorators.SelectMany(d =>
-                    GetDecoratorImplementationValues(i => i.Imports, endpoint, d.Decorator, d.Parameters, tag)
+                    GetDecoratorImplementationValues(i => i.Imports, endpoint, d.Decorator, d.Parameters, tag, visited)
                 )
                 .Distinct()
         )
@@ -809,9 +824,15 @@ public abstract class GeneratorConfigBase : WatcherConfigBase
         Decorator decorator,
         IDictionary<string, ParameterValue> parameters,
         IEnumerable<Annotation> excludedAnnotations,
-        string tag
+        string tag,
+        ISet<Decorator> visited
     )
     {
+        if (!visited.Add(decorator))
+        {
+            yield break;
+        }
+
         foreach (
             var (implementation, annotation, annotationParameters) in decorator
                 .Annotations.Where(a => !excludedAnnotations.Contains(a.Annotation))
@@ -852,8 +873,9 @@ public abstract class GeneratorConfigBase : WatcherConfigBase
                         p => p.Key,
                         p => p.Value.ParseTemplate(container, decorator.TemplateParameters, parameters, this, tag)
                     ),
-                    excludedAnnotations.Concat(decorator.ExcludedAnnotations.Select(e => e.Annotation)),
-                    tag
+                    excludedAnnotations,
+                    tag,
+                    visited
                 )
             )
             {
@@ -867,9 +889,15 @@ public abstract class GeneratorConfigBase : WatcherConfigBase
         IPropertyContainer container,
         Decorator decorator,
         IDictionary<string, ParameterValue> parameters,
-        string tag
+        string tag,
+        ISet<Decorator> visited
     )
     {
+        if (!visited.Add(decorator))
+        {
+            yield break;
+        }
+
         var implementation = GetImplementation(decorator, tag);
         if (implementation != null)
         {
@@ -891,7 +919,8 @@ public abstract class GeneratorConfigBase : WatcherConfigBase
                         p => p.Key,
                         p => p.Value.ParseTemplate(container, decorator.TemplateParameters, parameters, this, tag)
                     ),
-                    tag
+                    tag,
+                    visited
                 )
             )
             {
@@ -905,9 +934,15 @@ public abstract class GeneratorConfigBase : WatcherConfigBase
         IPropertyContainer container,
         Decorator decorator,
         IDictionary<string, ParameterValue> parameters,
-        string tag
+        string tag,
+        ISet<Decorator> visited
     )
     {
+        if (!visited.Add(decorator))
+        {
+            yield break;
+        }
+
         var implementation = GetImplementation(decorator, tag);
         if (implementation != null)
         {
@@ -928,7 +963,8 @@ public abstract class GeneratorConfigBase : WatcherConfigBase
                         p => p.Key,
                         p => p.Value.ParseTemplate(container, decorator.TemplateParameters, parameters, this, tag)
                     ),
-                    tag
+                    tag,
+                    visited
                 )
             )
             {

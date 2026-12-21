@@ -17,6 +17,8 @@ public class Decorator(Declaration declaration) : IParameterContainer, IProperty
 
     public IList<Target> Target { get; internal set; } = [];
 
+    public bool Global { get; internal set; }
+
     public IDictionary<string, DecoratorImplementation> Implementations { get; internal set; } =
         new Dictionary<string, DecoratorImplementation>();
 
@@ -27,6 +29,8 @@ public class Decorator(Declaration declaration) : IParameterContainer, IProperty
     public required Namespace Namespace { get; init; }
 
     public IList<DecoratorInstance> Decorators { get; } = [];
+
+    public IList<DecoratorInstance> ExcludedDecorators { get; } = [];
 
     public IList<AnnotationInstance> Annotations { get; } = [];
 
@@ -74,6 +78,8 @@ public class Decorator(Declaration declaration) : IParameterContainer, IProperty
             .Where(pr => pr.Value.IsValidTransform);
 
     public IList<DecoratorReference> DecoratorReferences { get; internal set; } = [];
+
+    public IList<DecoratorReference> ExcludedDecoratorReferences { get; internal set; } = [];
 
     public IList<AnnotationReference> AnnotationReferences { get; internal set; } = [];
 

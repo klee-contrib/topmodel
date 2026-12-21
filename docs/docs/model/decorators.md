@@ -2,7 +2,7 @@
 
 Un **décorateur** (`decorator`) est un objet spécial du modèle peut contenir un **ensemble de propriétés** et des **détails d'implémentation** (classes et interfaces hors modèle, [annotations](/model/annotations)), qui pourra ensuite être appliqué à des [classes](/model/classes), des [endpoints](/model/endpoints), et même d'autres décorateurs dans leurs définitions, sous forme de liste.
 
-Les décorateurs ne sont pas automatiquement disponibles dans tous les fichiers comme les domaines, donc il faudra qu'ils soient soit importés, soit définis dans le même fichier (comme une classe).
+Les décorateurs non globaux ne sont pas automatiquement disponibles dans tous les fichiers comme les domaines, donc il faudra qu'ils soient soit importés, soit définis dans le même fichier (comme une classe).
 
 A l'inverse des [classes de type interface](/model/classes#interfaces-et-classes-abstraites), qu'on ne peut d'ailleurs appliquer à d'autres classes, les décorateurs n'ont **pas d'implémentation correspondante dans le code généré**.
 
@@ -14,7 +14,7 @@ Ces propriétés sont ensuite recopiées sur les classes, les endpoints (en tant
 
 Elles sont ajoutées par défaut en dernier dans la liste des propriétés de la classe ou du décorateur, et en dernier dans les paramètres de l'endpoint (attention du coup à l'erreur de doublon de nom de propriété qui s'affichera sur la propriété du décorateur...). Cet ordre est configurable via la propriété `propertySourceOrder` sur l'objet cible.
 
-Lorsqu'un décorateur avec d'autres décorateurs sera appliqué sur une classe ou un endpoint, l'ensemble des propriétés, des interfaces et des imports de toute la "hiérarchie" de décorateur sera bien pris en compte.
+Lorsqu'un décorateur avec d'autres décorateurs sera appliqué sur une classe ou un endpoint, l'ensemble des propriétés, des interfaces et des imports de toute la "hiérarchie" de décorateur sera bien pris en compte. Si un décorateur apparaît plusieurs fois dans la "hiérarchie", il devra être posé avec les mêmes paramètres, et sera dédupliqué à l'usage.
 
 ## Exemple pour une classe
 
@@ -136,6 +136,34 @@ Via la propriété `target` (qui est une liste) sur le décorateur, il est possi
 - `endpoint` : un endpoint
 
 Lorsqu'un décorateur est posé sur un autre décorateur, les cibles du décorateur cible doivent être incluses dans les cibles du décorateur source (on peut par exemple poser un décorateur `class` sur un décorateur `enum-class` mais pas un décorateur `endpoint` sur un décorateur sans cible).
+
+## `global`
+
+Un décorateur peut également être marqué avec `global: true`, ce qui aura pour effet de le **poser automatiquement sur tous les objets ciblés par le décorateur**. Cela l'ajoute donc automatiquement dans les dépendances de tous les fichiers, à l'image des domaines. Ces décorateurs ne peuvent pas avoir de paramètres.
+
+Cette fonctionnalité peut être utilisée à la fois pour ajouter des détails d'implémentation (interfaces implémentées par exemple) à toutes vos classes, ou ajouter des propriétés à toutes vos classes de référence par exemple.
+
+Les décorateurs globaux sont posés avant tout décorateur local, et ne sont pas posés sur une classe qui définit un `extends` s'ils définissent un `extends` dans une implémentation également.
+
+### Exclusion de décorateurs
+
+La propriété `excludedDecorators` permet d'exclure un décorateur global d'une classe ou d'un endpoint. Elle peut aussi être renseignée sur un décorateur (non global) : l'exclusion s'applique alors aux classes et endpoints qui utilisent ce décorateur (y compris par l'intermédiaire d'un autre décorateur).
+
+Par exemple :
+
+```yaml
+decorator:
+  name: Audit
+  description: Décorateur d'audit
+  global: true
+  target: [class]
+---
+class:
+  name: SansAudit
+  comment: Classe exclue de l'audit
+  properties: []
+  excludedDecorators: [Audit]
+```
 
 ## Templating et paramètres
 

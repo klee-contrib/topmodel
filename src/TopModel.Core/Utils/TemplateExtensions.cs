@@ -122,6 +122,8 @@ public static class TemplateExtensions
 
     extension(string input)
     {
+        internal bool HasVariable => input.Variables.Any();
+
         private IEnumerable<Match> Variables
         {
             get
@@ -445,71 +447,74 @@ public static class TemplateExtensions
         }
     }
 
-    public static string Transform(this string value, string input)
+    extension(string value)
     {
-        if (input.Contains(':'))
+        public string Transform(string input)
         {
-            foreach (var transformName in input.Split(':').Skip(1))
+            if (input.Contains(':'))
             {
-                switch (transformName)
+                foreach (var transformName in input.Split(':').Skip(1))
                 {
-                    case "camel":
-                        value = value.ApplyTransform(v => v.ToCamelCase());
-                        break;
-                    case "constant":
-                        value = value.ApplyTransform(v => v.ToConstantCase());
-                        break;
-                    case "kebab":
-                        value = value.ApplyTransform(v => v.ToKebabCase());
-                        break;
-                    case "lower":
-                        value = value.ApplyTransform(v => v.ToLower());
-                        break;
-                    case "pascal":
-                        value = value.ApplyTransform(v => v.ToPascalCase());
-                        break;
-                    case "snake":
-                        value = value.ApplyTransform(v => v.ToSnakeCase());
-                        break;
-                    case "upper":
-                        value = value.ApplyTransform(v => v.ToUpper());
-                        break;
-                    case "dquote":
-                        value = value.ApplyTransform(v =>
-                            v.Length >= 2 && v[0] == '"' && v[^1] == '"' ? v : $"\"{v}\""
-                        );
-                        break;
-                    case "squote":
-                        value = value.ApplyTransform(v =>
-                            v.Length >= 2 && v[0] == '\'' && v[^1] == '\'' ? v : $"'{v}'"
-                        );
-                        break;
-                    case "trim":
-                        value = value.ApplyTransform(v => v.Trim(), isTrim: true);
-                        break;
-                    case "flat":
-                        value = value.ToFlat();
-                        break;
-                    case "path":
-                        value = value.ToPath();
-                        break;
-                    case "head":
-                        value = value.Split('/', '\\', '.')[0];
-                        break;
-                    case "last":
-                        value = value.Split('/', '\\', '.')[^1];
-                        break;
-                    case "tail":
-                        value = value.Any(c => c == '/' || c == '\\' || c == '.')
-                            ? string.Concat(value.SkipWhile(v => v != '/' && v != '\\' && v != '.'))[1..]
-                            : string.Empty;
-                        break;
-                    default:
-                        break;
+                    switch (transformName)
+                    {
+                        case "camel":
+                            value = value.ApplyTransform(v => v.ToCamelCase());
+                            break;
+                        case "constant":
+                            value = value.ApplyTransform(v => v.ToConstantCase());
+                            break;
+                        case "kebab":
+                            value = value.ApplyTransform(v => v.ToKebabCase());
+                            break;
+                        case "lower":
+                            value = value.ApplyTransform(v => v.ToLower());
+                            break;
+                        case "pascal":
+                            value = value.ApplyTransform(v => v.ToPascalCase());
+                            break;
+                        case "snake":
+                            value = value.ApplyTransform(v => v.ToSnakeCase());
+                            break;
+                        case "upper":
+                            value = value.ApplyTransform(v => v.ToUpper());
+                            break;
+                        case "dquote":
+                            value = value.ApplyTransform(v =>
+                                v.Length >= 2 && v[0] == '"' && v[^1] == '"' ? v : $"\"{v}\""
+                            );
+                            break;
+                        case "squote":
+                            value = value.ApplyTransform(v =>
+                                v.Length >= 2 && v[0] == '\'' && v[^1] == '\'' ? v : $"'{v}'"
+                            );
+                            break;
+                        case "trim":
+                            value = value.ApplyTransform(v => v.Trim(), isTrim: true);
+                            break;
+                        case "flat":
+                            value = value.ToFlat();
+                            break;
+                        case "path":
+                            value = value.ToPath();
+                            break;
+                        case "head":
+                            value = value.Split('/', '\\', '.')[0];
+                            break;
+                        case "last":
+                            value = value.Split('/', '\\', '.')[^1];
+                            break;
+                        case "tail":
+                            value = value.Any(c => c == '/' || c == '\\' || c == '.')
+                                ? string.Concat(value.SkipWhile(v => v != '/' && v != '\\' && v != '.'))[1..]
+                                : string.Empty;
+                            break;
+                        default:
+                            break;
+                    }
                 }
             }
-        }
 
-        return value;
+            return value;
+        }
     }
 }

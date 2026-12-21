@@ -175,7 +175,7 @@
     <value>L'annotation '{0}' est introuvable dans le fichier ou l'une de ses dépendances.</value>
   </data>
   <data name="TMD2002" xml:space="preserve">
-    <value>L'annotation '{0}' est déjà présente dans la liste des annotations de '{1}'.</value>
+    <value>L'annotation '{0}' est déjà appliquée à '{1}'.</value>
   </data>
   <data name="TMD2004" xml:space="preserve">
     <value>Impossible d'appliquer l'annotation '{0}' à '{1}' : l'annotation ne cible pas ce type d'objet.</value>
@@ -268,13 +268,22 @@
     <value>Le flux de données '{0}' est introuvable dans le fichier ou l'une de ses dépendances.</value>
   </data>
   <data name="TMD5001" xml:space="preserve">
-    <value>Le décorateur '{0}' est déjà présent dans la liste des décorateurs de '{1}'.</value>
+    <value>Le décorateur '{0}' est déjà appliqué à '{1}'.</value>
   </data>
   <data name="TMD5002" xml:space="preserve">
     <value>Impossible d'appliquer le décorateur '{0}' à '{1}' : seul un `extends` peut être spécifié.</value>
   </data>
   <data name="TMD5003" xml:space="preserve">
     <value>Impossible d'appliquer le décorateur '{0}' à '{1}' : le décorateur ne cible pas ce type d'objet.</value>
+  </data>
+  <data name="TMD5004" xml:space="preserve">
+    <value>Un décorateur global ne peut pas avoir de paramètres.</value>
+  </data>
+  <data name="TMD5005" xml:space="preserve">
+    <value>Un décorateur global ne peut pas exclure de décorateurs, directement ou indirectement.</value>
+  </data>
+  <data name="TMD5006" xml:space="preserve">
+    <value>Le décorateur '{0}' est appliqué à '{1}' avec des paramètres différents.</value>
   </data>
   <data name="TMD6001" xml:space="preserve">
     <value>Le domaine '{0}' est déjà défini.</value>

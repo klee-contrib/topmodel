@@ -152,7 +152,22 @@ public static class ReferencesExtensions
             return modelStore
                 .PropertyContainers.Where(c => c.Decorators.Select(d => d.Decorator).Contains(decorator))
                 .Select(c =>
-                    (Reference: c.DecoratorReferences.First(dr => dr.Value == decorator.Name), File: c.ModelFile)
+                    (
+                        Reference: c.DecoratorReferences.FirstOrDefault(dr => dr.Value == decorator.Name)!,
+                        File: c.ModelFile
+                    )
+                )
+                .Concat(
+                    modelStore
+                        .PropertyContainers.Where(c =>
+                            c.ExcludedDecorators.Select(d => d.Decorator).Contains(decorator)
+                        )
+                        .Select(c =>
+                            (
+                                Reference: c.ExcludedDecoratorReferences.First(dr => dr.Value == decorator.Name),
+                                File: c.ModelFile
+                            )
+                        )
                 )
                 .Concat(
                     modelStore

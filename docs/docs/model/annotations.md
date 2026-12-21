@@ -220,6 +220,8 @@ Une annotation peut également être marquée avec `global: true`, ce qui aura p
 
 Cette fonctionnalité peut être utilisée pour compléter les annotations posées systématiquement par un générateur, par exemple pour ajouter des fonctionnalités non gérées à moindre frais.
 
+Les annotations globales sont posées avant toute annotation locale.
+
 ## Exclusion d'annotations
 
 A tous les endroits où il est possible de définir des annotations, il est également possible de définir des **exclusions**. Cela permet de gérer des exceptions, pour ne pas à avoir à définir une même annotation partout, sauf à un seul endroit.

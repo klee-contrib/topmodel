@@ -260,27 +260,32 @@ public class ModelStore(
             }
 
             var pendingFileChanges =
-                new Dictionary<string, (string FileName, ModelFileStatus Status, bool HasDomains)>();
+                new Dictionary<string, (string FileName, ModelFileStatus Status, bool HasGlobalDependencies)>();
 
             foreach (var (filePath, modelFile, status) in files)
             {
                 var fileName = ModelFileLoadConfig.GetFileName(filePath);
 
                 var existingFile = Files.SingleOrDefault(f => f.Name == fileName);
-                var hasDomains =
-                    existingFile != null && (existingFile.Domains.Count > 0 || existingFile.Converters.Count > 0);
+                static bool HasGlobalDependencies(ModelFile file) =>
+                    file.Domains.Count > 0
+                    || file.Converters.Count > 0
+                    || file.Annotations.Any(a => a.Global)
+                    || file.Decorators.Any(d => d.Global);
+
+                var hasGlobalDependencies = existingFile != null && HasGlobalDependencies(existingFile);
 
                 if (modelFile != null)
                 {
                     UpdateFile(fileName, modelFile);
-                    hasDomains |= modelFile.Domains.Count > 0 || modelFile.Converters.Count > 0;
+                    hasGlobalDependencies |= HasGlobalDependencies(modelFile);
                 }
                 else if (status != ModelFileStatus.Errored || !KeepFileErrorsInReferenceResolution)
                 {
                     RemoveFile(fileName);
                 }
 
-                pendingFileChanges[filePath] = (fileName, status, hasDomains);
+                pendingFileChanges[filePath] = (fileName, status, hasGlobalDependencies);
             }
 
             if (pendingFileChanges.Count == 0)
@@ -304,7 +309,7 @@ public class ModelStore(
                 }
 
                 var affectedFiles = _modelFiles;
-                if (!pendingFileChanges.Values.Any(pu => pu.HasDomains))
+                if (!pendingFileChanges.Values.Any(pu => pu.HasGlobalDependencies))
                 {
                     var usesMap = _modelFiles
                         .Where(f => IsValid(f.Key) && f.Value.Uses.All(d => IsValid(d.Value)))
@@ -483,6 +488,7 @@ public class ModelStore(
                 && (modelFile.Domains.Count == 0 || modelFile.Domains.Any(d => d.AsDomainReferences.Count > 0))
             ),
             .. Files.Where(f => f != modelFile && f.Annotations.Any(a => a.Global)),
+            .. Files.Where(f => f != modelFile && f.Decorators.Any(d => d.Global)),
         ];
     }
 
@@ -561,7 +567,11 @@ public class ModelStore(
             yield return ModelError.Warning(ErrorType.TMD0009, [domain.Name], domain);
         }
 
-        foreach (var decorator in Decorators.Where(decorator => !this.GetDecoratorReferences(decorator).Any()))
+        foreach (
+            var decorator in Decorators.Where(decorator =>
+                !decorator.Global && !this.GetDecoratorReferences(decorator).Any()
+            )
+        )
         {
             yield return ModelError.Warning(ErrorType.TMD0010, [decorator.Name], decorator);
         }

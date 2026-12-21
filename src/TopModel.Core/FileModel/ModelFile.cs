@@ -161,6 +161,17 @@ public class ModelFile
             )
             .Concat(
                 PropertyContainers.SelectMany(c =>
+                    c.ExcludedDecoratorReferences.Select(dr =>
+                        (
+                            dr as Reference,
+                            c.ExcludedDecorators.Select(d => d.Decorator).FirstOrDefault(d => d.Name == dr.Value)!
+                                as object
+                        )
+                    )
+                )
+            )
+            .Concat(
+                PropertyContainers.SelectMany(c =>
                     c.DecoratorReferences.SelectMany(dr =>
                         dr.ParameterReferences.Keys.Select(
                             (pr, i) =>

@@ -27,6 +27,8 @@ public class Class(Declaration declaration) : IPropertyContainer
 
     public IList<DecoratorInstance> Decorators { get; } = [];
 
+    public IList<DecoratorInstance> ExcludedDecorators { get; } = [];
+
     public IList<Class> Implements { get; } = [];
 
     public IList<AnnotationInstance> Annotations { get; } = [];
@@ -121,6 +123,8 @@ public class Class(Declaration declaration) : IPropertyContainer
     public PropertyReference? DiscriminatorPropertyReference { get; internal set; }
 
     public IList<DecoratorReference> DecoratorReferences { get; internal set; } = [];
+
+    public IList<DecoratorReference> ExcludedDecoratorReferences { get; internal set; } = [];
 
     public IList<ClassReference> ImplementReferences { get; internal set; } = [];
 

@@ -57,14 +57,9 @@ public static class ContainerExtensions
                     yield return self;
                 }
 
-                foreach (var (d, _) in container.Decorators)
+                foreach (var d in GetAllDecorators(container.Decorators))
                 {
                     yield return d;
-
-                    foreach (var subD in d.AllDecorators)
-                    {
-                        yield return subD;
-                    }
                 }
             }
         }
@@ -78,6 +73,25 @@ public static class ContainerExtensions
                 PropertyMapping p => [p.Property],
                 _ => throw new InvalidOperationException(),
             };
+
+        internal static IEnumerable<Decorator> GetAllDecorators(
+            IEnumerable<DecoratorInstance> decorators,
+            bool excludeSelf = false
+        )
+        {
+            foreach (var (d, _) in decorators)
+            {
+                if (!excludeSelf)
+                {
+                    yield return d;
+                }
+
+                foreach (var subD in GetAllDecorators(d.Decorators))
+                {
+                    yield return subD;
+                }
+            }
+        }
     }
 
     extension(IAnnotationContainer container)

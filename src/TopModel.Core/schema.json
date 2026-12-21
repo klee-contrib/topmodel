@@ -914,6 +914,11 @@
                 "$ref": "#/definitions/decorator"
               }
             },
+            "excludedDecorators": {
+              "type": "array",
+              "description": "Global decorators not to apply to this class.",
+              "items": { "type": "string" }
+            },
             "annotations": {
               "type": "array",
               "description": "Class annotations.",
@@ -1312,12 +1317,21 @@
                 "enum": ["class", "enum-class", "reference-class", "endpoint"]
               }
             },
+            "global": {
+              "type": "boolean",
+              "description": "Automatically applies this decorator to matching classes and endpoints and adds its file as a dependency of every model file. A global decorator cannot have parameters."
+            },
             "decorators": {
               "type": "array",
               "description": "Decorator decorators.",
               "items": {
                 "$ref": "#/definitions/decorator"
               }
+            },
+            "excludedDecorators": {
+              "type": "array",
+              "description": "Global decorators not to apply to objects using this decorator.",
+              "items": { "type": "string" }
             },
             "annotations": {
               "type": "array",
@@ -1598,6 +1612,11 @@
               "items": {
                 "$ref": "#/definitions/decorator"
               }
+            },
+            "excludedDecorators": {
+              "type": "array",
+              "description": "Global decorators not to apply to this endpoint.",
+              "items": { "type": "string" }
             },
             "annotations": {
               "type": "array",

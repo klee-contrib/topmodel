@@ -75,6 +75,12 @@ public class EndpointLoader(FileChecker fileChecker, PropertyLoader propertyLoad
                         }
                     });
                     break;
+                case "excludedDecorators":
+                    parser.ConsumeSequence(() =>
+                    {
+                        endpoint.ExcludedDecoratorReferences.Add(new DecoratorReference(parser.Consume<Scalar>()));
+                    });
+                    break;
                 case "annotations":
                     parser.ConsumeSequence(() =>
                     {
