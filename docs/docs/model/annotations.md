@@ -53,7 +53,7 @@ En C#, on pourrait définir une annotation et son utilisation dans un endpoint c
 
 ```yaml
 ---
-decorator:
+annotation:
   name: Authorize
   description: Authorize
   parameters:
@@ -62,17 +62,13 @@ decorator:
       comment: Policy d'autorisation.
   csharp:
     - text: Authorize("{policy}") # Les paramètres et le templating sont décrits dans la section suivante.
-  properties:
-    - name: AdditionalParam
-      domain: DO_BOOLEEN
-      comment: Param
 ---
 endpoint:
   name: Get
   method: GET
   route: /
   description: Get
-  decorators:
+  annotations:
     - Authorize:
         policy: interne
 ```
@@ -83,7 +79,6 @@ Cela générera la route suivante dans un contrôleur :
 /// <summary>
 /// Get
 /// </summary>
-/// <param name="additionalParam">Param</param>
 /// <returns>Task.</returns>
 [Authorize("interne")]
 [HttpGet("/")]

@@ -19,8 +19,8 @@ public class Decorator(Declaration declaration) : IParameterContainer, IProperty
 
     public bool Global { get; internal set; }
 
-    public IDictionary<string, DecoratorImplementation> Implementations { get; internal set; } =
-        new Dictionary<string, DecoratorImplementation>();
+    public IDictionary<string, IList<DecoratorImplementation>> Implementations { get; internal set; } =
+        new Dictionary<string, IList<DecoratorImplementation>>();
 
     public required ModelFile ModelFile { get; init; }
 
@@ -46,7 +46,8 @@ public class Decorator(Declaration declaration) : IParameterContainer, IProperty
 
     public IEnumerable<ParameterReference> VariableReferences =>
         Implementations
-            .Values.SelectMany(i =>
+            .Values.SelectMany(implementations => implementations)
+            .SelectMany(i =>
                 (IEnumerable<ParameterReference>)
                     [
                         .. i.Extends?.Variables ?? [],
@@ -63,7 +64,8 @@ public class Decorator(Declaration declaration) : IParameterContainer, IProperty
 
     public IEnumerable<TransformReference> TransformReferences =>
         Implementations
-            .Values.SelectMany(i =>
+            .Values.SelectMany(implementations => implementations)
+            .SelectMany(i =>
                 (IEnumerable<TransformReference>)
                     [
                         .. i.Extends?.Transforms ?? [],

@@ -32,8 +32,8 @@ decorator:
   name: MonInterfaceUtilisateur
   description: Implémente MonInterface pour la classe utilisateur
   java:
-    annotations:
-      - MonInterface<Utilisateur>
+    - implements:
+        - MonInterface<Utilisateur>
 ```
 
 Cela pose un problème évident : ce décorateur n'est utilisable que pour cette classe là.
@@ -46,8 +46,8 @@ decorator:
   name: MonInterface
   description: Implémente MonInterface pour la classe sur laquelle ce décorateur est ajouté
   java:
-    implements:
-      - MonInterface<{name}>
+    - implements:
+        - MonInterface<{name}>
 ```
 
 Permet de généraliser le comportement du décorateur `MonInterface` à toutes les classes qui voudraient l'utiliser.
@@ -115,12 +115,11 @@ Il est possible que la variable que vous utilisez dans votre template ne corresp
 Exemple :
 
 ```yaml
-decorator:
-  name: MonInterface
-  description: Implémente MonInterface pour la classe sur laquelle ce décorateur est ajouté
+annotation:
+  name: Label
+  description: Ajoute un label calculé
   java:
-    annotations:
-      - @Label(\"{name:lower}\")
+    - text: '@Label("{name:lower}")'
 ```
 
 Actuellement, voici les transformations gérées par `TopModel` :

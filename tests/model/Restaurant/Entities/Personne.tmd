@@ -131,11 +131,11 @@ decorator:
   name: NombreVuesBase
   description: Décrit une classe de base technique qui gère le nombbre de vues.
   csharp:
-    extends: NombreVuesBase
+    - extends: NombreVuesBase
   java:
-    extends: NombreVuesBase
-    imports:
-      - topmodel.test.NombreVuesBase
+    - extends: NombreVuesBase
+      imports:
+        - topmodel.test.NombreVuesBase
   properties:
     - name: NombreVues
       domain: DO_QUANTITE

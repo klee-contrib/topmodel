@@ -39,7 +39,7 @@ public class DecoratorResolutionTests
               name: Shared
               description: Shared
               java:
-                extends: Base
+                - extends: Base
             ---
             decorator:
               name: A
@@ -55,7 +55,7 @@ public class DecoratorResolutionTests
               name: Other
               description: Other
               java:
-                extends: OtherBase
+                - extends: OtherBase
             ---
             class:
               name: Sample
@@ -174,6 +174,38 @@ public class DecoratorResolutionTests
         result.AssertErrors(error is null ? [] : [error.Value]);
         var target = result.File.Classes.Single();
         Assert.AreSequenceEqual(expected.Split(','), target.Decorators.Select(d => d.Decorator.Name.Value).ToArray());
+    }
+
+    [TestMethod]
+    [DataRow("[persisted]", "[non-persisted]", false)]
+    [DataRow("[persisted]", "[]", true)]
+    public async Task MultipleExtends_RejectsOverlappingConditions(string first, string second, bool conflict)
+    {
+        var result = await TestResolver.ResolveModel(
+            $$"""
+            ---
+            module: Test
+            tags: []
+            ---
+            decorator:
+              name: Bases
+              description: Bases
+              java:
+                - extends: First
+                  when: {{first}}
+                - extends: Second
+                  when: {{second}}
+            ---
+            class:
+              name: Sample
+              comment: Sample
+              properties: []
+              decorators: [Bases]
+            """,
+            TestContext.CancellationToken
+        );
+
+        result.AssertErrors(conflict ? [ErrorType.TMD5002, ErrorType.TMD5002] : []);
     }
 
     [TestMethod]

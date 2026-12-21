@@ -504,13 +504,13 @@ public class YamlCursorContextPathTests
     public void Template_Decorator_Extends_Unquoted()
     {
         AssertPath(
-            "decorator.csharp.extends",
+            "decorator.csharp[0].extends",
             """
             ---
             decorator:
               name: Audit
               csharp:
-                extends: Base<{|
+                - extends: Base<{|
             """
         );
     }
@@ -519,13 +519,13 @@ public class YamlCursorContextPathTests
     public void Template_Decorator_Implements_InlineQuoted()
     {
         AssertPath(
-            "decorator.csharp.implements[0]",
+            "decorator.csharp[0].implements[0]",
             """
             ---
             decorator:
               name: Audit
               csharp:
-                implements: [ "I{name|
+                - implements: [ "I{name|
             """
         );
     }

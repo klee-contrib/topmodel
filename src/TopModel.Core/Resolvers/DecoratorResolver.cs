@@ -1,5 +1,6 @@
 ﻿using TopModel.Core.FileModel;
 using TopModel.Core.Model;
+using TopModel.Core.Model.Implementation;
 using TopModel.Core.Utils;
 using TopModel.Utils;
 
@@ -157,7 +158,9 @@ internal class DecoratorResolver(
                         )
                         && !(
                             container is Class { Extends: not null }
-                            && d.AllDecorators.Any(ad => ad.Implementations.Any(impl => impl.Value.Extends != null))
+                            && d.AllDecorators.Any(ad =>
+                                ad.Implementations.Values.SelectMany(i => i).Any(i => i.Extends != null)
+                            )
                         )
                     )
                     {
@@ -197,15 +200,32 @@ internal class DecoratorResolver(
                 );
             }
 
-            var extendsByImplementation = new HashSet<string>();
+            var extendsByImplementation = new Dictionary<string, List<DecoratorImplementation>>();
             foreach (var d in container.AllDecorators.Distinct())
             {
                 var hasConflict = false;
-                foreach (var impl in d.Implementations.Where(impl => impl.Value.Extends != null))
+                foreach (var (language, implementations) in d.Implementations)
                 {
-                    if (!extendsByImplementation.Add(impl.Key) || container is Class { Extends: not null })
+                    if (!extendsByImplementation.TryGetValue(language, out var previous))
                     {
-                        hasConflict = true;
+                        previous = [];
+                        extendsByImplementation.Add(language, previous);
+                    }
+
+                    foreach (var impl in implementations.Where(i => i.Extends != null))
+                    {
+                        if (
+                            CanOverlap(impl.When, [], container)
+                            && (
+                                container is Class { Extends: not null }
+                                || previous.Exists(p => CanOverlap(p.When, impl.When, container))
+                            )
+                        )
+                        {
+                            hasConflict = true;
+                        }
+
+                        previous.Add(impl);
                     }
                 }
 
@@ -220,6 +240,32 @@ internal class DecoratorResolver(
                 }
             }
         }
+    }
+
+    private static bool CanOverlap(
+        IEnumerable<AnnotationConstraint> first,
+        IEnumerable<AnnotationConstraint> second,
+        IPropertyContainer container
+    )
+    {
+        var conditions = first.Concat(second).ToHashSet();
+        return !(
+                conditions.Contains(AnnotationConstraint.Persisted)
+                && conditions.Contains(AnnotationConstraint.NonPersisted)
+            )
+            && !(
+                conditions.Contains(AnnotationConstraint.ClientEndpoint)
+                && conditions.Contains(AnnotationConstraint.ServerEndpoint)
+            )
+            && !(
+                conditions.Contains(AnnotationConstraint.Persisted)
+                && conditions.Overlaps([AnnotationConstraint.ClientEndpoint, AnnotationConstraint.ServerEndpoint])
+            )
+            && !(
+                container is Class
+                && conditions.Overlaps([AnnotationConstraint.ClientEndpoint, AnnotationConstraint.ServerEndpoint])
+            )
+            && !(container is Endpoint && conditions.Contains(AnnotationConstraint.Persisted));
     }
 
     private static HashSet<Decorator> GetDecoratorsWithParametersConflict(IEnumerable<DecoratorInstance> roots)

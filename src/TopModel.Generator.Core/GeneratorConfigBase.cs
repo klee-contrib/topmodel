@@ -792,31 +792,7 @@ public abstract class GeneratorConfigBase : WatcherConfigBase
                         _ => true,
                     }
                 )
-            )
-            && implementation.When.All(ac =>
-                ac switch
-                {
-                    AnnotationConstraint.NonPersisted => container is Endpoint
-                        || container is Class c && !IsPersistent(c, tag)
-                        || container is IProperty { Endpoint: not null }
-                        || container is IProperty { Class: Class pc } && !IsPersistent(pc, tag),
-                    AnnotationConstraint.Persisted => container is Class c && IsPersistent(c, tag)
-                        || container is IProperty { Class: Class pc } && IsPersistent(pc, tag),
-                    AnnotationConstraint.ClassProperty => container is IProperty { Class: not null },
-                    AnnotationConstraint.EndpointParam => container is IProperty { Endpoint: Endpoint e } p
-                        && GetParams(e).Contains(p),
-                    AnnotationConstraint.ClientEndpoint => (
-                        container is Endpoint || container is IProperty { Endpoint: not null }
-                    )
-                        && GetApiGenerationMode(tag) == ApiGenerationMode.Client,
-                    AnnotationConstraint.ServerEndpoint => (
-                        container is Endpoint || container is IProperty { Endpoint: not null }
-                    )
-                        && GetApiGenerationMode(tag) == ApiGenerationMode.Server,
-                    AnnotationConstraint.PrimaryKey => container is IProperty { PrimaryKey: true, Association: null },
-                    _ => true,
-                }
-            );
+            ) && MatchesConstraints(implementation.When, container, tag);
     }
 
     private IEnumerable<(string Annotation, IEnumerable<string> Imports)> GetDecoratorAnnotations(
@@ -898,8 +874,10 @@ public abstract class GeneratorConfigBase : WatcherConfigBase
             yield break;
         }
 
-        var implementation = GetImplementation(decorator, tag);
-        if (implementation != null)
+        foreach (
+            var implementation in GetImplementation(decorator, tag)
+                .Where(i => MatchesConstraints(i.When, container, tag))
+        )
         {
             var value = getter(implementation);
             if (value != null)
@@ -943,8 +921,10 @@ public abstract class GeneratorConfigBase : WatcherConfigBase
             yield break;
         }
 
-        var implementation = GetImplementation(decorator, tag);
-        if (implementation != null)
+        foreach (
+            var implementation in GetImplementation(decorator, tag)
+                .Where(i => MatchesConstraints(i.When, container, tag))
+        )
         {
             foreach (var value in getter(implementation))
             {
@@ -971,5 +951,37 @@ public abstract class GeneratorConfigBase : WatcherConfigBase
                 yield return values;
             }
         }
+    }
+
+    private bool MatchesConstraints(
+        IEnumerable<AnnotationConstraint> constraints,
+        IAnnotationContainer container,
+        string tag
+    )
+    {
+        return constraints.All(ac =>
+            ac switch
+            {
+                AnnotationConstraint.NonPersisted => container is Endpoint
+                    || container is Class c && !IsPersistent(c, tag)
+                    || container is IProperty { Endpoint: not null }
+                    || container is IProperty { Class: Class pc } && !IsPersistent(pc, tag),
+                AnnotationConstraint.Persisted => container is Class c && IsPersistent(c, tag)
+                    || container is IProperty { Class: Class pc } && IsPersistent(pc, tag),
+                AnnotationConstraint.ClassProperty => container is IProperty { Class: not null },
+                AnnotationConstraint.EndpointParam => container is IProperty { Endpoint: Endpoint e } p
+                    && GetParams(e).Contains(p),
+                AnnotationConstraint.ClientEndpoint => (
+                    container is Endpoint || container is IProperty { Endpoint: not null }
+                )
+                    && GetApiGenerationMode(tag) == ApiGenerationMode.Client,
+                AnnotationConstraint.ServerEndpoint => (
+                    container is Endpoint || container is IProperty { Endpoint: not null }
+                )
+                    && GetApiGenerationMode(tag) == ApiGenerationMode.Server,
+                AnnotationConstraint.PrimaryKey => container is IProperty { PrimaryKey: true, Association: null },
+                _ => true,
+            }
+        );
     }
 }

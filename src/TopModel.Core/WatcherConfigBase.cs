@@ -227,14 +227,14 @@ public class WatcherConfigBase
     }
 
     /// <summary>
-    /// Récupère l'implémentation du décorateur pour la config.
+    /// Récupère les implémentations du décorateur pour la config.
     /// </summary>
     /// <param name="decorator">Décorateur.</param>
     /// <param name="tag">Nom du tag.</param>
     /// <returns>Implémentation.</returns>
-    public virtual DecoratorImplementation? GetImplementation(Decorator? decorator, string tag)
+    public virtual IList<DecoratorImplementation> GetImplementation(Decorator? decorator, string tag)
     {
-        return GetImplementation(decorator?.Implementations, tag);
+        return GetImplementation(decorator?.Implementations, tag) ?? [];
     }
 
     /// <summary>

@@ -1370,26 +1370,37 @@
             }
           },
           "additionalProperties": {
-            "type": "object",
-            "description": "Implémentation du décorateur.",
-            "additionalProperties": false,
-            "properties": {
-              "extends": {
-                "type": "string",
-                "description": "Classe (hors TopModel) dont une classe implémentant ce décorateur doit dériver."
-              },
-              "implements": {
-                "type": "array",
-                "description": "Interfaces (hors TopModel) qu'une classe implémentant ce décorateur doit implémenter.",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "imports": {
-                "type": "array",
-                "description": "Imports à ajouter pour utiliser ce décorateur.",
-                "items": {
-                  "type": "string"
+            "type": "array",
+            "description": "Implémentations du décorateur pour un langage.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "when": {
+                  "type": "array",
+                  "description": "Si renseigné, pose des contraintes sur l'objet cible du décorateur qu'il devra respecter pour que l'implémentation soit posée dans le code généré.",
+                  "items": {
+                    "type": "string",
+                    "enum": ["non-persisted", "persisted", "client-endpoint", "server-endpoint"]
+                  }
+                },
+                "extends": {
+                  "type": "string",
+                  "description": "Classe (hors TopModel) dont une classe implémentant ce décorateur doit dériver."
+                },
+                "implements": {
+                  "type": "array",
+                  "description": "Interfaces (hors TopModel) qu'une classe implémentant ce décorateur doit implémenter.",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "imports": {
+                  "type": "array",
+                  "description": "Imports à ajouter pour utiliser ce décorateur.",
+                  "items": {
+                    "type": "string"
+                  }
                 }
               }
             }

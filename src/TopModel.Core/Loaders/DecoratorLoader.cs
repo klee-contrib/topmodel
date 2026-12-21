@@ -136,7 +136,9 @@ public class DecoratorLoader(FileChecker fileChecker, PropertyLoader propertyLoa
 
                     break;
                 default:
-                    decorator.Implementations[prop.Value] = fileChecker.Deserialize<DecoratorImplementation>(parser);
+                    decorator.Implementations[prop.Value] = fileChecker.Deserialize<IList<DecoratorImplementation>>(
+                        parser
+                    );
                     break;
             }
         });

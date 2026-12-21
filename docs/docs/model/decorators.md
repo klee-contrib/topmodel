@@ -126,6 +126,8 @@ _Remarque 2 : `extends`, `implements` et `generateInterface` ne sont évidemment
 
 ## Ciblage des décorateurs
 
+### `target`
+
 Par défaut, un décorateur peut se poser sur n'importe quel objet de modèle.
 
 Via la propriété `target` (qui est une liste) sur le décorateur, il est possible de restreindre les objets cibles possibles parmi la liste suivante :
@@ -137,7 +139,35 @@ Via la propriété `target` (qui est une liste) sur le décorateur, il est possi
 
 Lorsqu'un décorateur est posé sur un autre décorateur, les cibles du décorateur cible doivent être incluses dans les cibles du décorateur source (on peut par exemple poser un décorateur `class` sur un décorateur `enum-class` mais pas un décorateur `endpoint` sur un décorateur sans cible).
 
-## `global`
+### `when`
+
+En plus de la `target`, il est possible d'ajouter des conditions de génération par décorateur sur chaque implémentation (la partie `extends`/`implements` du décorateur) via la propriété `when`. C'est aussi une liste qui peut prendre les valeurs suivantes :
+
+- `client-endpoint` : l'objet doit être un endpoint généré en mode client.
+- `server-endpoint` : l'objet doit être un endpoint généré en mode serveur.
+- `non-persisted` : l'objet ne doit pas être une classe [persisté]e(/model/classes#classe-persistée). (Ca peut être un endpoint par exemple).
+- `persisted` : l'objet doit être une classe [persisté]e(/model/classes#classe-persistée).
+
+A l'inverse de la `target`, l'**ensemble des conditions doit être respecté**.
+
+```yaml
+decorator:
+  name: BaseTechnique
+  description: Héritage selon la persistance
+  java:
+    - extends: EntiteBase
+      imports: [exemple.EntiteBase]
+      when: [persisted]
+
+    - extends: DtoBase
+      imports: [exemple.DtoBase]
+      when: [non-persisted]
+
+    - implements: [Serializable]
+      imports: [java.io.Serializable]
+```
+
+### `global`
 
 Un décorateur peut également être marqué avec `global: true`, ce qui aura pour effet de le **poser automatiquement sur tous les objets ciblés par le décorateur**. Cela l'ajoute donc automatiquement dans les dépendances de tous les fichiers, à l'image des domaines. Ces décorateurs ne peuvent pas avoir de paramètres.
 
@@ -180,8 +210,8 @@ decorator:
       defaultValue: Test
       comment: Deuxième paramètre.
   csharp:
-    annotations:
-      - text: MyAnnotation("{param1}", "{param2}"))
+    - implements: "I{param1}"
+      imports: ["Example.{param2}"]
 ```
 
 Ces paramètres pourront être passés lors de l'instanciation du décorateur :

@@ -1370,26 +1370,37 @@
             }
           },
           "additionalProperties": {
-            "type": "object",
-            "description": "Decorator implementation.",
-            "additionalProperties": false,
-            "properties": {
-              "extends": {
-                "type": "string",
-                "description": "Non-TopModel class that a class implementing this decorator must extend."
-              },
-              "implements": {
-                "type": "array",
-                "description": "Non-TopModel interfaces that a class implementing this decorator must implement.",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "imports": {
-                "type": "array",
-                "description": "Imports to add to use this decorator.",
-                "items": {
-                  "type": "string"
+            "type": "array",
+            "description": "Decorator implementations in a language.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "when": {
+                  "type": "array",
+                  "description": "When provided, imposes constraints on the decorator target that it must satisfy before the implementation is generated.",
+                  "items": {
+                    "type": "string",
+                    "enum": ["non-persisted", "persisted", "client-endpoint", "server-endpoint"]
+                  }
+                },
+                "extends": {
+                  "type": "string",
+                  "description": "Non-TopModel class that a class implementing this decorator must extend."
+                },
+                "implements": {
+                  "type": "array",
+                  "description": "Non-TopModel interfaces that a class implementing this decorator must implement.",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "imports": {
+                  "type": "array",
+                  "description": "Imports to add to use this decorator.",
+                  "items": {
+                    "type": "string"
+                  }
                 }
               }
             }
