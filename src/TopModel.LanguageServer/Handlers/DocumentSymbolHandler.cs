@@ -227,7 +227,7 @@ public class DocumentSymbolHandler(LSWorkerStore workerStore) : DocumentSymbolHa
                 property.Declaration,
                 property.Name,
                 SymbolKind.Field,
-                property.Comment
+                property.GetComment()
             );
         }
         catch (Exception e) when (e is NullReferenceException or InvalidOperationException)

@@ -60,7 +60,7 @@ public interface MenuController {
 	@PostMapping(path = "menus")
 	@PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
 	@Operation(description = "Crée un menu avec ses plats")
-	MenuRead createMenu(@io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Menu à créer") @ModelAttribute @Valid MenuWrite menu, @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Code de la région.") @RequestPart(value = "regCodeOrigine", required = true) RegionCode regCodeOrigine);
+	MenuRead createMenu(@io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Menu à créer") @ModelAttribute @Valid MenuWrite menu, @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Code de région.") @RequestPart(value = "regCodeOrigine", required = true) RegionCode regCodeOrigine);
 
 	/**
 	 * Supprime un plat.

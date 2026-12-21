@@ -341,7 +341,7 @@ public class CSharpClassGenerator(ILogger<CSharpClassGenerator> logger, IFileWri
     {
         w.AddUsings(Config.GetPropertyImports(property, tag));
 
-        w.WriteSummary(1, property.Comment);
+        w.WriteSummary(1, property.GetComment(Config, tag));
 
         if (property.CustomProperties.TryGetValue("example", out var example))
         {
@@ -536,7 +536,7 @@ public class CSharpClassGenerator(ILogger<CSharpClassGenerator> logger, IFileWri
         var key = item.EnumKey;
 
         w.WriteSummary(1, Config.GetMessage(CsharpMessage.PrimaryKeyInstance));
-        w.WriteParam(key.NameCamel, key.Comment);
+        w.WriteParam(key.NameCamel, key.GetComment(Config, tag));
         w.WriteReturns(1, Config.GetMessage(CsharpMessage.PrimaryKeyValue));
         w.WriteLine(
             1,

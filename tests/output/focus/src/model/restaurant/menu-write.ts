@@ -33,6 +33,6 @@ export const MenuWriteEntity = entity({
         .label("restaurant.menu.restaurantId")
     ),
     categoriesPlat: e.field(DO_LISTE, f => f.type<CategoriePlatCode[]>()
-        .label("restaurant.categoriePlat.code")
+        .label("common.reference.code")
     )
 });

@@ -9,8 +9,6 @@
         "restaurantId": "Restaurant"
     },
     "categoriePlat": {
-        "code": "Code",
-        "libelle": "Libelle",
         "ordre": "Ordre",
         "prixMoyen": "PrixMoyen",
         "values": {
@@ -49,8 +47,6 @@
         "reservation": "Reservation"
     },
     "departement": {
-        "code": "Code",
-        "libelle": "Libelle",
         "regionCode": "RegionCode",
         "values": {
             "HautsDeSeine": "Hauts de Seine",
@@ -144,8 +140,6 @@
         "restaurantId": "Restaurant"
     },
     "region": {
-        "code": "Code",
-        "libelle": "Libelle",
         "nomResponsable": "NomResponsable",
         "values": {
             "Idf": "Île de France"
@@ -182,8 +176,6 @@
         "restaurantId": "RestaurantId"
     },
     "statutCommande": {
-        "code": "Code",
-        "libelle": "Libelle",
         "ordre": "Ordre",
         "values": {
             "Annulee": "Cancelled",

@@ -36,7 +36,7 @@ public class JavaConstructorGenerator(JpaConfig config)
                 propName
             )
             {
-                Comment = property.Comment,
+                Comment = property.GetComment(Config, tag),
             };
             parameter.Imports.AddRange(property.GetTypeImports(Config, tag));
             constructor.AddParameter(parameter);
@@ -81,7 +81,7 @@ public class JavaConstructorGenerator(JpaConfig config)
             {
                 var parameter = new JavaMethodParameter(Config.GetType(param.Property, tag), param.Property.NameCamel)
                 {
-                    Comment = param.Property.Comment,
+                    Comment = param.Property.GetComment(Config, tag),
                 };
                 parameter.Imports.AddRange(param.Property.GetTypeImports(Config, tag));
                 constructor.AddParameter(parameter);

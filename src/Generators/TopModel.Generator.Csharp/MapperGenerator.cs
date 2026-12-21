@@ -507,7 +507,7 @@ public class MapperGenerator(ILogger<MapperGenerator> logger, IFileWriterProvide
 
             foreach (var mrp in missingRequiredProperties)
             {
-                w.WriteParam(mrp.NameCamel, mrp.Comment);
+                w.WriteParam(mrp.NameCamel, mrp.GetComment(Config, tag));
             }
 
             w.WriteReturns(1, Config.GetMessage(CsharpMessage.NewInstanceOf, Config.GetTypeName(mapper.Class)));

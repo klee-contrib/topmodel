@@ -13,8 +13,6 @@ export const restaurant = {
         restaurantId: "Restaurant"
     },
     categoriePlat: {
-        code: "Code",
-        libelle: "Libelle",
         ordre: "Ordre",
         prixMoyen: "PrixMoyen",
         values: {
@@ -53,8 +51,6 @@ export const restaurant = {
         reservation: "Reservation"
     },
     departement: {
-        code: "Code",
-        libelle: "Libelle",
         regionCode: "RegionCode",
         values: {
             HautsDeSeine: "Hauts de Seine",
@@ -148,8 +144,6 @@ export const restaurant = {
         restaurantId: "Restaurant"
     },
     region: {
-        code: "Code",
-        libelle: "Libelle",
         nomResponsable: "NomResponsable",
         values: {
             Idf: "Île de France"
@@ -186,8 +180,6 @@ export const restaurant = {
         restaurantId: "RestaurantId"
     },
     statutCommande: {
-        code: "Code",
-        libelle: "Libelle",
         ordre: "Ordre",
         values: {
             Annulee: "Annulée",

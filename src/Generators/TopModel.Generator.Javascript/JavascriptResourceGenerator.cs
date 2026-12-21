@@ -64,6 +64,7 @@ public class JavascriptResourceGenerator(
 
     protected override async Task HandleCommentResourceFile(
         string filePath,
+        string tag,
         string lang,
         IEnumerable<IProperty> properties,
         CancellationToken ct = default
@@ -91,6 +92,7 @@ public class JavascriptResourceGenerator(
 
         WriteSubModule(
             fw,
+            tag,
             modelConfig.I18n.DefaultLang ?? string.Empty,
             properties.Where(p =>
                 Config.ExtendedCompositions
@@ -177,6 +179,7 @@ public class JavascriptResourceGenerator(
 
         WriteSubModule(
             fw,
+            tag,
             lang,
             properties.Where(p =>
                 Config.ExtendedCompositions
@@ -204,6 +207,7 @@ public class JavascriptResourceGenerator(
 
     private void WriteClasseNode(
         IFileWriter fw,
+        string tag,
         IGrouping<IPropertyContainer, IProperty> container,
         bool isComment,
         bool isLast,
@@ -228,7 +232,10 @@ public class JavascriptResourceGenerator(
             foreach (var property in properties)
             {
                 var translation = isComment
-                    ? property.CommentResourceProperty.Comment.Replace(Environment.NewLine, " ").Replace('"', '\'')
+                    ? property
+                        .CommentResourceProperty.GetComment(Config, tag)
+                        .Replace(Environment.NewLine, " ")
+                        .Replace('"', '\'')
                     : _translationStore.GetTranslation(property, lang);
 
                 fw.Write(indentLevel + 1, $"{Quote(property.PropertyNameCamel)}: ");
@@ -275,6 +282,7 @@ public class JavascriptResourceGenerator(
 
     private void WriteSubModule(
         IFileWriter fw,
+        string tag,
         string lang,
         IEnumerable<IProperty> properties,
         bool isComment,
@@ -323,7 +331,7 @@ public class JavascriptResourceGenerator(
                         .OrderBy(container => container.Key.NameCamel)
                 )
                 {
-                    WriteClasseNode(fw, container, isComment, classes.Count() == ci++ && isLast, lang, level);
+                    WriteClasseNode(fw, tag, container, isComment, classes.Count() == ci++ && isLast, lang, level);
                 }
             }
             else
@@ -332,10 +340,10 @@ public class JavascriptResourceGenerator(
 
                 if (extraSubModuleProperties.TryGetValue(submodule.Key, out var container))
                 {
-                    WriteClasseNode(fw, container, isComment, isLast: false, lang, level, onlyProperties: true);
+                    WriteClasseNode(fw, tag, container, isComment, isLast: false, lang, level, onlyProperties: true);
                 }
 
-                WriteSubModule(fw, lang, submodule.SelectMany(m => m), isComment, level + 1);
+                WriteSubModule(fw, tag, lang, submodule.SelectMany(m => m), isComment, level + 1);
                 if (isLast)
                 {
                     fw.WriteLine(level, "}");

@@ -36,7 +36,7 @@ public partial class MenuClient(HttpClient client)
     /// Crée un menu avec ses plats.
     /// </summary>
     /// <param name="menu">Menu à créer.</param>
-    /// <param name="regCodeOrigine">Code de la région.</param>
+    /// <param name="regCodeOrigine">Code de région.</param>
     /// <param name="ct">CancellationToken.</param>
     /// <returns>Menu créé avec ses plats.</returns>
     public async Task<MenuRead> CreateMenu(MenuWrite menu, Region.Codes regCodeOrigine, CancellationToken ct = default)

@@ -54,7 +54,7 @@ public class CategoriePlat {
 	public static final List<CategoriePlat> VALUES = List.of(BOISSON, ENTREE, PRINCIPAL, DESSERT, AUTRE);
 
 	/**
-	 * Code de la catégorie.
+	 * Code de catégorie de plat.
 	 */
 	@Id
 	@Enumerated(EnumType.STRING)
@@ -62,7 +62,7 @@ public class CategoriePlat {
 	private CategoriePlatCode code;
 
 	/**
-	 * Libellé de la catégorie.
+	 * Libellé de catégorie de plat.
 	 */
 	@Column(name = "cat_libelle", nullable = false, length = 100, columnDefinition = "varchar")
 	private String libelle;
@@ -88,8 +88,8 @@ public class CategoriePlat {
 
 	/**
 	 * Constructeur tout arguments pour 'CategoriePlat'.
-	 * @param code Code de la catégorie.
-	 * @param libelle Libellé de la catégorie.
+	 * @param code Code de catégorie de plat.
+	 * @param libelle Libellé de catégorie de plat.
 	 * @param ordre Ordre d'affichage dans le menu.
 	 * @param prixMoyen Prix moyen de la catégorie, à titre indicatif.
 	 */

@@ -63,7 +63,7 @@ public partial record Departement
     public static IList<Departement> Values { get; } = [HautsDeSeine, Paris, SeineEtMarne, SeineSaintDenis];
 
     /// <summary>
-    /// Code du département.
+    /// Code de département.
     /// </summary>
     [Column("dep_code")]
     [StringLength(10)]
@@ -71,7 +71,7 @@ public partial record Departement
     public string? Code { get; init; }
 
     /// <summary>
-    /// Libellé du département.
+    /// Libellé de département.
     /// </summary>
     [Column("dep_libelle")]
     [Required]
@@ -89,7 +89,7 @@ public partial record Departement
     /// <summary>
     /// Récupère l'instance correspondante à la clé primaire demandée.
     /// </summary>
-    /// <param name="code">Code du département.</param>
+    /// <param name="code">Code de département.</param>
     /// <returns>L'instance correspondante.</returns>
     public static Departement GetValue(string code)
     {

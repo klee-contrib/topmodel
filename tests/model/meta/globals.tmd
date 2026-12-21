@@ -1,0 +1,20 @@
+---
+module: Common
+tags: []
+---
+decorator:
+  name: Reference
+  description: Défini les propriétés communes de toutes les classes de référence
+  target:
+    - reference-class
+  global: true
+  properties:
+    - name: Code
+      domain: DO_CODE
+      primaryKey: true
+      comment: Code de {class.comment:lower}.
+
+    - name: Libelle
+      domain: DO_LIBELLE
+      required: true
+      comment: Libellé de {class.comment:lower}.

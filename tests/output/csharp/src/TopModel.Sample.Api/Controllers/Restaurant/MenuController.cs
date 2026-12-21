@@ -27,7 +27,7 @@ public class MenuController : Controller
     /// Crée un menu avec ses plats
     /// </summary>
     /// <param name="menu">Menu à créer</param>
-    /// <param name="regCodeOrigine">Code de la région.</param>
+    /// <param name="regCodeOrigine">Code de région.</param>
     /// <param name="ct">CancellationToken (HttpContext.RequestAborted).</param>
     /// <returns>Menu créé avec ses plats</returns>
     [Authorize(Roles = "ADMIN,MANAGER")]

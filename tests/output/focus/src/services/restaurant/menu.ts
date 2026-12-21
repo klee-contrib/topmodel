@@ -30,7 +30,7 @@ export async function addPlat(plat: PlatWrite, options: RequestInit = {}): Promi
 /**
  * Crée un menu avec ses plats
  * @param menu Menu à créer
- * @param regCodeOrigine Code de la région.
+ * @param regCodeOrigine Code de région.
  * @param options Options pour 'fetch'.
  * @returns Menu créé avec ses plats
  */

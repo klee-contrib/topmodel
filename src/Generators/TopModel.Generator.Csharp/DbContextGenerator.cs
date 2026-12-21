@@ -117,7 +117,7 @@ public class DbContextGenerator(
             {
                 w.WriteLine(
                     2,
-                    $"{classe.NameCamel}.Property({(property.NamePascal == property.PropertyNamePascal || !Config.UseClassForAssociation(property) ? $"p => p.{property.NamePascal}" : $"\"{property.PropertyNamePascal}\"")}).HasComment(\"{property.Comment.Replace("\"", "\\\"")}\");"
+                    $"{classe.NameCamel}.Property({(property.NamePascal == property.PropertyNamePascal || !Config.UseClassForAssociation(property) ? $"p => p.{property.NamePascal}" : $"\"{property.PropertyNamePascal}\"")}).HasComment(\"{property.GetComment(Config, tag).Replace("\"", "\\\"")}\");"
                 );
             }
 

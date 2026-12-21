@@ -37,7 +37,7 @@ public enum StatutCommande {
 	SERVIE("restaurant.statutCommande.values.Servie", 4);
 
 	/**
-	 * Libellé du statut.
+	 * Libellé de statut d'une commande.
 	 */
 	private String libelle;
 
@@ -48,7 +48,7 @@ public enum StatutCommande {
 
 	/**
 	 * Constructeur tout arguments pour 'StatutCommande'.
-	 * @param libelle Libellé du statut.
+	 * @param libelle Libellé de statut d'une commande.
 	 * @param ordre Ordre d'affichage du statut.
 	 */
 	private StatutCommande(String libelle, Integer ordre) {

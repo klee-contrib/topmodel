@@ -9,8 +9,8 @@
         "restaurantId": "Restaurant concerné par l'avis"
     },
     "categoriePlat": {
-        "code": "Code de la catégorie",
-        "libelle": "Libellé de la catégorie",
+        "code": "Code de catégorie de plat.",
+        "libelle": "Libellé de catégorie de plat.",
         "ordre": "Ordre d'affichage dans le menu.",
         "prixMoyen": "Prix moyen de la catégorie, à titre indicatif.",
         "values": {
@@ -61,8 +61,8 @@
         "reservation": "Réservation."
     },
     "departement": {
-        "code": "Code du département.",
-        "libelle": "Libellé du département.",
+        "code": "Code de département.",
+        "libelle": "Libellé de département.",
         "regionCode": "Région associée.",
         "values": {
             "HautsDeSeine": "Hauts de Seine",
@@ -159,8 +159,8 @@
         "restaurantId": "Restaurant concerné par la promotion (null si globale)"
     },
     "region": {
-        "code": "Code de la région.",
-        "libelle": "Libellé de la région.",
+        "code": "Code de région.",
+        "libelle": "Libellé de région.",
         "nomResponsable": "Nom du responsable de la région.",
         "values": {
             "Idf": "Île de France"
@@ -204,8 +204,8 @@
         "restaurantId": "Identifiant du restaurant"
     },
     "statutCommande": {
-        "code": "Code du statut",
-        "libelle": "Libellé du statut",
+        "code": "Code de statut d'une commande.",
+        "libelle": "Libellé de statut d'une commande.",
         "ordre": "Ordre d'affichage du statut.",
         "values": {
             "Annulee": "Annulée",

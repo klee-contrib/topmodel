@@ -90,7 +90,7 @@ public class SpringClientApiGenerator(ILogger<SpringClientApiGenerator> logger, 
         )
         {
             Comment = endpoint.Description,
-            ReturnComment = returns != null ? returns.Comment : Config.GetMessage(JpaMessage.NoReturn),
+            ReturnComment = returns != null ? returns.GetComment(Config, tag) : Config.GetMessage(JpaMessage.NoReturn),
         };
         if (returns != null)
         {
@@ -135,7 +135,7 @@ public class SpringClientApiGenerator(ILogger<SpringClientApiGenerator> logger, 
             ).AddAttribute(@$"""{param.GetParamName()}""");
             var parameter = new JavaMethodParameter(Config.GetType(param, tag), param.GetParamName())
             {
-                Comment = param.Comment,
+                Comment = param.GetComment(Config, tag),
             }
                 .AddRange(Config.GetDomainJavaAnnotations(param, tag))
                 .Add(pathParamAnnotation);
@@ -153,7 +153,7 @@ public class SpringClientApiGenerator(ILogger<SpringClientApiGenerator> logger, 
                 .AddAttribute("required", param.Required.ToString().ToFirstLower());
             var parameter = new JavaMethodParameter(Config.GetType(param, tag), param.GetParamName())
             {
-                Comment = param.Comment,
+                Comment = param.GetComment(Config, tag),
             }
                 .AddRange(Config.GetDomainJavaAnnotations(param, tag))
                 .Add(requestParamAnnotation);
@@ -180,7 +180,7 @@ public class SpringClientApiGenerator(ILogger<SpringClientApiGenerator> logger, 
                         param.GetParamName()
                     )
                     {
-                        Comment = param.Comment,
+                        Comment = param.GetComment(Config, tag),
                     }
                         .AddRange(Config.GetDomainJavaAnnotations(param, tag))
                         .Add(requestPartAnnotation);
@@ -197,7 +197,7 @@ public class SpringClientApiGenerator(ILogger<SpringClientApiGenerator> logger, 
 
                     var parameter = new JavaMethodParameter(Config.GetType(param, tag), param.GetParamName())
                     {
-                        Comment = param.Comment,
+                        Comment = param.GetComment(Config, tag),
                     }
                         .AddRange(Config.GetDomainJavaAnnotations(param, tag))
                         .Add(requestPartAnnotation);
@@ -218,7 +218,7 @@ public class SpringClientApiGenerator(ILogger<SpringClientApiGenerator> logger, 
                 );
                 var parameter = new JavaMethodParameter(Config.GetType(bodyParam, tag), bodyParam.GetParamName())
                 {
-                    Comment = bodyParam.Comment,
+                    Comment = bodyParam.GetComment(Config, tag),
                 }
                     .Add(requestBodyAnnotation)
                     .Add(validAnnotation);

@@ -120,6 +120,12 @@
   <data name="common.dateCreation.dateCreation" xml:space="preserve">
     <value>Creation date</value>
   </data>
+  <data name="common.reference.code" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="common.reference.libelle" xml:space="preserve">
+    <value>Libelle</value>
+  </data>
   <data name="common.translation.lang" xml:space="preserve">
     <value>Lang</value>
   </data>

@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.Logging;
+﻿#pragma warning disable CS0618
+
+using Microsoft.Extensions.Logging;
 using TopModel.Core;
 using TopModel.Core.FileModel;
 using TopModel.Core.Model;
@@ -39,6 +41,7 @@ public abstract class TranslationGeneratorBase<T>(
 
     protected abstract string? GetResourceFilePath(IProperty property, string tag, string lang);
 
+    [Obsolete("Utiliser la surcharge avec le tag.")]
     protected virtual Task HandleCommentResourceFile(
         string filePath,
         string lang,
@@ -47,6 +50,17 @@ public abstract class TranslationGeneratorBase<T>(
     )
     {
         return Task.CompletedTask;
+    }
+
+    protected virtual Task HandleCommentResourceFile(
+        string filePath,
+        string tag,
+        string lang,
+        IEnumerable<IProperty> properties,
+        CancellationToken ct = default
+    )
+    {
+        return HandleCommentResourceFile(filePath, lang, properties, ct);
     }
 
     protected override async Task HandleFiles(IEnumerable<ModelFile> files, CancellationToken ct = default)
@@ -115,7 +129,7 @@ public abstract class TranslationGeneratorBase<T>(
                                                     ModuleFilePath: f.FilePath,
                                                     f.Lang
                                                 ),
-                                                p
+                                                value: (p, tag)
                                             )
                                         )
                                 )
@@ -125,8 +139,9 @@ public abstract class TranslationGeneratorBase<T>(
             ct,
             async (resources, ct) =>
             {
-                var properties = resources.Select(r => r.p.CommentResourceProperty).Distinct();
-                await HandleCommentResourceFile(resources.Key.ModuleFilePath, resources.Key.Lang, properties, ct);
+                var properties = resources.Select(r => r.value.p.CommentResourceProperty).Distinct();
+                var tag = resources.First().value.tag;
+                await HandleCommentResourceFile(resources.Key.ModuleFilePath, tag, resources.Key.Lang, properties, ct);
 
                 if (resources.Key.MainFilePath != null)
                 {

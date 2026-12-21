@@ -1,4 +1,5 @@
 ﻿using TopModel.Core.FileModel;
+using TopModel.Core.Utils;
 using TopModel.Utils;
 
 namespace TopModel.Core.Model;
@@ -56,8 +57,7 @@ public static class PropertyExtensions
             get
             {
                 var resourceProperty =
-                    prop.SourceContainer != null
-                        ? prop.SourceContainer!.Properties.First(p => p.Name == prop.Name).ResourceProperty
+                    prop.SourceProperty != null ? prop.SourceProperty.ResourceProperty
                     : prop is AliasProperty { OverridesLabel: false, OriginalProperty: IProperty op }
                         ? op.ResourceProperty
                     : prop;
@@ -74,12 +74,19 @@ public static class PropertyExtensions
         /// <summary>
         /// Propriété à utiliser pour le commentaire de la propriété.
         /// </summary>
-        public IProperty CommentResourceProperty =>
-            prop.SourceContainer != null
-                ? prop.SourceContainer!.Properties.First(p => p.Name == prop.Name).CommentResourceProperty
-            : prop is AliasProperty { OverridesComment: false, OriginalProperty: IProperty op }
-                ? op.CommentResourceProperty
-            : prop;
+        public IProperty CommentResourceProperty
+        {
+            get
+            {
+                var commentResourceProperty =
+                    prop.Comment.HasVariable ? prop
+                    : prop.SourceProperty != null ? prop.SourceProperty.CommentResourceProperty
+                    : prop is AliasProperty { OverridesComment: false, OriginalProperty: IProperty op }
+                        ? op.CommentResourceProperty
+                    : prop;
+                return commentResourceProperty is InheritedProperty ip ? ip.Property : commentResourceProperty;
+            }
+        }
 
         /// <summary>
         /// Clé de ressource pour le commentaire de la propriété.
@@ -437,6 +444,17 @@ public static class PropertyExtensions
                     _ => propMappingType,
                 };
             }
+        }
+
+        /// <summary>
+        /// Résout les templates dans le commentaire de la propriété.
+        /// </summary>
+        /// <param name="config">Config.</param>
+        /// <param name="tag">Tag.</param>
+        /// <returns>Le commentaire avec les templates résolus.</returns>
+        public string GetComment(WatcherConfigBase? config = null, string tag = "")
+        {
+            return prop.Comment.ParseTemplate(prop, config, tag);
         }
 
         /// <summary>

@@ -17,12 +17,12 @@ class:
       domain: DO_LIBELLE
       required: true
       primaryKey: true
-      comment: Code de la catégorie
+      comment: Code de catégorie de plat.
 
     - name: Libelle
       domain: DO_LIBELLE
       required: true
-      comment: Libellé de la catégorie
+      comment: Libellé de catégorie de plat.
 
     - name: Ordre
       domain: DO_ENTIER

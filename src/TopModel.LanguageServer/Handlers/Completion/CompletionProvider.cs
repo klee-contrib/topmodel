@@ -320,7 +320,7 @@ public class CompletionProvider(
                 {
                     Kind = CompletionItemKind.Property,
                     Label = f.Name,
-                    LabelDetails = new() { Description = $"{f.Comment}" },
+                    LabelDetails = new() { Description = $"{f.GetComment()}" },
                     TextEdit = ReplaceWord(f.Name),
                 })
         );

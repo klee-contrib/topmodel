@@ -181,7 +181,9 @@ public class {className} : Controller
 
             foreach (var param in Config.GetParams(endpoint))
             {
-                wd.AppendLine($@"{indent}/// <param name=""{param.GetParamName()}"">{param.Comment}</param>");
+                wd.AppendLine(
+                    $@"{indent}/// <param name=""{param.GetParamName()}"">{param.GetComment(Config, tag)}</param>"
+                );
             }
 
             if (Config.UseCancellationTokens && !Config.NoAsyncControllers)
@@ -195,7 +197,9 @@ public class {className} : Controller
 
             if (!Config.NoAsyncControllers || returns != null)
             {
-                wd.AppendLine($"{indent}/// <returns>{(returns != null ? returns.Comment : "Task.")}</returns>");
+                wd.AppendLine(
+                    $"{indent}/// <returns>{(returns != null ? returns.GetComment(Config, tag) : "Task.")}</returns>"
+                );
             }
 
             if (returns is { Domain.MediaType: string mediaType })

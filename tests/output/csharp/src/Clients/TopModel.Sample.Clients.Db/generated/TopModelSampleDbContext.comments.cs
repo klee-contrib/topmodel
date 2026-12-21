@@ -33,8 +33,8 @@ public partial class TopModelSampleDbContext
 
         var categoriePlat = modelBuilder.Entity<CategoriePlat>();
         categoriePlat.ToTable(t => t.HasComment("Catégorie de plat"));
-        categoriePlat.Property(p => p.Code).HasComment("Code de la catégorie");
-        categoriePlat.Property(p => p.Libelle).HasComment("Libellé de la catégorie");
+        categoriePlat.Property(p => p.Code).HasComment("Code de catégorie de plat.");
+        categoriePlat.Property(p => p.Libelle).HasComment("Libellé de catégorie de plat.");
         categoriePlat.Property(p => p.Ordre).HasComment("Ordre d'affichage dans le menu.");
         categoriePlat.Property(p => p.PrixMoyen).HasComment("Prix moyen de la catégorie, à titre indicatif.");
 
@@ -79,8 +79,8 @@ public partial class TopModelSampleDbContext
 
         var departement = modelBuilder.Entity<Departement>();
         departement.ToTable(t => t.HasComment("Département"));
-        departement.Property(p => p.Code).HasComment("Code du département.");
-        departement.Property(p => p.Libelle).HasComment("Libellé du département.");
+        departement.Property(p => p.Code).HasComment("Code de département.");
+        departement.Property(p => p.Libelle).HasComment("Libellé de département.");
         departement.Property(p => p.RegionCode).HasComment("Région associée.");
 
         var employe = modelBuilder.Entity<Employe>();
@@ -203,8 +203,8 @@ public partial class TopModelSampleDbContext
 
         var region = modelBuilder.Entity<Region>();
         region.ToTable(t => t.HasComment("Région"));
-        region.Property(p => p.Code).HasComment("Code de la région.");
-        region.Property(p => p.Libelle).HasComment("Libellé de la région.");
+        region.Property(p => p.Code).HasComment("Code de région.");
+        region.Property(p => p.Libelle).HasComment("Libellé de région.");
         region.Property(p => p.NomResponsable).HasComment("Nom du responsable de la région.");
 
         var reservation = modelBuilder.Entity<Reservation>();

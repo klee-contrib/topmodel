@@ -37,14 +37,14 @@ public class Departement {
 	public static final List<Departement> VALUES = List.of(HAUTS_DE_SEINE, PARIS, SEINE_ET_MARNE, SEINE_SAINT_DENIS);
 
 	/**
-	 * Code du département.
+	 * Code de département.
 	 */
 	@Id
 	@Column("dep_code")
 	private String code;
 
 	/**
-	 * Libellé du département.
+	 * Libellé de département.
 	 */
 	@NotNull
 	@Column("dep_libelle")
@@ -59,8 +59,8 @@ public class Departement {
 
 	/**
 	 * Constructeur tout arguments pour 'Departement'.
-	 * @param code Code du département.
-	 * @param libelle Libellé du département.
+	 * @param code Code de département.
+	 * @param libelle Libellé de département.
 	 * @param regionCode Région associée.
 	 */
 	private Departement(String code, String libelle, String regionCode) {

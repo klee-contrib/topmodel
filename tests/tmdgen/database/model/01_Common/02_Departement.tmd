@@ -19,12 +19,12 @@ class:
       domain: DO_LIBELLE
       required: true
       primaryKey: true
-      comment: Code du département.
+      comment: Code de département.
 
     - name: Libelle
       domain: DO_LIBELLE
       required: true
-      comment: Libellé du département.
+      comment: Libellé de département.
 
     - association: Region
       comment: Région associée.

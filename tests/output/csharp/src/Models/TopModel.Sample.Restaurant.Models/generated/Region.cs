@@ -29,14 +29,14 @@ public partial record Region
     }
 
     /// <summary>
-    /// Code de la région.
+    /// Code de région.
     /// </summary>
     [Column("reg_code")]
     [Key]
     public Codes? Code { get; set; }
 
     /// <summary>
-    /// Libellé de la région.
+    /// Libellé de région.
     /// </summary>
     [Column("reg_libelle")]
     [Required]

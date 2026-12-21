@@ -34,8 +34,8 @@ comment on column avis_client.avi_date_creation is 'Date de création de l''enre
   * Commentaires pour la table categorie_plat
  **/
 comment on table categorie_plat is 'Catégorie de plat';
-comment on column categorie_plat.cat_code is 'Code de la catégorie';
-comment on column categorie_plat.cat_libelle is 'Libellé de la catégorie';
+comment on column categorie_plat.cat_code is 'Code de catégorie de plat.';
+comment on column categorie_plat.cat_libelle is 'Libellé de catégorie de plat.';
 comment on column categorie_plat.cat_ordre is 'Ordre d''affichage dans le menu.';
 comment on column categorie_plat.cat_prix_moyen is 'Prix moyen de la catégorie, à titre indicatif.';
 
@@ -96,8 +96,8 @@ comment on column couvert.lie_id is 'Restaurant auquel appartient la table';
   * Commentaires pour la table departement
  **/
 comment on table departement is 'Département';
-comment on column departement.dep_code is 'Code du département.';
-comment on column departement.dep_libelle is 'Libellé du département.';
+comment on column departement.dep_code is 'Code de département.';
+comment on column departement.dep_libelle is 'Libellé de département.';
 comment on column departement.reg_code is 'Région associée.';
 
 /**
@@ -240,8 +240,8 @@ comment on column promotion.pro_date_creation is 'Date de création de l''enregi
   * Commentaires pour la table region
  **/
 comment on table region is 'Région';
-comment on column region.reg_code is 'Code de la région.';
-comment on column region.reg_libelle is 'Libellé de la région.';
+comment on column region.reg_code is 'Code de région.';
+comment on column region.reg_libelle is 'Libellé de région.';
 comment on column region.reg_nom_responsable is 'Nom du responsable de la région.';
 
 /**

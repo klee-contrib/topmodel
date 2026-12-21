@@ -11,18 +11,9 @@ class:
   reference: true
   enum: true
   comment: Statut d'une commande
+  propertySourceOrder: [decorators, properties]
 
   properties:
-    - name: Code
-      domain: DO_CODE
-      primaryKey: true
-      comment: Code du statut
-
-    - name: Libelle
-      domain: DO_LIBELLE
-      required: true
-      comment: Libellé du statut
-
     - name: Ordre
       domain: DO_QUANTITE
       required: true
@@ -42,18 +33,9 @@ class:
   enum: class
   readonly: true
   comment: Catégorie de plat
+  propertySourceOrder: [decorators, properties]
 
   properties:
-    - name: Code
-      domain: DO_CODE
-      primaryKey: true
-      comment: Code de la catégorie
-
-    - name: Libelle
-      domain: DO_LIBELLE
-      required: true
-      comment: Libellé de la catégorie
-
     - name: Ordre
       domain: DO_QUANTITE
       required: true
@@ -79,18 +61,9 @@ class:
   reference: true
   readonly: true
   comment: Département
+  propertySourceOrder: [decorators, properties]
 
   properties:
-    - name: Code
-      domain: DO_CODE
-      primaryKey: true
-      comment: Code du département.
-
-    - name: Libelle
-      domain: DO_LIBELLE
-      required: true
-      comment: Libellé du département.
-
     - association: Region
       required: true
       useClass: false
@@ -107,18 +80,9 @@ class:
   trigram: REG
   reference: true
   comment: Région
+  propertySourceOrder: [decorators, properties]
 
   properties:
-    - name: Code
-      domain: DO_CODE
-      primaryKey: true
-      comment: Code de la région.
-
-    - name: Libelle
-      domain: DO_LIBELLE
-      required: true
-      comment: Libellé de la région.
-
     - name: NomResponsable
       domain: DO_LIBELLE
       comment: Nom du responsable de la région.

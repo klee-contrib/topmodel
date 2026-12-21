@@ -58,7 +58,7 @@ public interface MenuApi {
 	 */
 	@PostMapping(path = "api/restaurants/menus")
 	@Operation(description = "Crée un menu avec ses plats")
-	MenuRead createMenu(@io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Menu à créer") @SpringQueryMap @Valid MenuWrite menu, @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Code de la région.") @RequestPart(value = "regCodeOrigine", required = true) RegionCode regCodeOrigine);
+	MenuRead createMenu(@io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Menu à créer") @SpringQueryMap @Valid MenuWrite menu, @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Code de région.") @RequestPart(value = "regCodeOrigine", required = true) RegionCode regCodeOrigine);
 
 	/**
 	 * Supprime un plat.

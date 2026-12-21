@@ -27,7 +27,7 @@ import restaurant.jpa_server.enums.restaurant.RegionCode;
 public class Region {
 
 	/**
-	 * Code de la région.
+	 * Code de région.
 	 */
 	@Id
 	@Enumerated(EnumType.STRING)
@@ -35,7 +35,7 @@ public class Region {
 	private RegionCode code;
 
 	/**
-	 * Libellé de la région.
+	 * Libellé de région.
 	 */
 	@Column(name = "reg_libelle", nullable = false, length = 100, columnDefinition = "varchar")
 	private String libelle;

@@ -164,7 +164,7 @@ public class JpaModelPropertyGenerator(JpaConfig config, IDictionary<string, str
         var javaField = new JavaField(
             Config.GetType(property, tag, forceAssociationPropertyType: Config.UseJdbc),
             property.NameCamel
-        ).AddCommentLine(property.Comment);
+        ).AddCommentLine(property.GetComment(Config, tag));
 
         if (
             property is { OriginalProperty: IProperty op }

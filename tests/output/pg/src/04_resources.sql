@@ -49,16 +49,16 @@ insert into translation(tra_resource_key, tra_lang, tra_value) values('restauran
 insert into translation(tra_resource_key, tra_lang, tra_value) values('common.dateCreation.dateCreation', 'en', 'Creation date');
 
 /**		Initialisation des traductions des propriétés de la table categorie_plat		**/
-insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.categoriePlat.code', 'fr', 'Code');
-insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.categoriePlat.libelle', 'fr', 'Libelle');
+insert into translation(tra_resource_key, tra_lang, tra_value) values('common.reference.code', 'fr', 'Code');
+insert into translation(tra_resource_key, tra_lang, tra_value) values('common.reference.libelle', 'fr', 'Libelle');
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.categoriePlat.ordre', 'fr', 'Ordre');
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.categoriePlat.prixMoyen', 'fr', 'PrixMoyen');
-insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.categoriePlat.code', 'de', 'Code');
-insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.categoriePlat.libelle', 'de', 'Libelle');
+insert into translation(tra_resource_key, tra_lang, tra_value) values('common.reference.code', 'de', 'Code');
+insert into translation(tra_resource_key, tra_lang, tra_value) values('common.reference.libelle', 'de', 'Libelle');
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.categoriePlat.ordre', 'de', 'Ordre');
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.categoriePlat.prixMoyen', 'de', 'PrixMoyen');
-insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.categoriePlat.code', 'en', 'Code');
-insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.categoriePlat.libelle', 'en', 'Libelle');
+insert into translation(tra_resource_key, tra_lang, tra_value) values('common.reference.code', 'en', 'Code');
+insert into translation(tra_resource_key, tra_lang, tra_value) values('common.reference.libelle', 'en', 'Libelle');
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.categoriePlat.ordre', 'en', 'Ordre');
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.categoriePlat.prixMoyen', 'en', 'PrixMoyen');
 
@@ -111,14 +111,8 @@ insert into translation(tra_resource_key, tra_lang, tra_value) values('restauran
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.commande.avisClientId', 'en', 'AvisClient');
 
 /**		Initialisation des traductions des propriétés de la table departement		**/
-insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.departement.code', 'fr', 'Code');
-insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.departement.libelle', 'fr', 'Libelle');
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.departement.regionCode', 'fr', 'RegionCode');
-insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.departement.code', 'de', 'Code');
-insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.departement.libelle', 'de', 'Libelle');
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.departement.regionCode', 'de', 'RegionCode');
-insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.departement.code', 'en', 'Code');
-insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.departement.libelle', 'en', 'Libelle');
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.departement.regionCode', 'en', 'RegionCode');
 
 /**		Initialisation des traductions des propriétés de la table employe		**/
@@ -329,14 +323,8 @@ insert into translation(tra_resource_key, tra_lang, tra_value) values('restauran
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.promotion.restaurantId', 'en', 'Restaurant');
 
 /**		Initialisation des traductions des propriétés de la table region		**/
-insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.region.code', 'fr', 'Code');
-insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.region.libelle', 'fr', 'Libelle');
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.region.nomResponsable', 'fr', 'NomResponsable');
-insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.region.code', 'de', 'Code');
-insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.region.libelle', 'de', 'Libelle');
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.region.nomResponsable', 'de', 'NomResponsable');
-insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.region.code', 'en', 'Code');
-insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.region.libelle', 'en', 'Libelle');
 insert into translation(tra_resource_key, tra_lang, tra_value) values('restaurant.region.nomResponsable', 'en', 'NomResponsable');
 
 /**		Initialisation des traductions des propriétés de la table reservation		**/

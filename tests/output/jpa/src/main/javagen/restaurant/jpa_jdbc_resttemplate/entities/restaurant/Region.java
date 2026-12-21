@@ -19,14 +19,14 @@ import jakarta.validation.constraints.NotNull;
 public class Region {
 
 	/**
-	 * Code de la région.
+	 * Code de région.
 	 */
 	@Id
 	@Column("reg_code")
 	private String code;
 
 	/**
-	 * Libellé de la région.
+	 * Libellé de région.
 	 */
 	@NotNull
 	@Column("reg_libelle")

@@ -68,7 +68,7 @@ public class SpringServerApiGenerator(ILogger<SpringServerApiGenerator> logger, 
 
         if (returns != null)
         {
-            method.ReturnComment = returns.Comment;
+            method.ReturnComment = returns.GetComment(Config, tag);
             method.AddImports(returns.GetTypeImports(Config, tag));
         }
 
@@ -206,7 +206,7 @@ public class SpringServerApiGenerator(ILogger<SpringServerApiGenerator> logger, 
             );
             parameter.Add(new JavaAnnotation("Valid", imports: "jakarta.validation.Valid"));
             parameter.Add(annotation);
-            parameter.Comment = bodyParam.Comment;
+            parameter.Comment = bodyParam.GetComment(Config, tag);
             parameter.Imports.AddRange(bodyParam.GetTypeImports(Config, tag));
             foreach (var (a, i) in Config.GetAnnotations(bodyParam, tag))
             {
@@ -219,7 +219,7 @@ public class SpringServerApiGenerator(ILogger<SpringServerApiGenerator> logger, 
             parameter.Add(
                 new JavaAnnotation("io.swagger.v3.oas.annotations.parameters.RequestBody").AddAttribute(
                     "description",
-                    @$"""{bodyParam.Comment}"""
+                    @$"""{bodyParam.GetComment(Config, tag)}"""
                 )
             );
         }
@@ -241,7 +241,7 @@ public class SpringServerApiGenerator(ILogger<SpringServerApiGenerator> logger, 
         }
 
         param.Add(queryParamAnnotation);
-        param.Comment = queryParam.Comment;
+        param.Comment = queryParam.GetComment(Config, tag);
         param.Imports.AddRange(queryParam.GetTypeImports(Config, tag));
         foreach (var (a, i) in Config.GetAnnotations(queryParam, tag))
         {
@@ -253,7 +253,7 @@ public class SpringServerApiGenerator(ILogger<SpringServerApiGenerator> logger, 
             param.Add(
                 new JavaAnnotation("Parameter", imports: "io.swagger.v3.oas.annotations.Parameter").AddAttribute(
                     "description",
-                    @$"""{queryParam.Comment}"""
+                    @$"""{queryParam.GetComment(Config, tag)}"""
                 )
             );
         }
@@ -270,7 +270,7 @@ public class SpringServerApiGenerator(ILogger<SpringServerApiGenerator> logger, 
             "org.springframework.web.bind.annotation.PathVariable"
         );
         param.Add(pathParamAnnotation);
-        param.Comment = routeParam.Comment;
+        param.Comment = routeParam.GetComment(Config, tag);
         param.Imports.AddRange(routeParam.GetTypeImports(Config, tag));
         foreach (var (a, i) in Config.GetAnnotations(routeParam, tag))
         {
@@ -282,7 +282,7 @@ public class SpringServerApiGenerator(ILogger<SpringServerApiGenerator> logger, 
             param.Add(
                 new JavaAnnotation("Parameter", imports: "io.swagger.v3.oas.annotations.Parameter").AddAttribute(
                     "description",
-                    @$"""{routeParam.Comment}"""
+                    @$"""{routeParam.GetComment(Config, tag)}"""
                 )
             );
         }

@@ -78,7 +78,7 @@ public class DocumentationClassDocGenerator(
                     property.Label,
                     Config.GetType(property, tag),
                     $"{property.Domain?.Length}",
-                    property.Comment,
+                    property.GetComment(Config, tag),
                     string.Join("<br>", constraints),
                     property.Required ? Config.GetMessage(DocumentationMessage.Yes) : string.Empty,
                     string.Join(

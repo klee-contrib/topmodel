@@ -22,9 +22,9 @@ go
  **/
 execute sp_addextendedproperty 'MS_Description', 'Région', 'SCHEMA', 'dbo', 'TABLE', 'REGION'
 go
-execute sp_addextendedproperty 'MS_Description', 'Code de la région.', 'SCHEMA', 'dbo', 'TABLE', 'REGION', 'COLUMN', 'REG_CODE'
+execute sp_addextendedproperty 'MS_Description', 'Code de région.', 'SCHEMA', 'dbo', 'TABLE', 'REGION', 'COLUMN', 'REG_CODE'
 go
-execute sp_addextendedproperty 'MS_Description', 'Libellé de la région.', 'SCHEMA', 'dbo', 'TABLE', 'REGION', 'COLUMN', 'REG_LIBELLE'
+execute sp_addextendedproperty 'MS_Description', 'Libellé de région.', 'SCHEMA', 'dbo', 'TABLE', 'REGION', 'COLUMN', 'REG_LIBELLE'
 go
 execute sp_addextendedproperty 'MS_Description', 'Nom du responsable de la région.', 'SCHEMA', 'dbo', 'TABLE', 'REGION', 'COLUMN', 'REG_NOM_RESPONSABLE'
 go

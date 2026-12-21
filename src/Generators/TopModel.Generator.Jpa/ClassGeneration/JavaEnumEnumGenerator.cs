@@ -163,7 +163,7 @@ public class JavaEnumEnumGenerator(ILogger<JavaEnumEnumGenerator> logger, IFileW
             Config.GetType(property, tag, forceAssociationPropertyType: Config.UseJdbc),
             property.NameCamel
         )
-            .AddCommentLine(property.Comment)
+            .AddCommentLine(property.GetComment(Config, tag))
             .AddImports(property.GetTypeImports(Config, tag));
         return field;
     }

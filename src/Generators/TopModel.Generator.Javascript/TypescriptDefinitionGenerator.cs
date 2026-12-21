@@ -312,7 +312,7 @@ public class TypescriptDefinitionGenerator(
                         }
                         else
                         {
-                            fw.WriteLine(2, $"comment: \"{property.Comment}\"");
+                            fw.WriteLine(2, $"comment: \"{property.GetComment(Config, tag)}\"");
                         }
                     }
                 }
@@ -447,7 +447,7 @@ public class TypescriptDefinitionGenerator(
 
                         fw.WriteLine(
                             2,
-                            $".comment(\"{(Config.TranslateProperties == true ? property.CommentResourceKey : property.Comment)}\")"
+                            $".comment(\"{(Config.TranslateProperties == true ? property.CommentResourceKey : property.GetComment(Config, tag))}\")"
                         );
                     }
                 }

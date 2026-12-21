@@ -105,7 +105,7 @@ public abstract class AbstractMenuClient {
 	/**
 	 * Crée un menu avec ses plats.
 	 * @param menu Menu à créer
-	 * @param regCodeOrigine Code de la région.
+	 * @param regCodeOrigine Code de région.
 	 * @return Menu créé avec ses plats
 	 */
 	public ResponseEntity<MenuRead> createMenu(MenuWrite menu, String regCodeOrigine){

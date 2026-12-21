@@ -139,7 +139,7 @@ function fillFormData(data: any, formData: FormData, prefix = """") {
 
         foreach (var param in Config.GetParams(endpoint))
         {
-            fw.WriteLine(EndpointIndent, $" * @param {param.GetParamName()} {param.Comment}");
+            fw.WriteLine(EndpointIndent, $" * @param {param.GetParamName()} {param.GetComment(Config, tag)}");
         }
         foreach (var param in extraParams.Where(p => p.Description != null))
         {
@@ -152,7 +152,7 @@ function fillFormData(data: any, formData: FormData, prefix = """") {
 
         if (hasReturns)
         {
-            fw.WriteLine(EndpointIndent, $" * @returns {returns!.Comment}");
+            fw.WriteLine(EndpointIndent, $" * @returns {returns!.GetComment(Config, tag)}");
         }
 
         fw.WriteLine(EndpointIndent, " */");

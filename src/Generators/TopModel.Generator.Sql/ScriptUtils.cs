@@ -206,7 +206,7 @@ public static class ScriptUtils
             foreach (var property in config.GetProperties(classe))
             {
                 writer.WriteLine(
-                    $"execute sp_addextendedproperty 'MS_Description', '{property.Comment.Replace("'", "''")}', 'SCHEMA', 'dbo', 'TABLE', '{config.GetSqlName(classe, tag, noQuote: true)}', 'COLUMN', '{config.GetSqlName(property, tag, noQuote: true)}'"
+                    $"execute sp_addextendedproperty 'MS_Description', '{property.GetComment(config, tag).Replace("'", "''")}', 'SCHEMA', 'dbo', 'TABLE', '{config.GetSqlName(classe, tag, noQuote: true)}', 'COLUMN', '{config.GetSqlName(property, tag, noQuote: true)}'"
                 );
                 writer.WriteLine("go");
             }
@@ -220,7 +220,7 @@ public static class ScriptUtils
             foreach (var property in config.GetProperties(classe))
             {
                 writer.WriteLine(
-                    $"comment on column {config.GetSqlName(classe, tag)}.{config.GetSqlName(property, tag)} is '{property.Comment.Replace("'", "''")}'{config.BatchSeparator}"
+                    $"comment on column {config.GetSqlName(classe, tag)}.{config.GetSqlName(property, tag)} is '{property.GetComment(config, tag).Replace("'", "''")}'{config.BatchSeparator}"
                 );
             }
         }

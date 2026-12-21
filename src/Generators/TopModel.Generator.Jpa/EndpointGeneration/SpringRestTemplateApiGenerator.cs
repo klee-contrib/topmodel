@@ -213,14 +213,14 @@ public class SpringRestTemplateApiGenerator(
 
         foreach (var param in Config.GetParams(endpoint))
         {
-            fw.WriteLine(1, $" * @param {param.GetParamName()} {param.Comment}");
+            fw.WriteLine(1, $" * @param {param.GetParamName()} {param.GetComment(Config, tag)}");
         }
 
         var returns = Config.GetReturns(endpoint);
 
         if (returns != null)
         {
-            fw.WriteLine(1, $" * @return {returns.Comment}");
+            fw.WriteLine(1, $" * @return {returns.GetComment(Config, tag)}");
             fw.AddImports(returns.GetTypeImports(Config, tag));
         }
 
@@ -338,7 +338,7 @@ public class SpringRestTemplateApiGenerator(
 
         foreach (var param in endpoint.GetRouteParams().Concat(endpoint.GetQueryParams(Config)))
         {
-            fw.WriteLine(1, $" * @param {param.GetParamName()} {param.Comment}");
+            fw.WriteLine(1, $" * @param {param.GetParamName()} {param.GetComment(Config, tag)}");
         }
 
         if (Config.GetReturns(endpoint) != null)

@@ -34,7 +34,7 @@ export class MenuService {
     /**
      * Crée un menu avec ses plats
      * @param menu Menu à créer
-     * @param regCodeOrigine Code de la région.
+     * @param regCodeOrigine Code de région.
      * @returns Menu créé avec ses plats
      */
     createMenu(menu: MenuWrite, regCodeOrigine: RegionCode, options: {headers?: HttpHeaders | {[header: string]: string | string[]}; context?: HttpContext; params?: HttpParams | {[param: string]: string | number | boolean | ReadonlyArray<string | number | boolean>}; withCredentials?: boolean; reportProgress?: boolean; transferCache?: {includeHeaders?: string[]} | boolean} = {}): Observable<MenuRead> {

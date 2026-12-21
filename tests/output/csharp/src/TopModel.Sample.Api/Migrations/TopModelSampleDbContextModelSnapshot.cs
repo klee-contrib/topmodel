@@ -17,7 +17,7 @@ partial class TopModelSampleDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261217140956_clic";
+    public override string LastMigrationId => "20261221154846_clic";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1280,14 +1280,14 @@ partial class TopModelSampleDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(10)
                     .HasColumnType("character varying(10)")
                     .HasColumnName("cat_code")
-                    .HasComment("Code de la catégorie");
+                    .HasComment("Code de catégorie de plat.");
 
                 b.Property<string>("Libelle")
                     .IsRequired()
                     .HasMaxLength(100)
                     .HasColumnType("character varying(100)")
                     .HasColumnName("cat_libelle")
-                    .HasComment("Libellé de la catégorie");
+                    .HasComment("Libellé de catégorie de plat.");
 
                 b.Property<int>("Ordre")
                     .HasColumnType("integer")
@@ -1352,14 +1352,14 @@ partial class TopModelSampleDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(10)
                     .HasColumnType("character varying(10)")
                     .HasColumnName("dep_code")
-                    .HasComment("Code du département.");
+                    .HasComment("Code de département.");
 
                 b.Property<string>("Libelle")
                     .IsRequired()
                     .HasMaxLength(100)
                     .HasColumnType("character varying(100)")
                     .HasColumnName("dep_libelle")
-                    .HasComment("Libellé du département.");
+                    .HasComment("Libellé de département.");
 
                 b.Property<string>("RegionCode")
                     .IsRequired()
@@ -1412,14 +1412,14 @@ partial class TopModelSampleDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(10)
                     .HasColumnType("character varying(10)")
                     .HasColumnName("reg_code")
-                    .HasComment("Code de la région.");
+                    .HasComment("Code de région.");
 
                 b.Property<string>("Libelle")
                     .IsRequired()
                     .HasMaxLength(100)
                     .HasColumnType("character varying(100)")
                     .HasColumnName("reg_libelle")
-                    .HasComment("Libellé de la région.");
+                    .HasComment("Libellé de région.");
 
                 b.Property<string>("NomResponsable")
                     .HasMaxLength(100)

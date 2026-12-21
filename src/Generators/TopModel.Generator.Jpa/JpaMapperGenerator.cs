@@ -731,7 +731,7 @@ public class JpaMapperGenerator(ILogger<JpaMapperGenerator> logger, IFileWriterP
         {
             var methodParameter = new JavaMethodParameter(Config.GetType(param.Property, tag), param.Property.NameCamel)
             {
-                Comment = param.Property.Comment,
+                Comment = param.Property.GetComment(Config, tag),
             };
             methodParameter.Imports.AddRange(param.Property.GetTypeImports(Config, tag));
             yield return methodParameter;

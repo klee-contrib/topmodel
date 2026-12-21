@@ -149,7 +149,7 @@ public class CSharpApiClientGenerator(ILogger<CSharpApiClientGenerator> logger, 
 
             foreach (var param in Config.GetParams(endpoint))
             {
-                fw.WriteParam(param.GetParamName(), param.Comment);
+                fw.WriteParam(param.GetParamName(), param.GetComment(Config, tag));
             }
 
             if (Config.UseCancellationTokens)
@@ -157,7 +157,7 @@ public class CSharpApiClientGenerator(ILogger<CSharpApiClientGenerator> logger, 
                 fw.WriteParam(ctVar, "CancellationToken.");
             }
 
-            fw.WriteReturns(1, returns?.Comment ?? "Task.");
+            fw.WriteReturns(1, returns?.GetComment(Config, tag) ?? "Task.");
 
             fw.Write("    public async ");
 

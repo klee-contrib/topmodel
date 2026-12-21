@@ -104,14 +104,14 @@ public partial record CategoriePlat
     public static IList<CategoriePlat> Values { get; } = [Boisson, Entree, Principal, Dessert, Autre];
 
     /// <summary>
-    /// Code de la catégorie.
+    /// Code de catégorie de plat.
     /// </summary>
     [Column("cat_code")]
     [Key]
     public Codes? Code { get; init; }
 
     /// <summary>
-    /// Libellé de la catégorie.
+    /// Libellé de catégorie de plat.
     /// </summary>
     [Column("cat_libelle")]
     [Required]
@@ -134,7 +134,7 @@ public partial record CategoriePlat
     /// <summary>
     /// Récupère l'instance correspondante à la clé primaire demandée.
     /// </summary>
-    /// <param name="code">Code de la catégorie.</param>
+    /// <param name="code">Code de catégorie de plat.</param>
     /// <returns>L'instance correspondante.</returns>
     public static CategoriePlat GetValue(Codes code)
     {

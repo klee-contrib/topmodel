@@ -141,12 +141,6 @@
   <data name="restaurant.avisClient.restaurantId" xml:space="preserve">
     <value>Restaurant</value>
   </data>
-  <data name="restaurant.categoriePlat.code" xml:space="preserve">
-    <value>Code</value>
-  </data>
-  <data name="restaurant.categoriePlat.libelle" xml:space="preserve">
-    <value>Libelle</value>
-  </data>
   <data name="restaurant.categoriePlat.ordre" xml:space="preserve">
     <value>Ordre</value>
   </data>
@@ -203,12 +197,6 @@
   </data>
   <data name="restaurant.commandeRead.reservation" xml:space="preserve">
     <value>Reservation</value>
-  </data>
-  <data name="restaurant.departement.code" xml:space="preserve">
-    <value>Code</value>
-  </data>
-  <data name="restaurant.departement.libelle" xml:space="preserve">
-    <value>Libelle</value>
   </data>
   <data name="restaurant.departement.regionCode" xml:space="preserve">
     <value>RegionCode</value>
@@ -408,12 +396,6 @@
   <data name="restaurant.promotion.restaurantId" xml:space="preserve">
     <value>Restaurant</value>
   </data>
-  <data name="restaurant.region.code" xml:space="preserve">
-    <value>Code</value>
-  </data>
-  <data name="restaurant.region.libelle" xml:space="preserve">
-    <value>Libelle</value>
-  </data>
   <data name="restaurant.region.nomResponsable" xml:space="preserve">
     <value>NomResponsable</value>
   </data>
@@ -482,12 +464,6 @@
   </data>
   <data name="restaurant.statistiquesRestaurant.restaurantId" xml:space="preserve">
     <value>RestaurantId</value>
-  </data>
-  <data name="restaurant.statutCommande.code" xml:space="preserve">
-    <value>Code</value>
-  </data>
-  <data name="restaurant.statutCommande.libelle" xml:space="preserve">
-    <value>Libelle</value>
   </data>
   <data name="restaurant.statutCommande.ordre" xml:space="preserve">
     <value>Ordre</value>

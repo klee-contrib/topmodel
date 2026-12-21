@@ -8,7 +8,7 @@ public static class TemplateExtensions
 {
     extension(string template)
     {
-        public string ParseTemplate(IProperty p, WatcherConfigBase config, string tag)
+        public string ParseTemplate(IProperty p, WatcherConfigBase? config, string tag)
         {
             return template.ParseTemplate(
                 p,
@@ -23,7 +23,7 @@ public static class TemplateExtensions
             IProperty p,
             IList<TemplateParameter> templateParameters,
             IDictionary<string, ParameterValue> parameterValues,
-            WatcherConfigBase config,
+            WatcherConfigBase? config,
             string tag
         )
         {
@@ -48,7 +48,7 @@ public static class TemplateExtensions
             IPropertyContainer c,
             IList<TemplateParameter> templateParameters,
             IDictionary<string, ParameterValue> parameterValues,
-            WatcherConfigBase config,
+            WatcherConfigBase? config,
             string tag
         )
         {
@@ -69,7 +69,7 @@ public static class TemplateExtensions
             return result;
         }
 
-        public string ParseTemplate(Domain domainFrom, Domain domainTo, WatcherConfigBase config, string tag)
+        public string ParseTemplate(Domain domainFrom, Domain domainTo, WatcherConfigBase? config, string tag)
         {
             if (string.IsNullOrEmpty(template) || !template.Contains('{'))
             {
@@ -91,7 +91,7 @@ public static class TemplateExtensions
 
     extension(ParameterValue value)
     {
-        public ParameterValue ParseTemplate(IProperty property, WatcherConfigBase config, string tag)
+        public ParameterValue ParseTemplate(IProperty property, WatcherConfigBase? config, string tag)
         {
             return value switch
             {
@@ -144,7 +144,7 @@ public static class TemplateExtensions
             return string.Empty;
         }
 
-        private string ResolveVariable(Domain domain, WatcherConfigBase config, string tag)
+        private string ResolveVariable(Domain domain, WatcherConfigBase? config, string tag)
         {
             return (
                 input.Split(':')[0] switch
@@ -153,8 +153,9 @@ public static class TemplateExtensions
                     "length" => domain.Length?.ToString() ?? string.Empty,
                     "scale" => domain.Scale?.ToString() ?? string.Empty,
                     "name" => domain.Name ?? string.Empty,
-                    "type" => config.GetImplementation(domain, tag)?.Type ?? string.Empty,
-                    var i => config.ResolveVariables(config.ResolveGlobalVariables($@"{{{i}}}"), tag: tag),
+                    "type" => config?.GetImplementation(domain, tag)?.Type ?? string.Empty,
+                    var i => config?.ResolveVariables(config.ResolveGlobalVariables($@"{{{i}}}"), tag: tag)
+                        ?? string.Empty,
                 }
             ).Transform(input);
         }
@@ -163,7 +164,7 @@ public static class TemplateExtensions
             IPropertyContainer container,
             IList<TemplateParameter> templateParameters,
             IDictionary<string, ParameterValue> parameterValues,
-            WatcherConfigBase config,
+            WatcherConfigBase? config,
             string tag
         )
         {
@@ -179,7 +180,7 @@ public static class TemplateExtensions
             IProperty p,
             IList<TemplateParameter> templateParameters,
             IDictionary<string, ParameterValue> parameterValues,
-            WatcherConfigBase config,
+            WatcherConfigBase? config,
             string tag
         )
         {
@@ -197,13 +198,19 @@ public static class TemplateExtensions
             if (input.StartsWith("class."))
             {
                 return input["class.".Length..]
-                    .ResolveVariable(p.Parent, templateParameters, parameterValues, config, tag);
+                    .ResolveVariable(
+                        p.Class ?? p.OriginalProperty?.Class,
+                        templateParameters,
+                        parameterValues,
+                        config,
+                        tag
+                    );
             }
 
             if (input.StartsWith("endpoint."))
             {
                 return input["endpoint.".Length..]
-                    .ResolveVariable(p.Parent, templateParameters, parameterValues, config, tag);
+                    .ResolveVariable(p.Endpoint, templateParameters, parameterValues, config, tag);
             }
 
             if (input.StartsWith("domain."))
@@ -242,11 +249,12 @@ public static class TemplateExtensions
                     "commentResourceKey" => p.CommentResourceKey,
                     "defaultValue" => p.DefaultValue ?? string.Empty,
                     var i => i.TryResolveParameters(templateParameters, parameterValues)
-                        ?? config.ResolveVariables(
+                        ?? config?.ResolveVariables(
                             config.ResolveGlobalVariables($@"{{{i}}}"),
                             module: p.Parent.Namespace.Module,
                             tag: tag
-                        ),
+                        )
+                        ?? string.Empty,
                 }
             ).Transform(input);
 
@@ -254,14 +262,14 @@ public static class TemplateExtensions
         }
 
         private string ResolveVariable(
-            Class c,
+            Class? c,
             IList<TemplateParameter> templateParameters,
             IDictionary<string, ParameterValue> parameterValues,
-            WatcherConfigBase config,
+            WatcherConfigBase? config,
             string tag
         )
         {
-            if (input == null || input.Length == 0)
+            if (c == null || input == null || input.Length == 0)
             {
                 return string.Empty;
             }
@@ -328,11 +336,12 @@ public static class TemplateExtensions
                     "pluralName" => c.PluralName ?? string.Empty,
                     "module" => c.Namespace.Module ?? string.Empty,
                     var i => i.TryResolveParameters(templateParameters, parameterValues)
-                        ?? config.ResolveVariables(
+                        ?? config?.ResolveVariables(
                             config.ResolveGlobalVariables($@"{{{i}}}"),
                             module: c.Namespace.Module,
                             tag: tag
-                        ),
+                        )
+                        ?? string.Empty,
                 }
             ).Transform(input);
 
@@ -340,14 +349,14 @@ public static class TemplateExtensions
         }
 
         private string ResolveVariable(
-            Endpoint e,
+            Endpoint? e,
             IList<TemplateParameter> templateParameters,
             IDictionary<string, ParameterValue> parameterValues,
-            WatcherConfigBase config,
+            WatcherConfigBase? config,
             string tag
         )
         {
-            if (input == null || input.Length == 0)
+            if (e == null || input == null || input.Length == 0)
             {
                 return string.Empty;
             }
@@ -395,18 +404,19 @@ public static class TemplateExtensions
                     "description" => e.Description,
                     "module" => e.Namespace.Module ?? string.Empty,
                     var i => i.TryResolveParameters(templateParameters, parameterValues)
-                        ?? config.ResolveVariables(
+                        ?? config?.ResolveVariables(
                             config.ResolveGlobalVariables($@"{{{i}}}"),
                             module: e.Namespace.Module,
                             tag: tag
-                        ),
+                        )
+                        ?? string.Empty,
                 }
             ).Transform(input);
 
             return result;
         }
 
-        private string ResolveVariable(Domain domainFrom, Domain domainTo, WatcherConfigBase config, string tag)
+        private string ResolveVariable(Domain domainFrom, Domain domainTo, WatcherConfigBase? config, string tag)
         {
             if (input.StartsWith("from."))
             {

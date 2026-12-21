@@ -17,12 +17,12 @@ class:
       domain: DO_LIBELLE
       required: true
       primaryKey: true
-      comment: Code de la région.
+      comment: Code de région.
 
     - name: Libelle
       domain: DO_LIBELLE
       required: true
-      comment: Libellé de la région.
+      comment: Libellé de région.
 
     - name: NomResponsable
       domain: DO_LIBELLE
