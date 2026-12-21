@@ -687,10 +687,13 @@ public class DbContextGenerator(
             foreach (var fkProperty in resourceProperties)
             {
                 hasResourceIndex = true;
-                w.WriteLine(
-                    2,
-                    $"modelBuilder.Entity<{GetClassName(w, fkProperty.Class, tag, contextNs)}>().HasIndex(p => p.{fkProperty.NamePascal});"
-                );
+                foreach (var classe in classes.Where(c => c.DefaultProperty?.ResourceProperty == fkProperty))
+                {
+                    w.WriteLine(
+                        2,
+                        $"modelBuilder.Entity<{GetClassName(w, classe, tag, contextNs)}>().HasIndex(p => p.{classe.DefaultProperty!.NamePascal});"
+                    );
+                }
             }
         }
 
