@@ -412,6 +412,61 @@ public static class ReferencesExtensions
                         }
                     }
                 }
+
+                foreach (var index in property.Class.Indexes)
+                {
+                    foreach (var prop in index.PropertyReferences)
+                    {
+                        if (prop.Value == property.Name)
+                        {
+                            yield return (prop, property.Class.ModelFile);
+                        }
+                    }
+                }
+
+                foreach (var value in property.Class.Values)
+                {
+                    foreach (var (prop, _) in value.Values)
+                    {
+                        if (prop == property)
+                        {
+                            var propRef = property
+                                .Class.ValueReferences.FirstOrDefault(v => v.Key.Value == value.Name)
+                                .Value?.FirstOrDefault(p => p.Key.Value == property.Name)
+                                .Key;
+
+                            if (propRef != null)
+                            {
+                                yield return (propRef, property.Class.ModelFile);
+                            }
+                        }
+                    }
+                }
+
+                if (property.Class.DefaultPropertyReference?.Value == property.Name)
+                {
+                    yield return (property.Class.DefaultPropertyReference, property.Class.ModelFile);
+                }
+
+                if (property.Class.OrderPropertyReference?.Value == property.Name)
+                {
+                    yield return (property.Class.OrderPropertyReference, property.Class.ModelFile);
+                }
+
+                if (property.Class.FlagPropertyReference?.Value == property.Name)
+                {
+                    yield return (property.Class.FlagPropertyReference, property.Class.ModelFile);
+                }
+
+                if (property.Class.LocalePropertyReference?.Value == property.Name)
+                {
+                    yield return (property.Class.LocalePropertyReference, property.Class.ModelFile);
+                }
+
+                if (property.Class.DiscriminatorPropertyReference?.Value == property.Name)
+                {
+                    yield return (property.Class.DiscriminatorPropertyReference, property.Class.ModelFile);
+                }
             }
 
             foreach (var alp in modelStore.Files.SelectMany(c => c.Properties).OfType<AliasProperty>())
@@ -441,45 +496,6 @@ public static class ReferencesExtensions
                     {
                         yield return (excludeReference, alp.ModelFile);
                     }
-                }
-            }
-
-            if (property.Class != null)
-            {
-                foreach (var index in property.Class.Indexes)
-                {
-                    foreach (var prop in index.PropertyReferences)
-                    {
-                        if (prop.Value == property.Name)
-                        {
-                            yield return (prop, property.Class.ModelFile);
-                        }
-                    }
-                }
-
-                if (property.Class.DefaultPropertyReference?.Value == property.Name)
-                {
-                    yield return (property.Class.DefaultPropertyReference, property.Class.ModelFile);
-                }
-
-                if (property.Class.OrderPropertyReference?.Value == property.Name)
-                {
-                    yield return (property.Class.OrderPropertyReference, property.Class.ModelFile);
-                }
-
-                if (property.Class.FlagPropertyReference?.Value == property.Name)
-                {
-                    yield return (property.Class.FlagPropertyReference, property.Class.ModelFile);
-                }
-
-                if (property.Class.LocalePropertyReference?.Value == property.Name)
-                {
-                    yield return (property.Class.LocalePropertyReference, property.Class.ModelFile);
-                }
-
-                if (property.Class.DiscriminatorPropertyReference?.Value == property.Name)
-                {
-                    yield return (property.Class.DiscriminatorPropertyReference, property.Class.ModelFile);
                 }
             }
 
