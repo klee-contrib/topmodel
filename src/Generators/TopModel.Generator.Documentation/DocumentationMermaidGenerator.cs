@@ -2,6 +2,7 @@
 
 using Microsoft.Extensions.Logging;
 using TopModel.Core.Model;
+using TopModel.Core.Utils;
 using TopModel.Generator.Core;
 using TopModel.Utils;
 using TopModel.Utils.Mermaid;
@@ -34,7 +35,7 @@ public class DocumentationMermaidGenerator(
         CancellationToken ct = default
     )
     {
-        var classList = classes.OrderBy(c => c.ModelFile.Name + c.Namespace.Module + c.Name).ToList();
+        var classList = classes.OrderBy(c => c.ModelFile.Name + c.Module + c.Name).ToList();
         if (classList.Count == 0)
         {
             return;
@@ -47,7 +48,7 @@ public class DocumentationMermaidGenerator(
                 DocumentationMessage.DiagramFile,
                 classList[0].ModelFile.Name
             ),
-            _ => Config.GetMessage(DocumentationMessage.DiagramModule, classList[0].Namespace.Module),
+            _ => Config.GetMessage(DocumentationMessage.DiagramModule, classList[0].Module),
         };
 
         await using var md = new MarkdownWriter(OpenFileWriter(fileName, new() { EnableHeader = false }));

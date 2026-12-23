@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using OmniSharp.Extensions.JsonRpc;
+using TopModel.Core.Utils;
 using TopModel.LanguageServer.Handlers.Mermaid;
 using TopModel.Utils.Mermaid;
 
@@ -25,7 +26,7 @@ public class MermaidHandler(LSWorkerStore workerStore)
         var result = MermaidUtils.GetDiagram(store, file, request.Scope);
         return new MermaidResponse(
             result,
-            file?.Namespace.Module ?? string.Empty,
+            file?.Module ?? string.Empty,
             file?.Name.Split("/")[^1] ?? string.Empty,
             app ?? string.Empty,
             request.Scope

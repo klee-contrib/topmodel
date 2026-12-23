@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using TopModel.Core.Model;
 using TopModel.Core.Model.Implementation;
+using TopModel.Core.Utils;
 using TopModel.Generator.Jpa.ClassGeneration.Utils;
 using TopModel.Utils;
 
@@ -84,7 +85,7 @@ public class JavaDtoGenerator(ILogger<JavaDtoGenerator> logger, IFileWriterProvi
     {
         return Path.Combine(
             Config.OutputDirectory,
-            Config.ResolveVariables(Config.DtosPath, tag, module: classe.Namespace.Module).ToFilePath(),
+            Config.ResolveVariables(Config.DtosPath, tag, module: classe.Module).ToFilePath(),
             $"{classe.NamePascal}.java"
         );
     }

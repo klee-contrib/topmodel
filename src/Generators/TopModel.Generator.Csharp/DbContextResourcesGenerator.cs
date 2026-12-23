@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using TopModel.Core;
 using TopModel.Core.Model;
+using TopModel.Core.Utils;
 using TopModel.Generator.Core;
 using TopModel.Utils;
 
@@ -30,7 +31,7 @@ public class DbContextResourcesGenerator(
         )
         {
             return Config
-                .GetDbContextFilePath(tag, property.Parent.Namespace.Module)
+                .GetDbContextFilePath(tag, property.Module)
                 .Replace(".cs", $".resources.{lang}.cs")
                 .Replace("..", ".");
         }
@@ -48,7 +49,7 @@ public class DbContextResourcesGenerator(
     {
         await using var w = this.OpenCSharpWriter(filePath);
 
-        var module = properties.First().Parent.Namespace.Module;
+        var module = properties.First().Module;
         var dbContextName = Config.GetDbContextName(tag, module);
         var contextNs = Config.GetDbContextNamespace(tag, module);
 

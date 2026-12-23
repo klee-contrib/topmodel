@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using TopModel.Core;
 using TopModel.Core.Model;
+using TopModel.Core.Utils;
 using TopModel.Generator.Core;
 using TopModel.Utils;
 
@@ -41,13 +42,13 @@ public class DbContextGenerator(
             && classe.Enum != EnumMode.Enum
         )
         {
-            yield return ("main", Config.GetDbContextFilePath(tag, classe.Namespace.Module));
+            yield return ("main", Config.GetDbContextFilePath(tag, classe.Module));
 
             if (Config.UseEFComments)
             {
                 yield return (
                     "comments",
-                    Config.GetDbContextFilePath(tag, classe.Namespace.Module).Replace(".cs", ".comments.cs")
+                    Config.GetDbContextFilePath(tag, classe.Module).Replace(".cs", ".comments.cs")
                 );
             }
         }
@@ -63,8 +64,8 @@ public class DbContextGenerator(
             yield return (
                 "enums",
                 Config
-                    .GetDbContextFilePath(tag, classe.Namespace.Module)
-                    .Replace($"{Config.GetDbContextName(tag, classe.Namespace.Module)}.cs", $"{BuilderOptions}.cs")
+                    .GetDbContextFilePath(tag, classe.Module)
+                    .Replace($"{Config.GetDbContextName(tag, classe.Module)}.cs", $"{BuilderOptions}.cs")
             );
         }
     }
@@ -171,7 +172,7 @@ public class DbContextGenerator(
         CancellationToken ct = default
     )
     {
-        var module = classes.First().Namespace.Module;
+        var module = classes.First().Module;
         var dbContextName = Config.GetDbContextName(tag, module);
         var usings = new List<string> { "Microsoft.EntityFrameworkCore" };
         var contextNs = Config.GetDbContextNamespace(tag, module);

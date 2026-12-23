@@ -1,6 +1,7 @@
 using TopModel.Core;
 using TopModel.Core.FileModel;
 using TopModel.Core.Model;
+using TopModel.Core.Utils;
 
 namespace TopModel.Utils.Mermaid;
 
@@ -11,9 +12,7 @@ public static class MermaidUtils
         return scope switch
         {
             MermaidScope.File => file?.Classes ?? Enumerable.Empty<Class>(),
-            MermaidScope.Module => modelStore
-                .Files.Where(f => f.Namespace.Module == file?.Namespace.Module)
-                ?.SelectMany(f => f.Classes)
+            MermaidScope.Module => modelStore.Files.Where(f => f.Module == file?.Module)?.SelectMany(f => f.Classes)
                 ?? [],
             MermaidScope.Model => modelStore.Files.SelectMany(f => f.Classes),
             _ => [],

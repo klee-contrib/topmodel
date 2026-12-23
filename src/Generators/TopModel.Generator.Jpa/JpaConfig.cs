@@ -2,6 +2,7 @@
 using TopModel.Core.FileModel;
 using TopModel.Core.Model;
 using TopModel.Core.Model.Implementation;
+using TopModel.Core.Utils;
 using TopModel.Generator.Core;
 using TopModel.Utils;
 
@@ -297,7 +298,7 @@ public class JpaConfig : GeneratorConfigBase
 
     public virtual string GetApiPath(ModelFile file, string tag)
     {
-        var path = ResolveVariables(ApiPath, tag, module: file.Namespace.Module);
+        var path = ResolveVariables(ApiPath, tag, module: file.Module);
         return Path.Combine(OutputDirectory, path.ToFilePath());
     }
 
@@ -318,8 +319,7 @@ public class JpaConfig : GeneratorConfigBase
     {
         return Path.Combine(
             OutputDirectory,
-            ResolveVariables(classe.IsPersistent ? EntitiesPath : DtosPath, tag, module: classe.Namespace.Module)
-                .ToFilePath(),
+            ResolveVariables(classe.IsPersistent ? EntitiesPath : DtosPath, tag, module: classe.Module).ToFilePath(),
             $"{classe.NamePascal}.java"
         );
     }
@@ -378,7 +378,7 @@ public class JpaConfig : GeneratorConfigBase
 
         return Path.Combine(
             OutputDirectory,
-            ResolveVariables(EnumsPath, tag, module: classe.Namespace.Module).ToFilePath(),
+            ResolveVariables(EnumsPath, tag, module: classe.Module).ToFilePath(),
             $"{GetEnumType(property)}.java"
         );
     }

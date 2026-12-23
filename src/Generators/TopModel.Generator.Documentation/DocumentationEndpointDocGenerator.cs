@@ -3,6 +3,7 @@
 using Microsoft.Extensions.Logging;
 using TopModel.Core.FileModel;
 using TopModel.Core.Model;
+using TopModel.Core.Utils;
 using TopModel.Generator.Core;
 using TopModel.Utils;
 
@@ -42,7 +43,7 @@ public class DocumentationEndpointDocGenerator(
                 DocumentationMessage.SchemaEndpointListFile,
                 file.Name
             ),
-            _ => Config.GetMessage(DocumentationMessage.SchemaEndpointListModule, file.Namespace.Module),
+            _ => Config.GetMessage(DocumentationMessage.SchemaEndpointListModule, file.Module),
         };
 
         await using var md = new MarkdownWriter(OpenFileWriter(filePath, new() { EnableHeader = false }));
@@ -54,13 +55,13 @@ public class DocumentationEndpointDocGenerator(
         var authorizationAnnotations = new HashSet<string>(Config.AuthorizationAnnotations, StringComparer.Ordinal);
 
         var table = new MarkdownTable() { Columns = GetColumns(includeModule, includeAuthorization) };
-        foreach (var endpoint in endpoints.OrderBy(e => e.ModelFile.Namespace.Module.ToLower(), StringComparer.Ordinal))
+        foreach (var endpoint in endpoints.OrderBy(e => e.Module.ToLower(), StringComparer.Ordinal))
         {
             var row = new List<string>();
 
             if (includeModule)
             {
-                row.Add(endpoint.ModelFile.Namespace.Module);
+                row.Add(endpoint.Module);
             }
 
             row.Add(endpoint.Name);

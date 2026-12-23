@@ -2,6 +2,7 @@
 
 using Microsoft.Extensions.Logging;
 using TopModel.Core.Model;
+using TopModel.Core.Utils;
 using TopModel.Generator.Core;
 using TopModel.Utils;
 
@@ -31,7 +32,7 @@ public class DocumentationClassDocGenerator(
         CancellationToken ct = default
     )
     {
-        var classList = classes.OrderBy(c => c.ModelFile.Name + c.Namespace.Module + c.Name).ToList();
+        var classList = classes.OrderBy(c => c.ModelFile.Name + c.Module + c.Name).ToList();
         if (classList.Count == 0)
         {
             return;
@@ -44,7 +45,7 @@ public class DocumentationClassDocGenerator(
                 DocumentationMessage.SchemaDataDictionaryFile,
                 classList[0].ModelFile.Name
             ),
-            _ => Config.GetMessage(DocumentationMessage.SchemaDataDictionaryModule, classList[0].Namespace.Module),
+            _ => Config.GetMessage(DocumentationMessage.SchemaDataDictionaryModule, classList[0].Module),
         };
 
         await using var md = new MarkdownWriter(OpenFileWriter(fileName, new() { EnableHeader = false }));

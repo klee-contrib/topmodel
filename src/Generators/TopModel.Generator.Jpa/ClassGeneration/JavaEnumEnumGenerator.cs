@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using TopModel.Core.Model;
+using TopModel.Core.Utils;
 using TopModel.Generator.Core;
 using TopModel.Generator.Jpa.ClassGeneration.Utils;
 using TopModel.Utils;
@@ -82,7 +83,7 @@ public class JavaEnumEnumGenerator(ILogger<JavaEnumEnumGenerator> logger, IFileW
     {
         return Path.Combine(
             Config.OutputDirectory,
-            Config.ResolveVariables(Config.EnumsPath, tag, module: classe.Namespace.Module).ToFilePath(),
+            Config.ResolveVariables(Config.EnumsPath, tag, module: classe.Module).ToFilePath(),
             $"{classe.NamePascal}.java"
         );
     }

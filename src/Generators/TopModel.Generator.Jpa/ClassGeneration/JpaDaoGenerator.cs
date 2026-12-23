@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using TopModel.Core.Model;
+using TopModel.Core.Utils;
 using TopModel.Generator.Core;
 using TopModel.Utils;
 
@@ -26,7 +27,7 @@ public class JpaDaoGenerator(ILogger<JpaDaoGenerator> logger, IFileWriterProvide
         string className = GetClassName(classe);
         return Path.Combine(
             Config.OutputDirectory,
-            Config.ResolveVariables(Config.DaosPath!, tag, module: classe.Namespace.Module).ToFilePath(),
+            Config.ResolveVariables(Config.DaosPath!, tag, module: classe.Module).ToFilePath(),
             $"{className}.java"
         );
     }
@@ -39,9 +40,7 @@ public class JpaDaoGenerator(ILogger<JpaDaoGenerator> logger, IFileWriterProvide
             return;
         }
 
-        var packageName = Config
-            .ResolveVariables(Config.DaosPath!, tag, module: classe.Namespace.Module)
-            .ToPackageName();
+        var packageName = Config.ResolveVariables(Config.DaosPath!, tag, module: classe.Module).ToPackageName();
         var javaClass = InitClass(classe, tag);
 
         await using var fw = this.OpenJavaWriter(fileName, packageName);
@@ -57,9 +56,7 @@ public class JpaDaoGenerator(ILogger<JpaDaoGenerator> logger, IFileWriterProvide
 
     private JavaClass InitClass(Class classe, string tag)
     {
-        var packageName = Config
-            .ResolveVariables(Config.DaosPath!, tag, module: classe.Namespace.Module)
-            .ToPackageName();
+        var packageName = Config.ResolveVariables(Config.DaosPath!, tag, module: classe.Module).ToPackageName();
         var javaClass = new JavaClass(GetClassName(classe))
         {
             Package = packageName,

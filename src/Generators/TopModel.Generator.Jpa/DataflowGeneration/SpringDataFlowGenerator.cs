@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Logging;
 using TopModel.Core.FileModel;
 using TopModel.Core.Model;
+using TopModel.Core.Utils;
 using TopModel.Generator.Core;
 using TopModel.Utils;
 
@@ -22,7 +23,7 @@ public class SpringDataFlowGenerator(ILogger<SpringDataFlowGenerator> logger, IF
             .Concat(
                 Config
                     .Files.Values.Where(f => f.DataFlows.Count > 0)
-                    .Select(f => Config.GetDataFlowConfigFilePath(f.Namespace.Module))
+                    .Select(f => Config.GetDataFlowConfigFilePath(f.Module))
             )
             .Concat(
                 Config
@@ -177,12 +178,9 @@ public class SpringDataFlowGenerator(ILogger<SpringDataFlowGenerator> logger, IF
             }
         }
 
-        foreach (var module in files.Where(f => f.DataFlows.Count > 0).Select(f => f.Namespace.Module))
+        foreach (var module in files.Where(f => f.DataFlows.Count > 0).Select(f => f.Module))
         {
-            await WriteModuleConfig(
-                module,
-                files.Where(f => f.Namespace.Module == module).SelectMany(f => f.DataFlows)
-            );
+            await WriteModuleConfig(module, files.Where(f => f.Module == module).SelectMany(f => f.DataFlows));
         }
     }
 
@@ -425,9 +423,7 @@ public class SpringDataFlowGenerator(ILogger<SpringDataFlowGenerator> logger, IF
 
     protected virtual async Task WriteClassFlow(string fileName, DataFlow dataFlow, string tag)
     {
-        var packageName = Config
-            .ResolveVariables(Config.DataFlowsPath!, tag, module: dataFlow.ModelFile.Namespace.Module)
-            .ToPackageName();
+        var packageName = Config.ResolveVariables(Config.DataFlowsPath!, tag, module: dataFlow.Module).ToPackageName();
 
         await using var fw = this.OpenJavaWriter(fileName, packageName);
         fw.AddImport("org.springframework.context.annotation.Configuration");
@@ -526,7 +522,7 @@ public class SpringDataFlowGenerator(ILogger<SpringDataFlowGenerator> logger, IF
         if (dataFlow.Hooks.Count > 0 || dataFlow.Sources.Any(source => source.Mode == DataFlowSourceMode.Partial))
         {
             var packageName = Config
-                .ResolveVariables(Config.DataFlowsPath!, tag, module: dataFlow.ModelFile.Namespace.Module)
+                .ResolveVariables(Config.DataFlowsPath!, tag, module: dataFlow.Module)
                 .ToPackageName();
             var fileName = Config.GetDataFlowPartialFilePath(dataFlow, tag);
             await using var fw = this.OpenJavaWriter($"{fileName}", packageName);

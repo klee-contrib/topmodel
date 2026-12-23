@@ -578,7 +578,7 @@ public class ModelStore(
 
         foreach (
             var endpointFiles in Files
-                .GroupBy(file => new { file.Options.Endpoints.FileName, file.Namespace.Module })
+                .GroupBy(file => new { file.Options.Endpoints.FileName, file.Module })
                 .Where(g => g.Any(f => files.Contains(f)))
         )
         {

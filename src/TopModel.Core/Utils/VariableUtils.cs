@@ -16,7 +16,7 @@ internal static class VariableUtils
         ["comment"] = ForProperty<Class>(VariableMessage.ClassComment, (c, _, _) => c.Comment),
         ["label"] = ForProperty<Class>(VariableMessage.ClassLabel, (c, _, _) => c.Label ?? string.Empty),
         ["pluralName"] = ForProperty<Class>(VariableMessage.ClassPluralName, (c, _, _) => c.PluralName ?? string.Empty),
-        ["module"] = ForProperty<Class>(VariableMessage.Module, (c, _, _) => c.Namespace.Module ?? string.Empty),
+        ["module"] = ForProperty<Class>(VariableMessage.Module, (c, _, _) => c.Module ?? string.Empty),
     };
 
     private static readonly Dictionary<string, Variable> DomainProperties = new()
@@ -38,7 +38,7 @@ internal static class VariableUtils
         ["method"] = ForProperty<Endpoint>(VariableMessage.EndpointMethod, (e, _, _) => e.Method),
         ["route"] = ForProperty<Endpoint>(VariableMessage.EndpointRoute, (e, _, _) => e.Route),
         ["description"] = ForProperty<Endpoint>(VariableMessage.EndpointDescription, (e, _, _) => e.Description),
-        ["module"] = ForProperty<Endpoint>(VariableMessage.Module, (e, _, _) => e.Namespace.Module ?? string.Empty),
+        ["module"] = ForProperty<Endpoint>(VariableMessage.Module, (e, _, _) => e.Module ?? string.Empty),
     };
 
     private static readonly Dictionary<string, Variable> PropertyProperties = new()
@@ -61,9 +61,7 @@ internal static class VariableUtils
         ["defaultValue"] = ForProperty<IProperty>(VariableMessage.PropertyDefaultValue, (p, _, _) =>
             p.DefaultValue ?? string.Empty
         ),
-        ["module"] = ForProperty<IProperty>(VariableMessage.Module, (p, _, _) =>
-            p.Parent.Namespace.Module ?? string.Empty
-        ),
+        ["module"] = ForProperty<IProperty>(VariableMessage.Module, (p, _, _) => p.Module ?? string.Empty),
     };
 
     private static readonly string[] Transforms =

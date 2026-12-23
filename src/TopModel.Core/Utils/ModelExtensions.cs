@@ -79,12 +79,14 @@ public static class ModelExtensions
                 _ => throw new InvalidOperationException(CoreMessage.UnsupportedObjectType.GetMessage()),
             };
 
-        public string? Module =>
+        public string Module =>
             objet switch
             {
                 IProperty p => p.Parent.Namespace.Module,
                 IPropertyContainer c => c.Namespace.Module,
-                _ => null,
+                ModelFile f => f.Namespace.Module,
+                DataFlow df => df.ModelFile.Namespace.Module,
+                _ => null!,
             };
     }
 }

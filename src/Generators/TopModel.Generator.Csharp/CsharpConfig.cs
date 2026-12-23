@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using TopModel.Core.FileModel;
 using TopModel.Core.Model;
 using TopModel.Core.Model.Implementation;
+using TopModel.Core.Utils;
 using TopModel.Generator.Core;
 using TopModel.Utils;
 using YamlDotNet.Serialization;
@@ -274,9 +275,9 @@ public class CsharpConfig : GeneratorConfigBase
     {
         return Path.Combine(
             OutputDirectory,
-            ResolveVariables(ApiRootPath, tag: tag, module: file.Namespace.Module).ToFilePath(),
+            ResolveVariables(ApiRootPath, tag: tag, module: file.Module).ToFilePath(),
             withControllers ? "Controllers" : string.Empty,
-            ResolveVariables(ApiFilePath, tag: tag, module: file.Namespace.Module)
+            ResolveVariables(ApiFilePath, tag: tag, module: file.Module)
         );
     }
 
@@ -331,7 +332,7 @@ public class CsharpConfig : GeneratorConfigBase
     {
         return Path.Combine(
             OutputDirectory,
-            ResolveVariables(DataFlowsPath!, tag: tag, module: df.ModelFile.Namespace.Module).ToFilePath(),
+            ResolveVariables(DataFlowsPath!, tag: tag, module: df.Module).ToFilePath(),
             "generated",
             $"{df.Name.ToPascalCase()}Flow.cs"
         );
@@ -341,7 +342,7 @@ public class CsharpConfig : GeneratorConfigBase
     {
         return Path.Combine(
             OutputDirectory,
-            ResolveVariables(DataFlowsPath!, tag: tag, module: df.ModelFile.Namespace.Module).ToFilePath(),
+            ResolveVariables(DataFlowsPath!, tag: tag, module: df.Module).ToFilePath(),
             "generated",
             $"ServiceExtensions.cs"
         );
@@ -470,7 +471,7 @@ public class CsharpConfig : GeneratorConfigBase
     /// <returns>Chemin.</returns>
     public virtual string GetModelPath(Class classe, string tag)
     {
-        return ResolveVariables(GetModelPathRaw(classe, tag), tag: tag, module: classe.Namespace.Module).ToFilePath();
+        return ResolveVariables(GetModelPathRaw(classe, tag), tag: tag, module: classe.Module).ToFilePath();
     }
 
     /// <summary>
@@ -708,7 +709,7 @@ public class CsharpConfig : GeneratorConfigBase
         schema =
             string.IsNullOrEmpty(DbSchema) || !hasAnnotation
                 ? null
-                : ResolveVariables(DbSchema, tag, module: classe.Namespace.Module.ToSnakeCase());
+                : ResolveVariables(DbSchema, tag, module: classe.Module.ToSnakeCase());
 
         return hasAnnotation;
     }

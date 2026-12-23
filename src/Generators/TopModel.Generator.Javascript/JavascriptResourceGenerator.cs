@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Logging;
 using TopModel.Core;
 using TopModel.Core.Model;
+using TopModel.Core.Utils;
 using TopModel.Generator.Core;
 using TopModel.Utils;
 
@@ -290,9 +291,7 @@ public class JavascriptResourceGenerator(
     )
     {
         var classes = properties.GroupBy(prop => prop.Parent);
-        var modules = classes.GroupBy(c =>
-            c.Key.Namespace.Module.Split('.').Skip(level).ElementAtOrDefault(0)?.ToCamelCase()
-        );
+        var modules = classes.GroupBy(c => c.Key.Module.Split('.').Skip(level).ElementAtOrDefault(0)?.ToCamelCase());
         var submoduleIndex = 1;
 
         var mainModuleClasses = modules
