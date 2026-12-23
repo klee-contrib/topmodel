@@ -12,7 +12,7 @@ using YamlDotNet.Serialization;
 
 namespace TopModel.Core;
 
-public class WatcherConfigBase
+public class WatcherConfigBase : IConfigWithVariables
 {
     private HashSet<Class>? _classes = null;
     private HashSet<Endpoint>? _endpoints = null;
@@ -155,6 +155,34 @@ public class WatcherConfigBase
             return _endpoints;
         }
     }
+
+    IDictionary<string, Variable> IConfigWithVariables.GlobalVariables =>
+        GlobalVariableNames.ToDictionary(
+            name => name,
+            name =>
+                Variable.ForGlobal(
+                    name,
+                    configs: [Name],
+                    tags: Tags,
+                    languages: Tags.SelectMany(tag => Language.Select(l => ResolveTagVariables(l, tag)))
+                        .Distinct()
+                        .ToList()
+                )
+        );
+
+    IDictionary<string, Variable> IConfigWithVariables.TagVariables =>
+        TagVariableNames.ToDictionary(
+            name => name,
+            name =>
+                Variable.ForTag(
+                    name,
+                    configs: [Name],
+                    tags: Tags,
+                    languages: Tags.SelectMany(tag => Language.Select(l => ResolveTagVariables(l, tag)))
+                        .Distinct()
+                        .ToList()
+                )
+        );
 
     /// <summary>
     /// Précise si une classe doit être incluse dans cette config.
@@ -475,7 +503,7 @@ public class WatcherConfigBase
     private static string ReplaceVariable(string value, string varName, string varValue)
     {
         string MatchEvaluator(Match m) => varValue.Transform(m.Value.Trim('{', '}'));
-        return Regex.Replace(value, $"\\{{{varName}(:\\w+)*\\}}", MatchEvaluator);
+        return Regex.Replace(value, $"\\{{{Regex.Escape(varName)}(:\\w+)*\\}}", MatchEvaluator);
     }
 
     /// <summary>

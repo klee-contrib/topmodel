@@ -4,7 +4,6 @@ public enum VariableMessage
 {
     ClassComment,
     ClassLabel,
-    ClassModule,
     ClassName,
     ClassPluralName,
     ClassSqlName,
@@ -19,9 +18,9 @@ public enum VariableMessage
     DomainType,
     EndpointDescription,
     EndpointMethod,
-    EndpointModule,
     EndpointName,
     EndpointRoute,
+    Module,
     PropertyComment,
     PropertyCommentResourceKey,
     PropertyDefaultValue,

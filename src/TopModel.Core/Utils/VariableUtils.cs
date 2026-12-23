@@ -1,58 +1,72 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
 using TopModel.Core.Model;
-using TopModel.Utils;
 
 namespace TopModel.Core.Utils;
 
+using static Variable;
+
 internal static class VariableUtils
 {
-    internal static readonly Dictionary<string, VariableMessage> ClassProperties = new()
+    private static readonly Dictionary<string, Variable> ClassProperties = new()
     {
-        ["trigram"] = VariableMessage.ClassTrigram,
-        ["name"] = VariableMessage.ClassName,
-        ["sqlName"] = VariableMessage.ClassSqlName,
-        ["comment"] = VariableMessage.ClassComment,
-        ["label"] = VariableMessage.ClassLabel,
-        ["pluralName"] = VariableMessage.ClassPluralName,
-        ["module"] = VariableMessage.ClassModule,
+        ["trigram"] = ForProperty<Class>(VariableMessage.ClassTrigram, (c, _, _) => c.Trigram ?? string.Empty),
+        ["name"] = ForProperty<Class>(VariableMessage.ClassName, (c, _, _) => c.Name),
+        ["sqlName"] = ForProperty<Class>(VariableMessage.ClassSqlName, (c, _, _) => c.SqlName),
+        ["comment"] = ForProperty<Class>(VariableMessage.ClassComment, (c, _, _) => c.Comment),
+        ["label"] = ForProperty<Class>(VariableMessage.ClassLabel, (c, _, _) => c.Label ?? string.Empty),
+        ["pluralName"] = ForProperty<Class>(VariableMessage.ClassPluralName, (c, _, _) => c.PluralName ?? string.Empty),
+        ["module"] = ForProperty<Class>(VariableMessage.Module, (c, _, _) => c.Namespace.Module ?? string.Empty),
     };
 
-    internal static readonly Dictionary<string, VariableMessage> DomainProperties = new()
+    private static readonly Dictionary<string, Variable> DomainProperties = new()
     {
-        ["mediaType"] = VariableMessage.DomainMediaType,
-        ["length"] = VariableMessage.DomainLength,
-        ["scale"] = VariableMessage.DomainScale,
-        ["name"] = VariableMessage.DomainName,
-        ["type"] = VariableMessage.DomainType,
+        ["mediaType"] = ForProperty<Domain>(VariableMessage.DomainMediaType, (d, _, _) => d.MediaType ?? string.Empty),
+        ["length"] = ForProperty<Domain>(VariableMessage.DomainLength, (d, _, _) =>
+            d.Length?.ToString() ?? string.Empty
+        ),
+        ["scale"] = ForProperty<Domain>(VariableMessage.DomainScale, (d, _, _) => d.Scale?.ToString() ?? string.Empty),
+        ["name"] = ForProperty<Domain>(VariableMessage.DomainName, (d, _, _) => d.Name ?? string.Empty),
+        ["type"] = ForProperty<Domain>(VariableMessage.DomainType, (d, config, tag) =>
+            config?.GetImplementation(d, tag)?.Type ?? string.Empty
+        ),
     };
 
-    internal static readonly Dictionary<string, VariableMessage> EndpointProperties = new()
+    private static readonly Dictionary<string, Variable> EndpointProperties = new()
     {
-        ["name"] = VariableMessage.EndpointName,
-        ["method"] = VariableMessage.EndpointMethod,
-        ["route"] = VariableMessage.EndpointRoute,
-        ["description"] = VariableMessage.EndpointDescription,
-        ["module"] = VariableMessage.EndpointModule,
+        ["name"] = ForProperty<Endpoint>(VariableMessage.EndpointName, (e, _, _) => e.Name),
+        ["method"] = ForProperty<Endpoint>(VariableMessage.EndpointMethod, (e, _, _) => e.Method),
+        ["route"] = ForProperty<Endpoint>(VariableMessage.EndpointRoute, (e, _, _) => e.Route),
+        ["description"] = ForProperty<Endpoint>(VariableMessage.EndpointDescription, (e, _, _) => e.Description),
+        ["module"] = ForProperty<Endpoint>(VariableMessage.Module, (e, _, _) => e.Namespace.Module ?? string.Empty),
     };
 
-    internal static readonly Dictionary<string, VariableMessage> PropertyProperties = new()
+    private static readonly Dictionary<string, Variable> PropertyProperties = new()
     {
-        ["T"] = VariableMessage.PropertyGenericType,
-        ["value"] = VariableMessage.PropertyValue,
-        ["name"] = VariableMessage.PropertyName,
-        ["sqlName"] = VariableMessage.PropertySqlName,
-        ["paramName"] = VariableMessage.PropertyParamName,
-        ["trigram"] = VariableMessage.PropertyTrigram,
-        ["label"] = VariableMessage.PropertyLabel,
-        ["comment"] = VariableMessage.PropertyComment,
-        ["required"] = VariableMessage.PropertyRequired,
-        ["resourceKey"] = VariableMessage.PropertyResourceKey,
-        ["commentResourceKey"] = VariableMessage.PropertyCommentResourceKey,
-        ["defaultValue"] = VariableMessage.PropertyDefaultValue,
+        ["name"] = ForProperty<IProperty>(VariableMessage.PropertyName, (p, _, _) => p.Name ?? string.Empty),
+        ["sqlName"] = ForProperty<IProperty>(VariableMessage.PropertySqlName, (p, _, _) => p.SqlName ?? string.Empty),
+        ["paramName"] = ForProperty<IProperty>(VariableMessage.PropertyParamName, (p, _, _) => p.GetParamName()),
+        ["trigram"] = ForProperty<IProperty>(VariableMessage.PropertyTrigram, (p, _, _) =>
+            p.Trigram ?? p.Class?.Trigram ?? string.Empty
+        ),
+        ["label"] = ForProperty<IProperty>(VariableMessage.PropertyLabel, (p, _, _) => p.Label ?? string.Empty),
+        ["comment"] = ForProperty<IProperty>(VariableMessage.PropertyComment, (p, _, _) => p.Comment),
+        ["required"] = ForProperty<IProperty>(VariableMessage.PropertyRequired, (p, _, _) =>
+            p.Required.ToString().ToLower()
+        ),
+        ["resourceKey"] = ForProperty<IProperty>(VariableMessage.PropertyResourceKey, (p, _, _) => p.ResourceKey),
+        ["commentResourceKey"] = ForProperty<IProperty>(VariableMessage.PropertyCommentResourceKey, (p, _, _) =>
+            p.CommentResourceKey
+        ),
+        ["defaultValue"] = ForProperty<IProperty>(VariableMessage.PropertyDefaultValue, (p, _, _) =>
+            p.DefaultValue ?? string.Empty
+        ),
+        ["module"] = ForProperty<IProperty>(VariableMessage.Module, (p, _, _) =>
+            p.Parent.Namespace.Module ?? string.Empty
+        ),
     };
 
-    internal static readonly string[] Transforms =
+    private static readonly string[] Transforms =
     [
         "camel",
         "constant",
@@ -76,225 +90,279 @@ internal static class VariableUtils
         public bool IsValidTransform => Transforms.Contains(input);
 
         public bool TryGetClassVariable(
-            ModelConfig config,
+            IConfigWithVariables? config,
             IList<TemplateParameter> templateParameters,
             [MaybeNullWhen(false)] out Variable variable
         )
         {
+            if (TryGetParameter(input, templateParameters, out var parameter))
+            {
+                variable = ForParameter(input, parameter);
+                return true;
+            }
+
             if (input.StartsWith("primaryKey."))
             {
-                return input["primaryKey.".Length..].TryGetPropertyVariable(config, templateParameters, out variable);
+                input["primaryKey.".Length..].TryGetPropertyVariable(config, templateParameters, out var nested);
+                variable = nested?.WithTarget((Class c) => c.PrimaryKey.FirstOrDefault());
+                return variable != null || TryGetSimpleVariable(input, ClassProperties, config, out variable);
             }
 
             if (input.StartsWith("extends."))
             {
-                return input["extends.".Length..].TryGetClassVariable(config, templateParameters, out variable);
+                input["extends.".Length..].TryGetClassVariable(config, templateParameters, out var nested);
+                variable = nested?.WithTarget((Class c) => c.Extends);
+                return variable != null || TryGetSimpleVariable(input, ClassProperties, config, out variable);
             }
 
             if (input.StartsWith("customProperties."))
             {
-                variable = new Variable { Description = VariableMessage.CustomProperty.GetMessage() };
+                variable = ForCustomProperty(input["customProperties.".Length..], (Class c) => c.CustomProperties);
                 return true;
             }
 
             if (input.StartsWith("properties["))
             {
-                return input[(input.IndexOf(']') + 2)..]
-                    .TryGetPropertyVariable(config, templateParameters, out variable);
+                if (!TryGetIndex(input, "properties[", out var index, out var remainder))
+                {
+                    return TryGetSimpleVariable(input, ClassProperties, config, out variable);
+                }
+                remainder.TryGetPropertyVariable(config, templateParameters, out var nested);
+                variable = nested?.WithTarget((Class c) => index < c.Properties.Count ? c.Properties[index] : null);
+                return variable != null || TryGetSimpleVariable(input, ClassProperties, config, out variable);
             }
 
-            if (TryGetParameter(input, templateParameters, out var parameter))
-            {
-                variable = new Variable { TemplateParameter = parameter };
-                return true;
-            }
-
-            if (ClassProperties.TryGetValue(input, out var description))
-            {
-                variable = new Variable { Description = description.GetMessage() };
-                return true;
-            }
-
-            if (config.GlobalVariables.TryGetValue(input, out var gVariable))
-            {
-                variable = gVariable;
-                return true;
-            }
-
-            if (config.TagVariables.TryGetValue(input, out var tVariable))
-            {
-                variable = tVariable;
-                return true;
-            }
-
-            variable = null;
-            return false;
+            return TryGetSimpleVariable(input, ClassProperties, config, out variable);
         }
 
-        public bool TryGetConverterVariable([MaybeNullWhen(false)] out Variable variable)
+        public bool TryGetConverterVariable(IConfigWithVariables? config, [MaybeNullWhen(false)] out Variable variable)
         {
+            if (input == "value")
+            {
+                variable = ForPreResolvedVariable(VariableMessage.PropertyValueToConvert);
+                return true;
+            }
+
             if (input.StartsWith("from."))
             {
-                return input["from.".Length..].TryGetDomainVariable(out variable);
+                return input["from.".Length..].TryGetDomainVariable(config, [], out variable);
             }
             else if (input.StartsWith("to."))
             {
-                return input["to.".Length..].TryGetDomainVariable(out variable);
-            }
-
-            if (input == "value")
-            {
-                variable = new Variable { Description = VariableMessage.PropertyValueToConvert.GetMessage() };
-                return true;
+                return input["to.".Length..].TryGetDomainVariable(config, [], out variable);
             }
 
             variable = null;
             return false;
         }
 
-        public bool TryGetDomainVariable([MaybeNullWhen(false)] out Variable variable)
-        {
-            if (DomainProperties.TryGetValue(input, out var description))
-            {
-                variable = new Variable { Description = description.GetMessage() };
-                return true;
-            }
-
-            variable = null;
-            return false;
-        }
-
-        public bool TryGetEndpointVariable(
-            ModelConfig config,
+        public bool TryGetDomainVariable(
+            IConfigWithVariables? config,
             IList<TemplateParameter> templateParameters,
             [MaybeNullWhen(false)] out Variable variable
         )
         {
+            if (TryGetParameter(input, templateParameters, out var parameter))
+            {
+                variable = ForParameter(input, parameter);
+                return true;
+            }
+
+            return TryGetSimpleVariable(input, DomainProperties, config, out variable);
+        }
+
+        public bool TryGetEndpointVariable(
+            IConfigWithVariables? config,
+            IList<TemplateParameter> templateParameters,
+            [MaybeNullWhen(false)] out Variable variable
+        )
+        {
+            if (TryGetParameter(input, templateParameters, out var parameter))
+            {
+                variable = ForParameter(input, parameter);
+                return true;
+            }
+
             if (input.StartsWith("returns."))
             {
-                return input["returns.".Length..].TryGetClassVariable(config, templateParameters, out variable);
+                input["returns.".Length..].TryGetPropertyVariable(config, templateParameters, out var nested);
+                variable = nested?.WithTarget((Endpoint e) => e.Returns);
+                return variable != null || TryGetSimpleVariable(input, EndpointProperties, config, out variable);
             }
 
             if (input.StartsWith("customProperties."))
             {
-                variable = new Variable { Description = VariableMessage.CustomProperty.GetMessage() };
+                variable = ForCustomProperty(input["customProperties.".Length..], (Endpoint e) => e.CustomProperties);
                 return true;
             }
 
             if (input.StartsWith("params["))
             {
-                return input[(input.IndexOf(']') + 2)..]
-                    .TryGetPropertyVariable(config, templateParameters, out variable);
+                if (!TryGetIndex(input, "params[", out var index, out var remainder))
+                {
+                    return TryGetSimpleVariable(input, EndpointProperties, config, out variable);
+                }
+                remainder.TryGetPropertyVariable(config, templateParameters, out var nested);
+                variable = nested?.WithTarget((Endpoint e) => index < e.Params.Count ? e.Params[index] : null);
+                return variable != null || TryGetSimpleVariable(input, EndpointProperties, config, out variable);
             }
 
-            if (TryGetParameter(input, templateParameters, out var parameter))
-            {
-                variable = new Variable { TemplateParameter = parameter };
-                return true;
-            }
-
-            if (EndpointProperties.TryGetValue(input, out var description))
-            {
-                variable = new Variable { Description = description.GetMessage() };
-                return true;
-            }
-
-            if (config.GlobalVariables.TryGetValue(input, out var gVariable))
-            {
-                variable = gVariable;
-                return true;
-            }
-
-            if (config.TagVariables.TryGetValue(input, out var tVariable))
-            {
-                variable = tVariable;
-                return true;
-            }
-
-            variable = null;
-            return false;
+            return TryGetSimpleVariable(input, EndpointProperties, config, out variable);
         }
 
         public bool TryGetPropertyVariable(
-            ModelConfig config,
+            IConfigWithVariables? config,
             IList<TemplateParameter> templateParameters,
             [MaybeNullWhen(false)] out Variable variable
         )
         {
+            if (input is "T" or "value")
+            {
+                variable = ForPreResolvedVariable(
+                    input == "T" ? VariableMessage.PropertyGenericType : VariableMessage.PropertyValue
+                );
+                return true;
+            }
+
+            if (TryGetParameter(input, templateParameters, out var parameter))
+            {
+                variable = ForParameter(input, parameter);
+                return true;
+            }
+
             if (input.StartsWith("parent."))
             {
-                return input["parent.".Length..].TryGetClassVariable(config, templateParameters, out variable)
-                    || input["parent.".Length..].TryGetEndpointVariable(config, templateParameters, out variable);
+                var name = input["parent.".Length..];
+                if (
+                    !name.TryGetClassVariable(config, templateParameters, out variable)
+                    && !name.TryGetEndpointVariable(config, templateParameters, out variable)
+                )
+                {
+                    return TryGetSimpleVariable(input, PropertyProperties, config, out variable);
+                }
+                variable = ParentVariable(variable, name, templateParameters);
+                return true;
             }
 
             if (input.StartsWith("class."))
             {
-                return input["class.".Length..].TryGetClassVariable(config, templateParameters, out variable);
+                input["class.".Length..].TryGetClassVariable(config, templateParameters, out var nested);
+                variable = nested?.WithTarget((IProperty p) => p.Class ?? p.OriginalProperty?.Class);
+                return variable != null || TryGetSimpleVariable(input, PropertyProperties, config, out variable);
             }
 
             if (input.StartsWith("endpoint."))
             {
-                return input["endpoint.".Length..].TryGetEndpointVariable(config, templateParameters, out variable);
+                input["endpoint.".Length..].TryGetEndpointVariable(config, templateParameters, out var nested);
+                variable = nested?.WithTarget((IProperty p) => p.Endpoint);
+                return variable != null || TryGetSimpleVariable(input, PropertyProperties, config, out variable);
             }
 
             if (input.StartsWith("domain."))
             {
-                return input["domain.".Length..].TryGetDomainVariable(out variable);
+                input["domain.".Length..].TryGetDomainVariable(config, templateParameters, out var nested);
+                variable = nested?.WithTarget((IProperty p) => p.Domain?.Domain);
+                return variable != null || TryGetSimpleVariable(input, PropertyProperties, config, out variable);
             }
 
             if (input.StartsWith("customProperties."))
             {
-                variable = new Variable { Description = VariableMessage.CustomProperty.GetMessage() };
+                variable = ForCustomProperty(input["customProperties.".Length..], (IProperty p) => p.CustomProperties);
                 return true;
             }
 
             if (input.StartsWith("association."))
             {
-                return input["association.".Length..].TryGetClassVariable(config, templateParameters, out variable);
+                input["association.".Length..].TryGetClassVariable(config, templateParameters, out var nested);
+                variable = nested?.WithTarget((IProperty p) => p.Association);
+                return variable != null || TryGetSimpleVariable(input, PropertyProperties, config, out variable);
             }
 
             if (input.StartsWith("composition."))
             {
-                return input["composition.".Length..].TryGetClassVariable(config, templateParameters, out variable);
+                input["composition.".Length..].TryGetClassVariable(config, templateParameters, out var nested);
+                variable = nested?.WithTarget((IProperty p) => p.Composition);
+                return variable != null || TryGetSimpleVariable(input, PropertyProperties, config, out variable);
             }
 
-            if (TryGetParameter(input, templateParameters, out var parameter))
+            return TryGetSimpleVariable(input, PropertyProperties, config, out variable);
+        }
+    }
+
+    private static Variable ParentVariable(Variable variable, string name, IList<TemplateParameter> parameters)
+    {
+        return variable.WithResolve(
+            (target, watcher, tag, values) =>
             {
-                variable = new Variable { TemplateParameter = parameter };
-                return true;
+                var parent = ((IProperty)target).Parent;
+                Variable? parentVariable = null;
+                var found = parent switch
+                {
+                    Class => name.TryGetClassVariable(watcher, parameters, out parentVariable),
+                    Endpoint => name.TryGetEndpointVariable(watcher, parameters, out parentVariable),
+                    _ => false,
+                };
+                return found ? parentVariable!.Resolve(parent, watcher, tag, values) : null;
             }
+        );
+    }
 
-            if (PropertyProperties.TryGetValue(input, out var description))
-            {
-                variable = new Variable { Description = description.GetMessage() };
-                return true;
-            }
-
-            if (config.GlobalVariables.TryGetValue(input, out var gVariable))
-            {
-                variable = gVariable;
-                return true;
-            }
-
-            if (config.TagVariables.TryGetValue(input, out var tVariable))
-            {
-                variable = tVariable;
-                return true;
-            }
-
-            variable = null;
+    private static bool TryGetIndex(string input, string prefix, out int index, out string remainder)
+    {
+        var end = input.IndexOf(']', prefix.Length);
+        index = 0;
+        remainder = string.Empty;
+        if (
+            end < 0
+            || end + 1 >= input.Length
+            || input[end + 1] != '.'
+            || !int.TryParse(input[prefix.Length..end], out index)
+            || index < 0
+        )
+        {
             return false;
         }
+
+        remainder = input[(end + 2)..];
+        return true;
     }
 
     private static bool TryGetParameter(
         string input,
         IList<TemplateParameter> parameters,
-        [MaybeNullWhen(false)] out TemplateParameter? parameter
+        [NotNullWhen(true)] out TemplateParameter? parameter
     )
     {
         parameter = parameters.FirstOrDefault(p => p.Name == input)
             ?? parameters.FirstOrDefault(p => Regex.IsMatch(input, $@"^{Regex.Escape(p.Name.Value)}\[[0-9]+\]$"));
         return parameter != null;
+    }
+
+    private static bool TryGetSimpleVariable(
+        string input,
+        Dictionary<string, Variable> definitions,
+        IConfigWithVariables? config,
+        [MaybeNullWhen(false)] out Variable variable
+    )
+    {
+        if (definitions.TryGetValue(input, out variable))
+        {
+            return true;
+        }
+
+        if (config?.GlobalVariables.TryGetValue(input, out var global) == true)
+        {
+            variable = global;
+            return true;
+        }
+
+        if (config?.TagVariables.TryGetValue(input, out var tagged) == true)
+        {
+            variable = tagged;
+            return true;
+        }
+
+        variable = null;
+        return false;
     }
 }

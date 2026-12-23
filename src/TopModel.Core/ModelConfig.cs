@@ -6,7 +6,7 @@ namespace TopModel.Core;
 /// <summary>
 /// Configuration globale de TopModel.
 /// </summary>
-public class ModelConfig : ConfigBase
+public class ModelConfig : ConfigBase, IConfigWithVariables
 {
     /// <summary>
     /// Nom de l'application.
@@ -46,51 +46,32 @@ public class ModelConfig : ConfigBase
 
     public IDictionary<string, Variable> GlobalVariables =>
         Configs
-            .SelectMany(c =>
-                c.Value.GlobalVariableNames.Select(v => new
-                {
-                    Name = v,
-                    ConfigName = c.Key,
-                    c.Value.Tags,
-                    Language = c
-                        .Value.Tags.SelectMany(tag => c.Value.Language.Select(l => c.Value.ResolveTagVariables(l, tag)))
-                        .Distinct(),
-                })
-            )
-            .GroupBy(v => v.Name)
+            .SelectMany(c => ((IConfigWithVariables)c.Value).GlobalVariables)
+            .GroupBy(v => v.Key)
             .ToDictionary(
                 g => g.Key,
-                g => new Variable
-                {
-                    Configs = g.Select(g => g.ConfigName).ToList(),
-                    Tags = g.SelectMany(g => g.Tags).Distinct().ToList(),
-                    Languages = g.SelectMany(g => g.Language).Distinct().ToList(),
-                }
+                g =>
+                    Variable.ForGlobal(
+                        g.Key,
+                        configs: g.SelectMany(g => g.Value.Configs).ToList(),
+                        tags: g.SelectMany(g => g.Value.Tags).Distinct().ToList(),
+                        languages: g.SelectMany(g => g.Value.Languages).Distinct().ToList()
+                    )
             );
 
     public IDictionary<string, Variable> TagVariables =>
         Configs
-            .SelectMany(c =>
-                c.Value.TagVariableNames.Select(v => new
-                {
-                    Name = v,
-                    ConfigName = c.Key,
-                    c.Value.Tags,
-                    Language = c
-                        .Value.Tags.SelectMany(tag => c.Value.Language.Select(l => c.Value.ResolveTagVariables(l, tag)))
-                        .Distinct(),
-                })
-            )
-            .GroupBy(v => v.Name)
+            .SelectMany(c => ((IConfigWithVariables)c.Value).TagVariables)
+            .GroupBy(v => v.Key)
             .ToDictionary(
                 g => g.Key,
-                g => new Variable
-                {
-                    ByTag = true,
-                    Configs = g.Select(g => g.ConfigName).ToList(),
-                    Tags = g.SelectMany(g => g.Tags).Distinct().ToList(),
-                    Languages = g.SelectMany(g => g.Language).Distinct().ToList(),
-                }
+                g =>
+                    Variable.ForTag(
+                        g.Key,
+                        configs: g.SelectMany(g => g.Value.Configs).ToList(),
+                        tags: g.SelectMany(g => g.Value.Tags).Distinct().ToList(),
+                        languages: g.SelectMany(g => g.Value.Languages).Distinct().ToList()
+                    )
             );
 
     public override ModelConfig Init(string rootDir)

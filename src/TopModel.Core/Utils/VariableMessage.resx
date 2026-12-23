@@ -123,9 +123,6 @@
   <data name="ClassLabel" xml:space="preserve">
     <value>Class label</value>
   </data>
-  <data name="ClassModule" xml:space="preserve">
-    <value>Module of the file containing the class</value>
-  </data>
   <data name="ClassName" xml:space="preserve">
     <value>Class name</value>
   </data>
@@ -168,14 +165,14 @@
   <data name="EndpointMethod" xml:space="preserve">
     <value>Endpoint HTTP method</value>
   </data>
-  <data name="EndpointModule" xml:space="preserve">
-    <value>Module of the file containing the endpoint</value>
-  </data>
   <data name="EndpointName" xml:space="preserve">
     <value>Endpoint name</value>
   </data>
   <data name="EndpointRoute" xml:space="preserve">
     <value>Endpoint route</value>
+  </data>
+  <data name="Module" xml:space="preserve">
+    <value>Module of the file containing the object</value>
   </data>
   <data name="PropertyComment" xml:space="preserve">
     <value>Property comment</value>

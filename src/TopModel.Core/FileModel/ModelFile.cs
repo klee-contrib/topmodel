@@ -142,12 +142,7 @@ public class ModelFile
             .Concat(
                 VariableContainers
                     .SelectMany(d => d.TransformReferences)
-                    .Select(tr =>
-                        (
-                            tr as Reference,
-                            new Variable { Description = VariableMessage.VariableTransform.GetMessage() } as object
-                        )
-                    )
+                    .Select(tr => (tr as Reference, Variable.ForTransform(tr.Value) as object))
             )
             .Concat(
                 PropertyContainers.SelectMany(c =>

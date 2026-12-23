@@ -20,7 +20,7 @@ internal class DomainResolver(IList<ModelFile> modelFiles, ModelConfig config, I
 
             foreach (var varName in converter.VariableReferences)
             {
-                if (varName.Value.TryGetConverterVariable(out var variable))
+                if (varName.Value.TryGetConverterVariable(config, out var variable))
                 {
                     converter.Variables.TryAdd(varName.Value, variable);
                 }

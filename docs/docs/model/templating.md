@@ -57,6 +57,8 @@ Permet de généraliser le comportement du décorateur `MonInterface` à toutes 
 - Les paramètres de l'annotation, du décorateur ou du domaine. Si une liste est passée comme valeur du paramètre, `{param}` affiche tous ses éléments séparés par `, ` et ses éléments sont accessibles par leur index, par exemple `{param[0]}` (qui sera également résolu comme la valeur du paramètre si on ne passe pas de liste), `{param[1]}`... Un index hors limites pour un paramètre connu renvoie une chaîne vide.
 - N'importe quelle variable définie dans la configuration (dans `variables` ou `tagVariables`).
 
+Un paramètre déclaré est prioritaire sur une variable native ou de configuration de même nom, y compris dans les chemins imbriqués.
+
 ### Variables disponibles pour une classe
 
 Actuellement, il est possible d'utiliser ces variables pour une classe (dans les annotations et les décorateurs de classe) :
@@ -70,8 +72,8 @@ Actuellement, il est possible d'utiliser ces variables pour une classe (dans les
 - `module`
 - `customProperties.*`
 - `primaryKey.*` permet d'accéder à toutes les variables accessibles dans les templates de propriété, pour la clé primaire de la classe qui fait l'objet du décorateur
-- `properties[i]` permet d'accéder à toutes les variables accessibles dans les templates de propriété, pour la ième propriété de la classe qui fait l'objet du décorateur
-- `extends` permet d'accéder à toutes les variables accessibles dans les templates de calsse, pour la classe parente de la classe qui fait l'objet du décorateur
+- `properties[i].*` permet d'accéder à toutes les variables accessibles dans les templates de propriété, pour la ième propriété de la classe qui fait l'objet du décorateur
+- `extends.*` permet d'accéder à toutes les variables accessibles dans les templates de classe, pour la classe parente de la classe qui fait l'objet du décorateur
 
 ### Variables disponibles pour un endpoint
 

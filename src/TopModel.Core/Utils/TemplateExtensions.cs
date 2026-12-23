@@ -133,31 +133,15 @@ public static class TemplateExtensions
             }
         }
 
-        private string ResolveCustomProperty(IDictionary<string, string> customProperties)
+        private string ResolveVariable(
+            IProperty p,
+            IList<TemplateParameter> templateParameters,
+            IDictionary<string, ParameterValue> parameterValues,
+            WatcherConfigBase? config,
+            string tag
+        )
         {
-            var propertyName = input.Split(':')[0];
-            if (customProperties.TryGetValue(propertyName, out var value))
-            {
-                return value.Transform(input);
-            }
-
-            return string.Empty;
-        }
-
-        private string ResolveVariable(Domain domain, WatcherConfigBase? config, string tag)
-        {
-            return (
-                input.Split(':')[0] switch
-                {
-                    "mediaType" => domain.MediaType ?? string.Empty,
-                    "length" => domain.Length?.ToString() ?? string.Empty,
-                    "scale" => domain.Scale?.ToString() ?? string.Empty,
-                    "name" => domain.Name ?? string.Empty,
-                    "type" => config?.GetImplementation(domain, tag)?.Type ?? string.Empty,
-                    var i => config?.ResolveVariables(config.ResolveGlobalVariables($@"{{{i}}}"), tag: tag)
-                        ?? string.Empty,
-                }
-            ).Transform(input);
+            return ResolveVariableValue(input, p, templateParameters, parameterValues, config, tag);
         }
 
         private string ResolveVariable(
@@ -168,292 +152,35 @@ public static class TemplateExtensions
             string tag
         )
         {
-            return container switch
-            {
-                Endpoint e => input.ResolveVariable(e, templateParameters, parameterValues, config, tag),
-                Class c => input.ResolveVariable(c, templateParameters, parameterValues, config, tag),
-                _ => string.Empty,
-            };
-        }
-
-        private string ResolveVariable(
-            IProperty p,
-            IList<TemplateParameter> templateParameters,
-            IDictionary<string, ParameterValue> parameterValues,
-            WatcherConfigBase? config,
-            string tag
-        )
-        {
-            if (input == null || input.Length == 0)
-            {
-                return string.Empty;
-            }
-
-            if (input.StartsWith("parent."))
-            {
-                return input["parent.".Length..]
-                    .ResolveVariable(p.Parent, templateParameters, parameterValues, config, tag);
-            }
-
-            if (input.StartsWith("class."))
-            {
-                return input["class.".Length..]
-                    .ResolveVariable(
-                        p.Class ?? p.OriginalProperty?.Class,
-                        templateParameters,
-                        parameterValues,
-                        config,
-                        tag
-                    );
-            }
-
-            if (input.StartsWith("endpoint."))
-            {
-                return input["endpoint.".Length..]
-                    .ResolveVariable(p.Endpoint, templateParameters, parameterValues, config, tag);
-            }
-
-            if (input.StartsWith("domain."))
-            {
-                return input["domain.".Length..].ResolveVariable(p.Domain.Domain, config, tag);
-            }
-
-            if (input.StartsWith($"customProperties."))
-            {
-                return ResolveCustomProperty(input["customProperties.".Length..], p.CustomProperties);
-            }
-
-            if (input.StartsWith("association.") && p.Association != null)
-            {
-                return input["association.".Length..]
-                    .ResolveVariable(p.Association!, templateParameters, parameterValues, config, tag);
-            }
-
-            if (input.StartsWith("composition.") && p.Composition != null)
-            {
-                return input["composition.".Length..]
-                    .ResolveVariable(p.Composition!, templateParameters, parameterValues, config, tag);
-            }
-
-            var result = (
-                input.Split(':')[0] switch
-                {
-                    "name" => p.Name ?? string.Empty,
-                    "sqlName" => p.SqlName ?? string.Empty,
-                    "paramName" => p.GetParamName(),
-                    "trigram" => p.Trigram ?? p.Class?.Trigram ?? string.Empty,
-                    "label" => p.Label ?? string.Empty,
-                    "comment" => p.Comment,
-                    "required" => p.Required.ToString().ToLower(),
-                    "resourceKey" => p.ResourceKey,
-                    "commentResourceKey" => p.CommentResourceKey,
-                    "defaultValue" => p.DefaultValue ?? string.Empty,
-                    var i => i.TryResolveParameters(templateParameters, parameterValues)
-                        ?? config?.ResolveVariables(
-                            config.ResolveGlobalVariables($@"{{{i}}}"),
-                            module: p.Parent.Namespace.Module,
-                            tag: tag
-                        )
-                        ?? string.Empty,
-                }
-            ).Transform(input);
-
-            return result;
-        }
-
-        private string ResolveVariable(
-            Class? c,
-            IList<TemplateParameter> templateParameters,
-            IDictionary<string, ParameterValue> parameterValues,
-            WatcherConfigBase? config,
-            string tag
-        )
-        {
-            if (c == null || input == null || input.Length == 0)
-            {
-                return string.Empty;
-            }
-
-            if (input.StartsWith("primaryKey."))
-            {
-                if (c.PrimaryKey.FirstOrDefault() == null)
-                {
-                    return string.Empty;
-                }
-
-                return input["primaryKey.".Length..]
-                    .ResolveVariable(c.PrimaryKey.FirstOrDefault()!, templateParameters, parameterValues, config, tag);
-            }
-
-            if (input.StartsWith("extends."))
-            {
-                if (c.Extends == null)
-                {
-                    return string.Empty;
-                }
-
-                return input["extends.".Length..]
-                    .ResolveVariable(c.Extends, templateParameters, parameterValues, config, tag);
-            }
-
-            if (input.StartsWith($"customProperties."))
-            {
-                return ResolveCustomProperty(input["customProperties.".Length..], c.CustomProperties);
-            }
-
-            if (input.StartsWith("properties["))
-            {
-                var indexSize = input["properties[".Length..].IndexOf(']');
-                var indexString = input.Split("properties[")[1].Split("]")[0];
-                if (int.TryParse(indexString, out var index))
-                {
-                    var nextInput = input[("properties[].".Length + indexSize)..];
-                    if (c.Properties.Count < index)
-                    {
-                        return string.Empty;
-                    }
-
-                    return nextInput.ResolveVariable(
-                        c.Properties[index],
-                        templateParameters,
-                        parameterValues,
-                        config,
-                        tag
-                    );
-                }
-
-                return string.Empty;
-            }
-
-            var result = (
-                input.Split(':')[0] switch
-                {
-                    "trigram" => c.Trigram ?? string.Empty,
-                    "name" => c.Name,
-                    "sqlName" => c.SqlName,
-                    "comment" => c.Comment,
-                    "label" => c.Label ?? string.Empty,
-                    "pluralName" => c.PluralName ?? string.Empty,
-                    "module" => c.Namespace.Module ?? string.Empty,
-                    var i => i.TryResolveParameters(templateParameters, parameterValues)
-                        ?? config?.ResolveVariables(
-                            config.ResolveGlobalVariables($@"{{{i}}}"),
-                            module: c.Namespace.Module,
-                            tag: tag
-                        )
-                        ?? string.Empty,
-                }
-            ).Transform(input);
-
-            return result;
-        }
-
-        private string ResolveVariable(
-            Endpoint? e,
-            IList<TemplateParameter> templateParameters,
-            IDictionary<string, ParameterValue> parameterValues,
-            WatcherConfigBase? config,
-            string tag
-        )
-        {
-            if (e == null || input == null || input.Length == 0)
-            {
-                return string.Empty;
-            }
-
-            if (input.StartsWith("returns."))
-            {
-                if (e.Returns == null)
-                {
-                    return string.Empty;
-                }
-
-                return input["returns.".Length..]
-                    .ResolveVariable(e.Returns, templateParameters, parameterValues, config, tag);
-            }
-
-            if (input.StartsWith($"customProperties."))
-            {
-                return ResolveCustomProperty(input["customProperties.".Length..], e.CustomProperties);
-            }
-
-            if (input.StartsWith("params["))
-            {
-                var indexSize = input["params[".Length..].IndexOf(']');
-                var indexString = input.Split("params[")[1].Split("]")[0];
-                if (int.TryParse(indexString, out var index))
-                {
-                    var nextInput = input[("params[].".Length + indexSize)..];
-                    if (e.Params.Count < index)
-                    {
-                        return string.Empty;
-                    }
-
-                    return nextInput.ResolveVariable(e.Params[index], templateParameters, parameterValues, config, tag);
-                }
-
-                return string.Empty;
-            }
-
-            var result = (
-                input.Split(':')[0] switch
-                {
-                    "name" => e.Name,
-                    "method" => e.Method,
-                    "route" => e.Route,
-                    "description" => e.Description,
-                    "module" => e.Namespace.Module ?? string.Empty,
-                    var i => i.TryResolveParameters(templateParameters, parameterValues)
-                        ?? config?.ResolveVariables(
-                            config.ResolveGlobalVariables($@"{{{i}}}"),
-                            module: e.Namespace.Module,
-                            tag: tag
-                        )
-                        ?? string.Empty,
-                }
-            ).Transform(input);
-
-            return result;
+            return ResolveVariableValue(input, container, templateParameters, parameterValues, config, tag);
         }
 
         private string ResolveVariable(Domain domainFrom, Domain domainTo, WatcherConfigBase? config, string tag)
         {
             if (input.StartsWith("from."))
             {
-                return input["from.".Length..].ResolveVariable(domainFrom, config, tag);
+                return ResolveVariableValue(
+                    input,
+                    domainFrom,
+                    [],
+                    new Dictionary<string, ParameterValue>(),
+                    config,
+                    tag,
+                    "from."
+                );
             }
 
-            return input["to.".Length..].ResolveVariable(domainTo, config, tag);
-        }
-
-        private string? TryResolveParameters(
-            IList<TemplateParameter> templateParameters,
-            IDictionary<string, ParameterValue> parameterValues
-        )
-        {
-            var indexed = Regex.Match(input, @"^(.*?)\[([0-9]+)\]$");
-            var parameter = templateParameters.FirstOrDefault(p => p.Name == input)
-                ?? (indexed.Success ? templateParameters.FirstOrDefault(p => p.Name == indexed.Groups[1].Value) : null);
-            if (parameter == null)
-            {
-                return null;
-            }
-
-            var hasIndex = input != parameter.Name;
-            int? index = hasIndex && int.TryParse(indexed.Groups[2].Value, out var parsedIndex) ? parsedIndex : null;
-            if (!parameterValues.TryGetValue(parameter.Name, out var value))
-            {
-                return !hasIndex || index == 0 ? parameter.DefaultValue : string.Empty;
-            }
-
-            return value switch
-            {
-                string text when !hasIndex || index == 0 => text,
-                IList<string> items when !hasIndex => string.Join(", ", items),
-                IList<string> items when index is int listIndex && listIndex < items.Count => items[listIndex],
-                IList<string> => string.Empty,
-                string => string.Empty,
-            };
+            return input.StartsWith("to.")
+                ? ResolveVariableValue(
+                    input,
+                    domainTo,
+                    [],
+                    new Dictionary<string, ParameterValue>(),
+                    config,
+                    tag,
+                    "to."
+                )
+                : $"{{{input}}}";
         }
     }
 
@@ -526,5 +253,29 @@ public static class TemplateExtensions
 
             return value;
         }
+    }
+
+    private static string ResolveVariableValue(
+        string input,
+        object target,
+        IList<TemplateParameter> parameters,
+        IDictionary<string, ParameterValue> values,
+        WatcherConfigBase? config,
+        string tag,
+        string prefix = ""
+    )
+    {
+        var name = input[prefix.Length..].Split(':')[0];
+        Variable? variable = null;
+        var found = target switch
+        {
+            Class => name.TryGetClassVariable(config, parameters, out variable),
+            Endpoint => name.TryGetEndpointVariable(config, parameters, out variable),
+            IProperty => name.TryGetPropertyVariable(config, parameters, out variable),
+            Domain => name.TryGetDomainVariable(config, parameters, out variable),
+            _ => false,
+        };
+        var resolved = found ? variable!.Resolve(target, config, tag, values) : null;
+        return resolved?.Transform(input) ?? $"{{{input}}}";
     }
 }
