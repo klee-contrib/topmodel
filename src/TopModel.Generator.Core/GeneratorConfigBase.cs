@@ -312,14 +312,26 @@ public abstract class GeneratorConfigBase : WatcherConfigBase
     public virtual IEnumerable<string> GetClassImplements(Class classe, string tag)
     {
         var visited = new HashSet<Decorator>();
-        return classe
-            .Implements.Select(i => GetTypeName(i))
-            .Concat(
-                classe.Decorators.SelectMany(d =>
-                    GetDecoratorImplementationValues(i => i.Implements, classe, d.Decorator, d.Parameters, tag, visited)
+        foreach (
+            var name in classe
+                .Implements.Select(i => GetTypeName(i))
+                .Concat(
+                    classe.Decorators.SelectMany(d =>
+                        GetDecoratorImplementationValues(
+                            i => i.Implements,
+                            classe,
+                            d.Decorator,
+                            d.Parameters,
+                            tag,
+                            visited
+                        )
+                    )
                 )
-            )
-            .Distinct();
+                .Distinct()
+        )
+        {
+            yield return name;
+        }
     }
 
     public virtual string GetConvertedValue(
