@@ -424,7 +424,7 @@ public class CSharpClassGenerator(ILogger<CSharpClassGenerator> logger, IFileWri
                 w.AddUsing("System.ComponentModel.DataAnnotations");
                 w.WriteAttribute(1, "Key");
 
-                if (Config.HasDatabaseGeneratedNoneAnnotation(property, type))
+                if (Config.HasDatabaseGeneratedNoneAnnotation(property, type, tag))
                 {
                     w.AddUsing("System.ComponentModel.DataAnnotations.Schema");
                     w.WriteAttribute(1, "DatabaseGenerated", "DatabaseGeneratedOption.None");

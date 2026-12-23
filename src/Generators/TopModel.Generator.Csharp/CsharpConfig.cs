@@ -665,9 +665,10 @@ public class CsharpConfig : GeneratorConfigBase
             && !GetAnnotations(property, tag).Any(a => a.Annotation.TrimStart('[').StartsWith("Column"));
     }
 
-    public virtual bool HasDatabaseGeneratedNoneAnnotation(IProperty property, string type)
+    public virtual bool HasDatabaseGeneratedNoneAnnotation(IProperty property, string type, string tag)
     {
         return HasKeyAnnotation(property)
+            && IsPersistent(property.Class, tag)
             && DbContextPath != null
             && (type == "int" || type == "int?" || type == "Guid" || type == "Guid?")
             && property.GeneratedValue == null

@@ -396,7 +396,7 @@ public class DbContextGenerator(
                         propertyConfig.Add("IsRequired()");
                     }
 
-                    if (Config.NoSchemaAttributes && Config.HasDatabaseGeneratedNoneAnnotation(property, type))
+                    if (Config.NoSchemaAttributes && Config.HasDatabaseGeneratedNoneAnnotation(property, type, tag))
                     {
                         propertyConfig.Add("ValueGeneratedNever()");
                     }
