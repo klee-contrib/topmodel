@@ -1,5 +1,11 @@
 # Changelog C#
 
+## 5.1.2
+
+- [`928756d`](https://github.com/klee-contrib/topmodel/commit/928756d940ac78891b83f4144be5a3d0debafd50) - Support des templates dans les commentaires
+- [`5be5c5f`](https://github.com/klee-contrib/topmodel/commit/5be5c5f11adec64a4822b2fa5c1c218c7f0b7806) - [csharp] Fix génération fk de traduction si la propriété de label vient d'un décorateur
+- [`2aa1e04`](https://github.com/klee-contrib/topmodel/commit/2aa1e048da07734b365d87558ac262e5ee975990) - [C#] Fix DatabaseGenerated.None à tort pour les classes non persistées
+
 ## 5.1.1
 
 - [`8819567`](https://github.com/klee-contrib/topmodel/commit/8819567d9275156491c8f75dc45249a00cf33101) - [C#] Fix annotation `[Key]` désormais posée pour `ReferenceKey`

@@ -1,5 +1,9 @@
 # Changelog Documentation
 
+## 5.0.2
+
+- [`928756d`](https://github.com/klee-contrib/topmodel/commit/928756d940ac78891b83f4144be5a3d0debafd50) - Support des templates dans les commentaires
+
 ## 5.0.1
 
 Résolution breaking changes sur les values héritées de TopModel 5.1

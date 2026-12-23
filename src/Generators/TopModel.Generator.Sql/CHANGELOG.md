@@ -1,5 +1,9 @@
 # Changelog SQL
 
+## 5.0.4
+
+- [`928756d`](https://github.com/klee-contrib/topmodel/commit/928756d940ac78891b83f4144be5a3d0debafd50) - Support des templates dans les commentaires
+
 ## 5.0.3
 
 - [`2ebd086`](https://github.com/klee-contrib/topmodel/commit/2ebd086cd94b222130f81cfaf8fe5d1c3a3e45ef) - [SQL] Fix création index/fk d'une association sur une clé derivée `single-table`

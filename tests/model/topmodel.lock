@@ -2,7 +2,7 @@
 # ATTENTION CE FICHIER EST GENERE AUTOMATIQUEMENT !
 #
 
-version: 5.1.0
+version: 5.2.0
 custom:
   ../../src/Generators/TopModel.Generator.Csharp: 635088e9840f1c2a05621242b5f9043c
   ../../src/Generators/TopModel.Generator.Javascript: 80e6ebce0ac6d0b933f24bd54bc8d2da
