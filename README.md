@@ -6,8 +6,9 @@
 | Outil                                | Version                                                                                                                                           |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `modgen` (`TopModel.Generator`)      | [![NuGet Badge](https://badgen.net/nuget/v/TopModel.Generator)](https://www.nuget.org/packages/TopModel.Generator)                                |
-| Extension VSCode (`jabx.topmodel`)   | [![VS Badge](https://vsmarketplacebadges.dev/version-short/jabx.topmodel.svg)](https://marketplace.visualstudio.com/items?itemName=JabX.topmodel) |
+| `modls` (`TopModel.LanguageServer`)  | [![NuGet Badge](https://badgen.net/nuget/v/TopModel.LanguageServer)](https://www.nuget.org/packages/TopModel.LanguageServer)                      |
 | `tmdgen` (`TopModel.ModelGenerator`) | [![NuGet Badge](https://badgen.net/nuget/v/TopModel.ModelGenerator)](https://www.nuget.org/packages/TopModel.ModelGenerator)                      |
+| Extension VSCode (`jabx.topmodel`)   | [![VS Badge](https://vsmarketplacebadges.dev/version-short/jabx.topmodel.svg)](https://marketplace.visualstudio.com/items?itemName=JabX.topmodel) |
 
 | Module de générateur                             | Version                                                                                                                                    |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
